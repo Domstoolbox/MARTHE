@@ -1,0 +1,374 @@
+<!DOCTYPE html>
+<html lang="fr">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, maximum-scale=1, user-scalable=no, viewport-fit=cover">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-status-bar-style" content="default">
+<meta name="apple-mobile-web-app-title" content="Mon agenda">
+<meta http-equiv="Cache-Control" content="no-cache, no-store, must-revalidate">
+<meta name="robots" content="noindex, nofollow">
+<link rel="apple-touch-icon" href="icone.png">
+<link rel="icon" href="icone.png">
+<title>Agenda de Marthe</title>
+
+<script>
+/* =====================================================================
+   ✏️  RENDEZ-VOUS ET CHOSES À FAIRE — C'EST ICI QU'IL FAUT MODIFIER
+   ---------------------------------------------------------------------
+   Une ligne { ... } par rendez-vous. Ne pas oublier la virgule entre deux.
+     date    : "AAAA-MM-JJ"   (ex : "2027-01-06")
+     heure   : "HH:MM"        (ex : "14:00")  — laisser "" si pas d'heure
+     type    : un des types de la liste TYPES plus bas
+               (MEDECIN, ORTHOPHONISTE, ADMR, ERGOTHERAPEUTE, KINE,
+                INFIRMIERE, DENTISTE, PHARMACIE, FAMILLE, COIFFEUR,
+                COURSES, TELEPHONE, A_FAIRE)
+     avec    : le nom de la personne (facultatif)
+     lieu    : "MAISON" si la personne vient à la maison,
+               sinon l'adresse où il faut aller
+     details : ce qu'il faut savoir / apporter (facultatif)
+   ===================================================================== */
+var RENDEZ_VOUS = [
+  {
+    date: "2027-01-06", heure: "14:00", type: "ERGOTHERAPEUTE",
+    avec: "L'ergothérapeute",
+    lieu: "MAISON",
+    details: "L'ergothérapeute vient à la maison. Vous n'avez pas besoin de sortir."
+  },
+  {
+    date: "2027-01-25", heure: "11:20", type: "MEDECIN",
+    avec: "Docteur LEJEUNE",
+    lieu: "Cabinet du Docteur Lejeune",
+    details: "Penser à prendre la carte Vitale et l'ordonnance."
+  }
+];
+
+/* Rendez-vous qui reviennent CHAQUE SEMAINE (ex : l'ADMR).
+   jours : "lundi", "mardi", "mercredi", "jeudi", "vendredi", "samedi", "dimanche"
+   Retirer les // au début des lignes de l'exemple pour l'activer.        */
+var CHAQUE_SEMAINE = [
+  // { jours: ["mardi", "vendredi"], heure: "09:00", type: "ADMR",
+  //   avec: "L'aide de l'ADMR", lieu: "MAISON",
+  //   details: "L'aide de l'ADMR vient à la maison." },
+];
+</script>
+
+<style>
+  * { box-sizing: border-box; margin: 0; padding: 0; -webkit-tap-highlight-color: transparent; }
+  html, body { height: 100%; }
+  body {
+    font-family: -apple-system, "Helvetica Neue", Arial, sans-serif;
+    background: #F4F1EA;
+    color: #1A1A1A;
+    display: flex; flex-direction: column;
+    padding: env(safe-area-inset-top) env(safe-area-inset-right) env(safe-area-inset-bottom) env(safe-area-inset-left);
+    overflow: hidden;
+    -webkit-user-select: none; user-select: none;
+  }
+  button { font-family: inherit; color: inherit; border: none; cursor: pointer; }
+
+  /* ---------- En-tête : la date du jour ---------- */
+  header {
+    display: flex; align-items: center; justify-content: space-between;
+    padding: 1.2vh 2vw 0.6vh;
+  }
+  .aujourdhui { font-size: clamp(22px, 3.4vw, 40px); font-weight: 700; }
+  .aujourdhui small { display: block; font-size: 0.5em; font-weight: 600; color: #6B6458; text-transform: uppercase; letter-spacing: 0.06em; }
+  .horloge { font-size: clamp(26px, 4.2vw, 52px); font-weight: 800; font-variant-numeric: tabular-nums; }
+
+  /* ---------- Navigation semaine ---------- */
+  nav { display: flex; align-items: stretch; gap: 1vw; padding: 0.6vh 2vw 1vh; }
+  nav button {
+    background: #FFFFFF; border: 3px solid #CFC7B8; border-radius: 14px;
+    font-size: clamp(16px, 1.9vw, 24px); font-weight: 700; padding: 1.1vh 1.6vw;
+  }
+  nav button:active { background: #E8E2D6; }
+  #centre { flex: 1; display: flex; align-items: center; justify-content: center;
+    font-size: clamp(18px, 2.2vw, 28px); font-weight: 700; color: #4A453C; }
+  #retour { flex: 1; background: #D84315; border-color: #D84315; color: #FFF; font-size: clamp(18px, 2.3vw, 30px); }
+  #retour:active { background: #B5360F; }
+
+  /* ---------- La semaine ---------- */
+  #semaine {
+    flex: 1; min-height: 0;
+    display: grid; grid-template-columns: repeat(7, 1fr); gap: 0.8vw;
+    padding: 0 1.4vw 1.4vh;
+  }
+  .jour {
+    background: #FFFFFF; border-radius: 16px; border: 3px solid #E2DCCF;
+    display: flex; flex-direction: column; min-height: 0; overflow: hidden;
+  }
+  .jour-tete { text-align: center; padding: 1vh 0.4vw; border-bottom: 3px solid #E2DCCF; background: #FBF9F4; }
+  .jour-nom { font-size: clamp(14px, 1.7vw, 22px); font-weight: 800; letter-spacing: 0.04em; }
+  .jour-num { font-size: clamp(30px, 4.2vw, 54px); font-weight: 800; line-height: 1.05; }
+  .jour-mois { font-size: clamp(13px, 1.5vw, 19px); font-weight: 600; color: #6B6458; }
+  .badge-auj { display: inline-block; margin-top: 0.5vh; background: #FFFFFF; color: #0D3B66;
+    font-size: clamp(11px, 1.2vw, 15px); font-weight: 800; padding: 2px 8px; border-radius: 8px; }
+
+  .jour.auj { border: 5px solid #0D3B66; box-shadow: 0 6px 18px rgba(13,59,102,0.25); }
+  .jour.auj .jour-tete { background: #0D3B66; color: #FFFFFF; border-bottom-color: #0D3B66; }
+  .jour.auj .jour-mois { color: #D6E4F2; }
+  .jour.passe { background: #EEEBE4; }
+  .jour.passe .jour-tete, .jour.passe .liste { opacity: 0.45; }
+
+  .liste { flex: 1; overflow-y: auto; -webkit-overflow-scrolling: touch;
+    padding: 0.8vh 0.5vw; display: flex; flex-direction: column; gap: 0.9vh; }
+  .rien { text-align: center; color: #A39C8F; font-size: clamp(13px, 1.4vw, 18px); font-weight: 600; padding-top: 2vh; }
+
+  /* ---------- Carte de rendez-vous ---------- */
+  .rdv {
+    width: 100%; text-align: center;
+    background: var(--fond); border: 3px solid var(--coul); border-left-width: 10px;
+    border-radius: 12px; padding: 0.9vh 0.3vw;
+    display: flex; flex-direction: column; align-items: center; gap: 0.2vh;
+  }
+  .rdv:active { transform: scale(0.97); }
+  .rdv .ico { font-size: clamp(32px, 4.4vw, 58px); line-height: 1.1; }
+  .rdv .heure { font-size: clamp(18px, 2.3vw, 30px); font-weight: 800; font-variant-numeric: tabular-nums; }
+  .rdv .type { font-size: clamp(11px, 1.35vw, 17px); font-weight: 800; color: var(--coul);
+    letter-spacing: 0.02em; line-height: 1.15; -webkit-hyphens: manual; hyphens: manual; word-break: break-word; }
+  .rdv .ou { font-size: clamp(10px, 1.15vw, 15px); font-weight: 700; color: #4A453C; }
+
+  /* ---------- Fenêtre en grand ---------- */
+  #fenetre {
+    position: fixed; top: 0; left: 0; right: 0; bottom: 0;
+    background: rgba(0,0,0,0.55); display: none;
+    align-items: center; justify-content: center; padding: 3vh 4vw; z-index: 10;
+  }
+  #fenetre.ouverte { display: flex; }
+  .boite {
+    background: #FFFFFF; border-radius: 28px; border: 8px solid var(--coul);
+    width: 100%; max-width: 900px; max-height: 100%; overflow-y: auto;
+    padding: 2.5vh 4vw; text-align: center;
+    display: flex; flex-direction: column; align-items: center; gap: 1.2vh;
+  }
+  .boite .ico { font-size: min(12vw, 13vh, 140px); line-height: 1; }
+  .boite .type { font-size: min(5vw, 6vh, 60px); font-weight: 900; color: var(--coul); line-height: 1.1; }
+  .boite .avec { font-size: min(3.4vw, 4vh, 40px); font-weight: 700; }
+  .boite .quand { background: #F4F1EA; border-radius: 18px; padding: 1.6vh 3vw; width: 100%; }
+  .boite .quand-rel { font-size: min(2.8vw, 3.3vh, 32px); font-weight: 900; color: #D84315; }
+  .boite .quand-jour { font-size: min(3.8vw, 4.5vh, 44px); font-weight: 800; }
+  .boite .quand-heure { font-size: min(6.5vw, 7.5vh, 76px); font-weight: 900; font-variant-numeric: tabular-nums; }
+  .boite .lieu { font-size: min(3.2vw, 3.8vh, 38px); font-weight: 800; padding: 1.2vh 2vw; border-radius: 16px; width: 100%; }
+  .boite .lieu.maison { background: #E8F5E9; color: #1B5E20; }
+  .boite .lieu.dehors { background: #FFF3E0; color: #8A3B00; }
+  .boite .details { font-size: min(2.7vw, 3.3vh, 32px); line-height: 1.35; font-weight: 500; }
+  #fermer {
+    margin-top: 1vh; width: 100%; background: #1A1A1A; color: #FFFFFF;
+    font-size: min(4.2vw, 5vh, 48px); font-weight: 900; padding: 1.6vh; border-radius: 20px;
+    position: -webkit-sticky; position: sticky; bottom: 0; flex: none;
+  }
+  #fermer:active { background: #444; }
+
+  /* ---------- iPad tenu en hauteur : un jour par ligne ---------- */
+  @media (orientation: portrait) {
+    #semaine { grid-template-columns: 1fr; grid-template-rows: repeat(7, 1fr); gap: 0.7vh; }
+    .jour { flex-direction: row; }
+    .jour-tete { width: 22vw; flex: none; border-bottom: none; border-right: 3px solid #E2DCCF;
+      display: flex; flex-direction: column; justify-content: center; }
+    .jour.auj .jour-tete { border-right-color: #0D3B66; }
+    .jour-nom { font-size: 3vw; } .jour-num { font-size: 5.5vw; } .jour-mois { font-size: 2.4vw; }
+    .badge-auj { font-size: 2vw; }
+    .liste { flex-direction: row; overflow-x: auto; overflow-y: hidden; align-items: stretch; padding: 0.6vh 1vw; gap: 1.2vw; }
+    .rien { align-self: center; padding: 0 2vw; font-size: 2.6vw; }
+    .rdv { width: auto; min-width: 30vw; flex-direction: row; flex-wrap: wrap; justify-content: center; align-content: center; column-gap: 1.5vw; padding: 0.4vh 1.5vw; }
+    .rdv .ico { order: -1; } .rdv .type, .rdv .ou { flex-basis: 100%; }
+    .rdv .ico { font-size: 5vw; } .rdv .heure { font-size: 3.4vw; } .rdv .type { font-size: 2.3vw; } .rdv .ou { font-size: 2vw; }
+    nav button, #centre { font-size: 2.6vw; }
+  }
+</style>
+</head>
+<body>
+
+<header>
+  <div class="aujourdhui"><small>Aujourd'hui, nous sommes</small><span id="dateJour"></span></div>
+  <div class="horloge" id="horloge"></div>
+</header>
+
+<nav>
+  <button id="avant">◀ Semaine d'avant</button>
+  <div id="centre">Cette semaine</div>
+  <button id="retour" hidden>↩ Revenir à aujourd'hui</button>
+  <button id="apres">Semaine d'après ▶</button>
+</nav>
+
+<main id="semaine"></main>
+
+<div id="fenetre">
+  <div class="boite" id="boite"></div>
+</div>
+
+<script>
+/* ===================== Types de rendez-vous (icône + couleur) ===================== */
+var TYPES = {
+  MEDECIN:        { nom: "MÉDECIN",                  ico: "🩺", coul: "#1565C0", fond: "#E6F0FC" },
+  ORTHOPHONISTE:  { nom: "ORTHO\u00ADPHONISTE",      ico: "🗣️", coul: "#6A1B9A", fond: "#F4E8F7" },
+  ADMR:           { nom: "ADMR",                     ico: "🤝", coul: "#2E7D32", fond: "#E8F5E9" },
+  ERGOTHERAPEUTE: { nom: "ERGO\u00ADTHÉRA\u00ADPEUTE", ico: "🖐️", coul: "#D35400", fond: "#FFF1E3" },
+  KINE:           { nom: "KINÉ",                     ico: "💪", coul: "#00838F", fond: "#E0F5F7" },
+  INFIRMIERE:     { nom: "INFIRMIÈRE",               ico: "👩‍⚕️", coul: "#C62828", fond: "#FDECEC" },
+  DENTISTE:       { nom: "DENTISTE",                 ico: "🦷", coul: "#455A64", fond: "#ECF0F2" },
+  PHARMACIE:      { nom: "PHARMACIE",                ico: "💊", coul: "#00796B", fond: "#E0F2EF" },
+  FAMILLE:        { nom: "FAMILLE",                  ico: "❤️", coul: "#AD1457", fond: "#FCE8F0" },
+  COIFFEUR:       { nom: "COIFFEUR",                 ico: "💇‍♀️", coul: "#8E24AA", fond: "#F5E9F8" },
+  COURSES:        { nom: "COURSES",                  ico: "🛒", coul: "#5D4037", fond: "#F2ECE9" },
+  TELEPHONE:      { nom: "TÉLÉPHONER",               ico: "📞", coul: "#283593", fond: "#E9EBF7" },
+  A_FAIRE:        { nom: "À FAIRE",                  ico: "📝", coul: "#5D4037", fond: "#F5EFE6" }
+};
+var TYPE_INCONNU = { nom: "RENDEZ-VOUS", ico: "📌", coul: "#37474F", fond: "#ECEFF1" };
+
+var JOURS = ["dimanche","lundi","mardi","mercredi","jeudi","vendredi","samedi"];
+var MOIS  = ["janvier","février","mars","avril","mai","juin","juillet","août","septembre","octobre","novembre","décembre"];
+
+/* ===================== Outils dates ===================== */
+function cle(d) { return d.getFullYear() + "-" + ("0"+(d.getMonth()+1)).slice(-2) + "-" + ("0"+d.getDate()).slice(-2); }
+function lireDate(s) { var p = s.split("-"); return new Date(+p[0], +p[1]-1, +p[2]); }
+function lundiDe(d) { var r = new Date(d.getFullYear(), d.getMonth(), d.getDate()); var j = (r.getDay()+6)%7; r.setDate(r.getDate()-j); return r; }
+function plusJours(d, n) { var r = new Date(d.getFullYear(), d.getMonth(), d.getDate()); r.setDate(r.getDate()+n); return r; }
+function maj(s) { return s.charAt(0).toUpperCase() + s.slice(1); }
+function heureFr(h) { if (!h) return ""; var p = h.split(":"); return parseInt(p[0],10) + " h " + (p[1] || "00"); }
+
+/* Pour tester : ajouter ?date=2027-01-06 à la fin de l'adresse */
+var dateTest = (location.search.match(/date=(\d{4}-\d{2}-\d{2})/) || [])[1];
+function maintenant() {
+  var n = new Date();
+  if (dateTest) { var t = lireDate(dateTest); t.setHours(n.getHours(), n.getMinutes()); return t; }
+  return n;
+}
+
+/* ===================== Affichage ===================== */
+var decalage = 0;   // 0 = cette semaine, 1 = semaine d'après, -1 = semaine d'avant
+var jourAffiche = "";
+
+function rdvDuJour(d) {
+  var k = cle(d), nomJour = JOURS[d.getDay()];
+  var liste = RENDEZ_VOUS.filter(function (r) { return r.date === k; });
+  CHAQUE_SEMAINE.forEach(function (r) {
+    if ((r.jours || []).map(function (j) { return j.toLowerCase(); }).indexOf(nomJour) >= 0) {
+      var copie = {}; for (var c in r) copie[c] = r[c]; copie.date = k; liste.push(copie);
+    }
+  });
+  return liste.sort(function (a, b) { return (a.heure || "99").localeCompare(b.heure || "99"); });
+}
+
+function el(tag, classe, texte) {
+  var e = document.createElement(tag);
+  if (classe) e.className = classe;
+  if (texte != null) e.textContent = texte;
+  return e;
+}
+
+function afficher() {
+  var auj = maintenant(), kAuj = cle(auj);
+  jourAffiche = kAuj;
+  document.getElementById("dateJour").textContent =
+    maj(JOURS[auj.getDay()]) + " " + auj.getDate() + " " + MOIS[auj.getMonth()] + " " + auj.getFullYear();
+  majHorloge();
+
+  var lundi = plusJours(lundiDe(auj), decalage * 7);
+  var dim = plusJours(lundi, 6);
+  document.getElementById("retour").hidden = decalage === 0;
+  document.getElementById("centre").hidden = decalage !== 0;
+
+  var grille = document.getElementById("semaine");
+  grille.innerHTML = "";
+  for (var i = 0; i < 7; i++) {
+    var d = plusJours(lundi, i), k = cle(d);
+    var col = el("section", "jour" + (k === kAuj ? " auj" : (k < kAuj ? " passe" : "")));
+    var tete = el("div", "jour-tete");
+    tete.appendChild(el("div", "jour-nom", JOURS[d.getDay()].toUpperCase()));
+    tete.appendChild(el("div", "jour-num", d.getDate()));
+    tete.appendChild(el("div", "jour-mois", MOIS[d.getMonth()]));
+    if (k === kAuj) tete.appendChild(el("div", "badge-auj", "AUJOURD'HUI"));
+    col.appendChild(tete);
+
+    var liste = el("div", "liste");
+    var rdvs = rdvDuJour(d);
+    if (!rdvs.length) liste.appendChild(el("div", "rien", "Rien de prévu"));
+    rdvs.forEach(function (r) { liste.appendChild(carte(r)); });
+    col.appendChild(liste);
+    grille.appendChild(col);
+  }
+}
+
+function carte(r) {
+  var t = TYPES[r.type] || TYPE_INCONNU;
+  var b = el("button", "rdv");
+  b.style.setProperty("--coul", t.coul);
+  b.style.setProperty("--fond", t.fond);
+  b.appendChild(el("span", "ico", r.icone || t.ico));
+  if (r.heure) b.appendChild(el("span", "heure", heureFr(r.heure)));
+  b.appendChild(el("span", "type", t.nom));
+  if (r.lieu && r.lieu.toUpperCase() === "MAISON") b.appendChild(el("span", "ou", "🏠 à la maison"));
+  b.addEventListener("click", function () { ouvrir(r); });
+  return b;
+}
+
+/* ===================== Fenêtre en grand ===================== */
+function ouvrir(r) {
+  var t = TYPES[r.type] || TYPE_INCONNU;
+  var d = lireDate(r.date), auj = maintenant();
+  var boite = document.getElementById("boite");
+  boite.style.setProperty("--coul", t.coul);
+  boite.innerHTML = "";
+
+  boite.appendChild(el("div", "ico", r.icone || t.ico));
+  boite.appendChild(el("div", "type", t.nom.replace(/\u00AD/g, "")));
+  if (r.avec) boite.appendChild(el("div", "avec", r.avec));
+
+  var quand = el("div", "quand");
+  var rel = r.date === cle(auj) ? "AUJOURD'HUI" : (r.date === cle(plusJours(auj, 1)) ? "DEMAIN" : "");
+  if (rel) quand.appendChild(el("div", "quand-rel", rel));
+  quand.appendChild(el("div", "quand-jour", maj(JOURS[d.getDay()]) + " " + d.getDate() + " " + MOIS[d.getMonth()]));
+  if (r.heure) quand.appendChild(el("div", "quand-heure", "à " + heureFr(r.heure)));
+  boite.appendChild(quand);
+
+  if (r.lieu) {
+    var maison = r.lieu.toUpperCase() === "MAISON";
+    boite.appendChild(el("div", "lieu " + (maison ? "maison" : "dehors"),
+      maison ? "🏠 À LA MAISON" : "🚗 " + r.lieu));
+  }
+  if (r.details) boite.appendChild(el("div", "details", r.details));
+
+  var f = el("button", null, "FERMER");
+  f.id = "fermer";
+  f.addEventListener("click", fermer);
+  boite.appendChild(f);
+
+  boite.scrollTop = 0;
+  document.getElementById("fenetre").classList.add("ouverte");
+}
+function fermer() { document.getElementById("fenetre").classList.remove("ouverte"); }
+document.getElementById("fenetre").addEventListener("click", function (e) { if (e.target.id === "fenetre") fermer(); });
+
+/* ===================== Navigation ===================== */
+document.getElementById("avant").addEventListener("click", function () { decalage--; afficher(); });
+document.getElementById("apres").addEventListener("click", function () { decalage++; afficher(); });
+document.getElementById("retour").addEventListener("click", function () { decalage = 0; afficher(); });
+
+/* ===================== Horloge, minuit, retour automatique ===================== */
+function majHorloge() {
+  var n = maintenant();
+  document.getElementById("horloge").textContent = n.getHours() + " h " + ("0" + n.getMinutes()).slice(-2);
+}
+setInterval(function () {
+  if (cle(maintenant()) !== jourAffiche) afficher(); else majHorloge();
+}, 20000);
+
+/* Sans toucher l'écran pendant 3 minutes : on ferme la fenêtre et on revient à cette semaine */
+var minuterie;
+function relancer() {
+  clearTimeout(minuterie);
+  minuterie = setTimeout(function () { fermer(); if (decalage !== 0) { decalage = 0; afficher(); } }, 3 * 60 * 1000);
+}
+["touchstart", "click"].forEach(function (ev) { document.addEventListener(ev, relancer, { passive: true }); });
+relancer();
+
+/* Quand l'iPad se rallume ou qu'on revient sur l'agenda : on se remet à jour */
+document.addEventListener("visibilitychange", function () { if (!document.hidden) { decalage = 0; fermer(); afficher(); } });
+
+afficher();
+</script>
+</body>
+</html>
