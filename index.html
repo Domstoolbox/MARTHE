@@ -50,6 +50,22 @@
   .message textarea { width: 100%; min-height: 26vh; font-size: min(4vw, 4.5vh, 36px); line-height: 1.35;
     padding: 16px; border: 4px solid #0D3B66; border-radius: 18px; -webkit-user-select: text; user-select: text; resize: none; }
   .message .actions button { font-size: min(4vw, 4.5vh, 40px); padding: 2vh; border-radius: 20px; }
+  .boite.tuiles-boite { border-color: #0D3B66; max-width: 1100px; }
+  .tuiles-boite h2 { font-size: min(5vw, 6vh, 56px); font-weight: 900; color: #0D3B66; }
+  .grille-tuiles { width: 100%; display: grid; grid-template-columns: repeat(auto-fit, minmax(min(30vw, 300px), 1fr)); gap: 2vh 2vw; }
+  .tuile { background: var(--c); color: #FFF; border-radius: 26px; min-height: 18vh; padding: 2vh 1vw;
+    font-size: min(6vw, 7vh, 64px); font-weight: 900; letter-spacing: 0.02em; box-shadow: 0 6px 16px rgba(0,0,0,0.2);
+    white-space: nowrap; overflow: hidden; }
+  .tuile:active { transform: scale(0.97); filter: brightness(0.9); }
+  .tuiles-boite .vide { font-size: 26px; color: #6B6458; padding: 4vh 0; }
+  .message h2.titre-pour { font-size: min(8vw, 9vh, 96px); line-height: 1.05; white-space: nowrap; }
+  .message h2 .pour { display: block; font-size: 0.6em; color: #1A1A1A; }
+  .ligne-contact { display: flex; gap: 8px; align-items: center; flex-wrap: wrap; padding: 10px; border: 2px solid #E2DCCF; border-radius: 14px; }
+  .ligne-contact input { flex: 1 1 160px; }
+  .ligne-contact .petit-b { width: 48px; height: 48px; border-radius: 12px; background: #F4F1EA; font-size: 22px; font-weight: 800; flex: none; }
+  .nuancier { display: flex; gap: 6px; flex-wrap: wrap; flex-basis: 100%; }
+  .nuancier button { width: 40px; height: 40px; border-radius: 50%; border: 3px solid #FFF; box-shadow: 0 0 0 2px #CFC7B8; }
+  .nuancier button.choisi { box-shadow: 0 0 0 4px #1A1A1A; }
   .message .envoye { font-size: min(6vw, 7vh, 64px); font-weight: 900; color: #2E7D32; padding: 4vh 0; }
   .message .rate { font-size: min(3.5vw, 4vh, 34px); font-weight: 800; color: #C62828; }
 
@@ -197,7 +213,7 @@
 
 <header>
   <div class="aujourdhui"><small>Aujourd'hui, nous sommes</small><span id="dateJour"></span></div>
-  <button id="b-message">✉️ MESSAGE À DOM</button>
+  <button id="b-message">✉️ ENVOYER UN MAIL</button>
   <div class="droite">
     <div class="horloge" id="horloge"></div>
     <button id="roue" aria-label="Réglages">⚙️</button>
@@ -206,6 +222,7 @@
 
 <div id="bandeau">
   <span class="titre">✏️ MODE MODIFICATION</span>
+  <button id="b-contacts">👥 Contacts</button>
   <button id="b-verrou">🔒 Déconnexion</button>
 </div>
 
@@ -221,6 +238,8 @@
 <div class="voile" id="fenetre"><div class="boite" id="boite"></div></div>
 <div class="voile" id="fen-code"><div class="boite pave" id="pave"></div></div>
 <div class="voile" id="fen-form"><div class="boite formulaire" id="form"></div></div>
+<div class="voile" id="fen-tuiles"><div class="boite tuiles-boite" id="tuiles"></div></div>
+<div class="voile" id="fen-contacts"><div class="boite formulaire" id="contacts-form"></div></div>
 <div class="voile haut" id="fen-message"><div class="boite message" id="message"></div></div>
 <div id="statut"></div>
 
@@ -259,6 +278,7 @@ var edition = false;
 var decalage = 0;
 var jourAffiche = "";
 var codeSaisi = "";
+var contacts = [];
 
 /* ===================== Outils ===================== */
 function $(id) { return document.getElementById(id); }
@@ -314,7 +334,10 @@ function appelScript(demande) {
 }
 
 function charger() {
-  return appelScript(null).then(function (j) { recevoir(j.rendezVous || []); })
+  return appelScript(null).then(function (j) {
+      if (j.contacts) { contacts = j.contacts; stocker("marthe_contacts", JSON.stringify(contacts)); }
+      recevoir(j.rendezVous || []);
+    })
     .catch(function () { /* pas d'internet : on garde ce qu'on a */ });
 }
 
@@ -585,11 +608,44 @@ function ouvrirForm(r, dateNeuve) {
   $("fen-form").classList.add("ouverte");
 }
 
-/* ===================== Message à Dom ===================== */
-function ouvrirMessage() {
+/* ===================== Envoyer un mail : choix de la personne ===================== */
+function ouvrirTuiles() {
+  var t = $("tuiles"); t.innerHTML = "";
+  t.appendChild(el("h2", null, "À qui veux-tu écrire ?"));
+  if (!contacts.length) t.appendChild(el("div", "vide", "Aucune personne pour l'instant."));
+  var g = el("div", "grille-tuiles");
+  contacts.forEach(function (c) {
+    var b = el("button", "tuile", c.prenom.toUpperCase());
+    b.style.setProperty("--c", c.couleur || "#0D3B66");
+    b.addEventListener("click", function () { fermerTout(); ouvrirMessage(c); });
+    g.appendChild(b);
+  });
+  t.appendChild(g);
+  var f = el("button", "gros-bouton", "FERMER"); f.addEventListener("click", fermerTout); t.appendChild(f);
+  $("fen-tuiles").classList.add("ouverte");
+  ajusterTuiles();
+}
+function ajusterTuiles() {
+  var l = document.querySelectorAll(".tuile");
+  for (var i = 0; i < l.length; i++) {
+    var e = l[i]; e.style.fontSize = "";
+    var taille = parseFloat(getComputedStyle(e).fontSize);
+    while (e.scrollWidth > e.clientWidth && taille > 14) { taille -= 1; e.style.fontSize = taille + "px"; }
+  }
+}
+$("b-message").addEventListener("click", ouvrirTuiles);
+
+/* ===================== Envoyer un mail : le message ===================== */
+function ouvrirMessage(c) {
   var m = $("message"); m.innerHTML = "";
-  m.appendChild(el("h2", null, "✉️ Message à Dom"));
-  var zone = el("textarea"); zone.placeholder = "Écrivez votre message ici…";
+  m.style.setProperty("--coul", c.couleur || "#0D3B66");
+  var h = el("h2", "titre-pour"); h.style.color = c.couleur || "#0D3B66";
+  m.style.borderColor = c.couleur || "#0D3B66";
+  h.appendChild(el("span", "pour", "MESSAGE POUR"));
+  h.appendChild(document.createTextNode(c.prenom.toUpperCase()));
+  m.appendChild(h);
+  var zone = el("textarea"); zone.placeholder = "Écris ton message ici…";
+  zone.style.borderColor = c.couleur || "#0D3B66";
   m.appendChild(zone);
   var info = el("div", "rate", ""); m.appendChild(info);
   var act = el("div", "actions");
@@ -600,7 +656,7 @@ function ouvrirMessage() {
     var texte = zone.value.trim();
     if (!texte) { info.textContent = "Le message est vide."; zone.focus(); return; }
     bEnv.disabled = true; bEnv.textContent = "Envoi…"; info.textContent = "";
-    appelScript({ action: "message", texte: texte })
+    appelScript({ action: "message", contact: c.id, texte: texte })
       .then(function () {
         m.innerHTML = "";
         m.appendChild(el("div", "envoye", "✔ Ton message a bien été envoyé."));
@@ -609,13 +665,82 @@ function ouvrirMessage() {
       })
       .catch(function () {
         bEnv.disabled = false; bEnv.textContent = "ENVOYER";
-        info.textContent = "✖ Le message n'est pas parti. Vérifiez internet et réessayez.";
+        info.textContent = "✖ Le message n'est pas parti. Vérifie internet et réessaie.";
       });
   });
   $("fen-message").classList.add("ouverte");
+  var taille = parseFloat(getComputedStyle(h).fontSize);
+  while (h.scrollWidth > h.clientWidth && taille > 20) { taille -= 2; h.style.fontSize = taille + "px"; }
   setTimeout(function () { zone.focus(); }, 50);
 }
-$("b-message").addEventListener("click", ouvrirMessage);
+
+/* ===================== Réglage des contacts (mode modification) ===================== */
+var COULEURS = ["#0D3B66", "#1565C0", "#00838F", "#2E7D32", "#7CB342", "#F9A825", "#D35400", "#C62828", "#AD1457", "#6A1B9A", "#5D4037", "#455A64"];
+function ouvrirReglagesContacts() {
+  var f = $("contacts-form"); f.innerHTML = "";
+  f.appendChild(el("h2", null, "👥 Contacts"));
+  f.appendChild(el("div", "aide", "Chargement…"));
+  $("fen-contacts").classList.add("ouverte");
+  appelScript({ action: "lireContacts", code: codeSaisi })
+    .then(function (j) { dessinerContacts(j.contacts || []); })
+    .catch(function (e) { f.lastChild.textContent = "✖ " + messageErreur(e); });
+}
+function dessinerContacts(liste) {
+  var f = $("contacts-form"); f.innerHTML = "";
+  f.appendChild(el("h2", null, "👥 Contacts"));
+  f.appendChild(el("div", "aide", "Une tuile par personne, dans cet ordre. Sans adresse e-mail, la tuile n'apparaît pas."));
+  liste.forEach(function (c, i) {
+    var ligne = el("div", "ligne-contact");
+    ligne.style.borderLeft = "10px solid " + c.couleur;
+    var iP = el("input"); iP.type = "text"; iP.value = c.prenom; iP.placeholder = "Prénom";
+    iP.addEventListener("input", function () { c.prenom = iP.value; });
+    var iE = el("input"); iE.type = "email"; iE.value = c.email; iE.placeholder = "adresse e-mail";
+    iE.setAttribute("autocapitalize", "off");
+    iE.addEventListener("input", function () { c.email = iE.value.trim(); });
+    var bH = el("button", "petit-b", "▲"), bB = el("button", "petit-b", "▼"), bS = el("button", "petit-b", "🗑");
+    bH.disabled = i === 0; bB.disabled = i === liste.length - 1;
+    bH.addEventListener("click", function () { liste.splice(i - 1, 0, liste.splice(i, 1)[0]); dessinerContacts(liste); });
+    bB.addEventListener("click", function () { liste.splice(i + 1, 0, liste.splice(i, 1)[0]); dessinerContacts(liste); });
+    bS.addEventListener("click", function () { if (confirm("Retirer " + (c.prenom || "ce contact") + " ?")) { liste.splice(i, 1); dessinerContacts(liste); } });
+    ligne.appendChild(iP); ligne.appendChild(iE); ligne.appendChild(bH); ligne.appendChild(bB); ligne.appendChild(bS);
+    var n = el("div", "nuancier");
+    COULEURS.forEach(function (coul) {
+      var b = el("button", coul === c.couleur ? "choisi" : "");
+      b.style.background = coul;
+      b.addEventListener("click", function () { c.couleur = coul; dessinerContacts(liste); });
+      n.appendChild(b);
+    });
+    ligne.appendChild(n);
+    f.appendChild(ligne);
+  });
+  var plus = el("button", "ajouter", "+ Ajouter une personne");
+  plus.style.display = "block";
+  plus.addEventListener("click", function () {
+    liste.push({ id: "C" + Date.now().toString(36), prenom: "", email: "", couleur: COULEURS[liste.length % COULEURS.length] });
+    dessinerContacts(liste);
+    var champs = f.querySelectorAll(".ligne-contact input[type=text]"); champs[champs.length - 1].focus();
+  });
+  f.appendChild(plus);
+
+  var act = el("div", "actions");
+  var bOk = el("button", "b-ok", "✔ Enregistrer"), bAnn = el("button", "b-annuler", "Annuler");
+  act.appendChild(bOk); act.appendChild(bAnn); f.appendChild(act);
+  bAnn.addEventListener("click", fermerTout);
+  bOk.addEventListener("click", function () {
+    var mauvais = liste.filter(function (c) { return c.email && !/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(c.email); })[0];
+    if (mauvais) { statut("Adresse e-mail incorrecte pour " + (mauvais.prenom || "un contact"), "err", 4000); return; }
+    bOk.disabled = true; statut("Enregistrement…");
+    appelScript({ action: "enregistrerContacts", code: codeSaisi, contacts: liste })
+      .then(function (j) {
+        contacts = (j.contacts || []).filter(function (c) { return c.email; })
+          .map(function (c) { return { id: c.id, prenom: c.prenom, couleur: c.couleur }; });
+        stocker("marthe_contacts", JSON.stringify(contacts));
+        statut("✔ Enregistré", "ok"); fermerTout();
+      })
+      .catch(function (e) { bOk.disabled = false; statut("✖ Pas enregistré : " + messageErreur(e), "err", 7000); });
+  });
+}
+$("b-contacts").addEventListener("click", ouvrirReglagesContacts);
 
 /* ===================== Navigation ===================== */
 $("avant").addEventListener("click", function () { decalage--; afficher(); });
@@ -647,6 +772,7 @@ window.addEventListener("resize", ajusterTextes);
 
 /* ===================== Démarrage ===================== */
 try { donnees = JSON.parse(lire("marthe_cache") || "[]"); } catch (e) { donnees = []; }
+try { contacts = JSON.parse(lire("marthe_contacts") || "[]"); } catch (e) { contacts = []; }
 afficher();
 charger();
 </script>
