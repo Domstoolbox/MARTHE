@@ -5,42 +5,29 @@ Agenda de la semaine pour l'iPad, avec de grosses icônes et des textes très li
 - **Adresse :** https://domstoolbox.github.io/MARTHE/
 - **Pour tester un autre jour :** ajouter `?date=2027-01-06` à la fin de l'adresse.
 
-## Fichiers
+## Où sont les données ?
 
-| Fichier | Rôle |
-|---|---|
-| `index.html` | L'agenda (affichage, code, modification) |
-| `rdv.json` | Les rendez-vous (modifiés par l'agenda lui-même) |
-| `icone.png` | L'icône sur l'écran d'accueil de l'iPad |
+Les rendez-vous sont dans la Google Sheet du compte donnees.joliverie@gmail.com, onglet **RDV**
+(une ligne par rendez-vous : id, date AAAA-MM-JJ, heure HH:MM, type, avec, lieu, details).
+On peut les modifier directement dans la feuille, ou depuis l'agenda.
+L'agenda les lit grâce au script de la feuille (Extensions → Apps Script), publié en « Application Web ».
+Son adresse est écrite dans `index.html` (`ADRESSE_SCRIPT`).
 
-## Modifier l'agenda
+## Modifier depuis l'agenda
 
-1. Appuyer sur la roue dentée ⚙️ en haut à droite et taper le code **1405**.
+1. Appuyer sur la roue dentée ⚙️ en haut à droite et taper le code.
 2. Le bandeau orange **MODE MODIFICATION** apparaît :
-   - **+ Ajouter** sous chaque jour : nouveau rendez-vous, avec répétition chaque semaine possible ;
-   - toucher un rendez-vous : le modifier ou le supprimer.
+   - **+ Ajouter** sous chaque jour (avec répétition chaque semaine possible) ;
+   - toucher un rendez-vous pour le modifier ou le supprimer.
 3. **🔒 Déconnexion** reverrouille l'agenda.
 
 L'agenda se reverrouille aussi tout seul après 10 minutes sans toucher l'écran, ou quand l'iPad se rallume.
-Les changements apparaissent sur les autres appareils en quelques minutes.
+L'iPad de Marthe récupère les changements toutes les 5 minutes.
 
-## Connexion GitHub (une fois par appareil qui modifie)
+## Le code
 
-Pour enregistrer en ligne, l'appareil a besoin d'une clé GitHub :
-
-1. github.com → Settings → Developer settings → Personal access tokens → **Fine-grained tokens** → Generate new token.
-2. Repository access : **Only select repositories** → `MARTHE`.
-3. Permissions : **Contents → Read and write**.
-4. Copier la clé (`github_pat_…`) et la coller dans **🔑 Connexion GitHub** de l'agenda.
-
-La clé reste dans le navigateur de l'appareil. Elle n'est jamais écrite dans le dépôt.
-L'iPad de Marthe n'a pas besoin de clé s'il sert seulement à consulter l'agenda.
-
-## Sécurité
-
-- Le code 1405 empêche seulement les modifications par erreur : il est lisible dans `index.html`, qui est public.
-  Sans clé GitHub, personne ne peut enregistrer de modification.
-- Le dépôt est public : quelqu'un qui connaît l'adresse peut lire les rendez-vous.
+Le code est vérifié par le script de la feuille : il n'est pas écrit dans ce dépôt.
+Pour le changer : modifier `var CODE` dans le script, puis Déployer → Gérer les déploiements → ✏️ → Nouvelle version.
 
 ## Types disponibles
 

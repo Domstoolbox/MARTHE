@@ -142,8 +142,6 @@
   .b-ok { background: #2E7D32; color: #FFF; }
   .b-annuler { background: #E2DCCF; }
   .b-suppr { background: #FDECEC; color: #C62828; border: 2px solid #C62828 !important; }
-  .reglages p { font-size: 17px; line-height: 1.4; }
-  .reglages ol { font-size: 16px; line-height: 1.5; padding-left: 1.4em; }
 
   /* ---------- Message d'état ---------- */
   #statut { position: fixed; left: 50%; bottom: 3vh; transform: translateX(-50%); z-index: 30;
@@ -183,7 +181,6 @@
 
 <div id="bandeau">
   <span class="titre">✏️ MODE MODIFICATION</span>
-  <button id="b-connexion">🔑 Connexion GitHub</button>
   <button id="b-verrou">🔒 Déconnexion</button>
 </div>
 
@@ -199,17 +196,16 @@
 <div class="voile" id="fenetre"><div class="boite" id="boite"></div></div>
 <div class="voile" id="fen-code"><div class="boite pave" id="pave"></div></div>
 <div class="voile" id="fen-form"><div class="boite formulaire" id="form"></div></div>
-<div class="voile" id="fen-reglages"><div class="boite formulaire reglages" id="reglages"></div></div>
 <div id="statut"></div>
 
 <script>
 /* =====================================================================
    RÉGLAGES
-   Les rendez-vous sont dans le fichier rdv.json du dépôt.
-   On les modifie depuis l'agenda : roue dentée ⚙️ → code → mode modification.
+   Les rendez-vous sont dans la Google Sheet (onglet RDV).
+   L'agenda les lit et les modifie grâce au script de la feuille (Code.gs).
+   Coller ci-dessous l'adresse du script (Déployer → Application Web → URL).
    ===================================================================== */
-var CODE = "1405";
-var DEPOT = { proprio: "Domstoolbox", depot: "MARTHE", branche: "main", fichier: "rdv.json" };
+var ADRESSE_SCRIPT = "https://script.google.com/macros/s/AKfycbwZefDvDSBt8i_XAatZiFqI_YWHHrgUU-La2FdL8rrE13BSyHjOHMCs7jToV0m_F6D9/exec";
 
 var TYPES = {
   MEDECIN:        { nom: "MÉDECIN",        ico: "🩺", coul: "#1565C0", fond: "#E6F0FC" },
@@ -236,8 +232,7 @@ var donnees = [];
 var edition = false;
 var decalage = 0;
 var jourAffiche = "";
-var sha = null;
-var ignorerPagesJusqua = 0;
+var codeSaisi = "";
 
 /* ===================== Outils ===================== */
 function $(id) { return document.getElementById(id); }
@@ -261,64 +256,35 @@ function maintenant() {
   return n;
 }
 
-/* ===================== Données : lecture / écriture ===================== */
-function jeton() { return lire("marthe_jeton") || ""; }
-function urlApi() { return "https://api.github.com/repos/" + DEPOT.proprio + "/" + DEPOT.depot + "/contents/" + DEPOT.fichier; }
-function b64enc(s) { return btoa(unescape(encodeURIComponent(s))); }
-function b64dec(b) { return decodeURIComponent(escape(atob(b.replace(/\s/g, "")))); }
-
-function normaliser(j) {
-  var l = Array.isArray(j) ? j : (j && j.rendezVous) || [];
-  l.forEach(function (r) { if (!r.id) r.id = "auto-" + r.date + "-" + (r.heure || "") + "-" + r.type; });
-  return l;
-}
-function erreurHttp(code) {
-  if (code === 401) return "la clé GitHub est refusée (🔑 Connexion GitHub)";
-  if (code === 403) return "la clé GitHub n'a pas le droit d'écrire";
-  if (code === 404) return "dépôt ou fichier introuvable (droits de la clé ?)";
-  if (code === 409 || code === 422) return "conflit avec une autre modification, réessayez";
-  return "erreur " + code;
-}
-function enTetes() { return { "Authorization": "Bearer " + jeton(), "Accept": "application/vnd.github+json" }; }
-
-function lireApi() {
-  return fetch(urlApi() + "?ref=" + DEPOT.branche + "&t=" + Date.now(), { headers: enTetes(), cache: "no-store" })
-    .then(function (r) { if (!r.ok) throw new Error(erreurHttp(r.status)); return r.json(); })
-    .then(function (j) { sha = j.sha; return normaliser(JSON.parse(b64dec(j.content))); });
-}
-function lirePages() {
-  return fetch(DEPOT.fichier + "?t=" + Date.now(), { cache: "no-store" })
-    .then(function (r) { if (!r.ok) throw new Error("HTTP " + r.status); return r.json(); })
-    .then(normaliser);
-}
+/* ===================== Données : lecture / écriture (Google Sheet) ===================== */
 function recevoir(l) { donnees = l; stocker("marthe_cache", JSON.stringify(l)); afficher(); }
 
-function charger() {
-  var p;
-  if (jeton()) p = lireApi().catch(function () { return lirePages(); });
-  else if (Date.now() < ignorerPagesJusqua) return Promise.resolve();
-  else p = lirePages();
-  return p.then(recevoir).catch(function () { /* pas d'internet : on garde ce qu'on a */ });
+function appelScript(demande) {
+  if (!ADRESSE_SCRIPT) return Promise.reject(new Error("adresse du script non renseignée"));
+  var opt = demande
+    ? { method: "POST", headers: { "Content-Type": "text/plain;charset=utf-8" }, body: JSON.stringify(demande) }
+    : { cache: "no-store" };
+  var url = ADRESSE_SCRIPT + (demande ? "" : (ADRESSE_SCRIPT.indexOf("?") < 0 ? "?" : "&") + "t=" + Date.now());
+  return fetch(url, opt)
+    .then(function (r) { if (!r.ok) throw new Error("erreur " + r.status); return r.json(); })
+    .then(function (j) { if (!j.ok) throw new Error(j.erreur || "refusé"); return j; });
 }
 
-/* Applique une modification sur la version la plus récente du fichier, puis l'envoie sur GitHub */
-function enregistrer(modif, message) {
-  if (!jeton()) { ouvrirReglages("Pour enregistrer, il faut d'abord connecter l'agenda à GitHub."); return Promise.reject(new Error("pas de clé")); }
+function charger() {
+  return appelScript(null).then(function (j) { recevoir(j.rendezVous || []); })
+    .catch(function () { /* pas d'internet : on garde ce qu'on a */ });
+}
+
+function messageErreur(e) {
+  return (e.message === "Failed to fetch" || e.message === "Load failed") ? "pas de connexion internet ?" : e.message;
+}
+
+function enregistrer(demande) {
+  demande.code = codeSaisi;
   statut("Enregistrement…");
-  return lireApi().then(function (l) {
-    var nouv = trier(modif(l));
-    var contenu = JSON.stringify({ rendezVous: nouv }, null, 2) + "\n";
-    return fetch(urlApi(), {
-      method: "PUT",
-      headers: Object.assign({ "Content-Type": "application/json" }, enTetes()),
-      body: JSON.stringify({ message: message, content: b64enc(contenu), sha: sha, branch: DEPOT.branche })
-    }).then(function (r) { if (!r.ok) throw new Error(erreurHttp(r.status)); return r.json(); })
-      .then(function (j) { sha = j.content.sha; ignorerPagesJusqua = Date.now() + 5 * 60000; recevoir(nouv); statut("✔ Enregistré", "ok"); });
-  }).catch(function (e) {
-    var m = e.message === "Failed to fetch" || e.message === "Load failed" ? "pas de connexion internet ?" : e.message;
-    statut("✖ Pas enregistré : " + m, "err", 7000);
-    throw e;
-  });
+  return appelScript(demande)
+    .then(function (j) { recevoir(j.rendezVous || []); statut("✔ Enregistré", "ok"); })
+    .catch(function (e) { statut("✖ Pas enregistré : " + messageErreur(e), "err", 7000); throw e; });
 }
 
 var minuterieStatut;
@@ -449,31 +415,28 @@ function touche(k) {
   var pts = p.querySelectorAll(".points span");
   for (var i = 0; i < 4; i++) pts[i].className = i < saisie.length ? "plein" : "";
   if (saisie.length === 4) {
-    if (saisie === CODE) { fermerTout(); deverrouiller(); }
-    else {
-      saisie = "";
-      setTimeout(function () {
+    var essai = saisie; saisie = "";
+    p.querySelector(".erreur").textContent = "Vérification…";
+    appelScript({ action: "verifier", code: essai })
+      .then(function () { codeSaisi = essai; fermerTout(); deverrouiller(); })
+      .catch(function (e) {
         for (var i = 0; i < 4; i++) pts[i].className = "";
-        p.querySelector(".erreur").textContent = "Code incorrect";
+        p.querySelector(".erreur").textContent = e.message === "code incorrect" ? "Code incorrect" : "✖ " + messageErreur(e);
         p.classList.remove("secoue"); void p.offsetWidth; p.classList.add("secoue");
-      }, 150);
-    }
+      });
   }
 }
 $("roue").addEventListener("click", ouvrirCode);
 
 function deverrouiller() {
   edition = true; document.body.classList.add("edition");
-  afficher(); relancer();
-  if (!jeton()) ouvrirReglages("Pour que les modifications soient enregistrées en ligne, connectez l'agenda à GitHub (à faire une seule fois sur cet appareil).");
-  else charger();
+  afficher(); relancer(); charger();
 }
 function verrouiller() {
-  edition = false; document.body.classList.remove("edition");
+  edition = false; codeSaisi = ""; document.body.classList.remove("edition");
   fermerTout(); afficher();
 }
 $("b-verrou").addEventListener("click", verrouiller);
-$("b-connexion").addEventListener("click", function () { ouvrirReglages(); });
 
 /* ===================== Formulaire : ajouter / modifier ===================== */
 function champ(parent, libelle, input) {
@@ -538,71 +501,29 @@ function ouvrirForm(r, dateNeuve) {
     var base = { date: iDate.value, heure: iHeure.value, type: iType.value, avec: iAvec.value.trim(),
                  lieu: maison ? "MAISON" : iLieu.value.trim(), details: iDet.value.trim() };
     bOk.disabled = true;
-    var modif, message;
+    var demande;
     if (neuf) {
       var nb = iRep ? +iRep.value : 1, nouveaux = [];
       for (var i = 0; i < nb; i++) {
         var copie = {}; for (var k in base) copie[k] = base[k];
         copie.date = cle(plusJours(lireDate(base.date), 7 * i));
-        copie.id = "rdv" + Date.now().toString(36) + i + Math.random().toString(36).slice(2, 5);
+        copie.id = "R" + Date.now().toString(36) + i + Math.random().toString(36).slice(2, 5);
         nouveaux.push(copie);
       }
-      modif = function (l) { return l.concat(nouveaux); };
-      message = "Ajout : " + base.type + " le " + base.date + (nb > 1 ? " (×" + nb + ")" : "");
+      demande = { action: "ajouter", rendezVous: nouveaux };
     } else {
       base.id = r.id;
-      modif = function (l) {
-        var trouve = false;
-        var res = l.map(function (x) { if (x.id === r.id) { trouve = true; return base; } return x; });
-        if (!trouve) res.push(base);
-        return res;
-      };
-      message = "Modification : " + base.type + " le " + base.date;
+      demande = { action: "modifier", rendezVous: base };
     }
-    enregistrer(modif, message).then(fermerTout, function () { bOk.disabled = false; });
+    enregistrer(demande).then(fermerTout, function () { bOk.disabled = false; });
   });
   if (bSup) bSup.addEventListener("click", function () {
     if (!confirm("Supprimer ce rendez-vous ?")) return;
-    enregistrer(function (l) { return l.filter(function (x) { return x.id !== r.id; }); },
-                "Suppression : " + r.type + " le " + r.date).then(fermerTout, function () {});
+    enregistrer({ action: "supprimer", id: r.id }).then(fermerTout, function () {});
   });
 
   f.scrollTop = 0;
   $("fen-form").classList.add("ouverte");
-}
-
-/* ===================== Connexion GitHub (une fois par appareil) ===================== */
-function ouvrirReglages(intro) {
-  var f = $("reglages"); f.innerHTML = "";
-  f.appendChild(el("h2", null, "🔑 Connexion GitHub"));
-  if (intro) f.appendChild(el("p", null, intro));
-  f.appendChild(el("p", null, jeton() ? "✔ Cet appareil est connecté." : "Cet appareil n'est pas encore connecté."));
-  var ol = el("ol");
-  ["Sur github.com : Settings → Developer settings → Personal access tokens → Fine-grained tokens → Generate new token.",
-   "Repository access : « Only select repositories » → MARTHE.",
-   "Permissions : Contents → « Read and write ». Puis Generate token.",
-   "Copier la clé (elle commence par github_pat_) et la coller ci-dessous."].forEach(function (t) { ol.appendChild(el("li", null, t)); });
-  f.appendChild(ol);
-  var iJ = el("input"); iJ.type = "password"; iJ.placeholder = "github_pat_…"; iJ.autocomplete = "off";
-  champ(f, "Clé GitHub", iJ);
-  f.appendChild(el("p", "aide", "La clé reste uniquement sur cet appareil. Elle n'est jamais écrite dans le dépôt."));
-
-  var act = el("div", "actions");
-  var bOk = el("button", "b-ok", "✔ Enregistrer la clé");
-  var bFermer = el("button", "b-annuler", "Fermer");
-  act.appendChild(bOk); act.appendChild(bFermer);
-  if (jeton()) { var bOubli = el("button", "b-suppr", "Oublier la clé"); act.appendChild(bOubli); }
-  f.appendChild(act);
-
-  bFermer.addEventListener("click", fermerTout);
-  bOk.addEventListener("click", function () {
-    var v = iJ.value.trim(); if (!v) return;
-    stocker("marthe_jeton", v); statut("Vérification…");
-    lireApi().then(function (l) { recevoir(l); statut("✔ Connexion réussie", "ok"); fermerTout(); })
-      .catch(function (e) { stocker("marthe_jeton", null); statut("✖ " + e.message, "err", 7000); });
-  });
-  if (bOubli) bOubli.addEventListener("click", function () { stocker("marthe_jeton", null); statut("Clé effacée", "ok"); fermerTout(); });
-  $("fen-reglages").classList.add("ouverte");
 }
 
 /* ===================== Navigation ===================== */
@@ -634,7 +555,7 @@ document.addEventListener("visibilitychange", function () {
 window.addEventListener("resize", ajusterTextes);
 
 /* ===================== Démarrage ===================== */
-try { donnees = normaliser(JSON.parse(lire("marthe_cache") || "[]")); } catch (e) { donnees = []; }
+try { donnees = JSON.parse(lire("marthe_cache") || "[]"); } catch (e) { donnees = []; }
 afficher();
 charger();
 </script>
