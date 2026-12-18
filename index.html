@@ -21,7 +21,7 @@
      date    : "AAAA-MM-JJ"   (ex : "2027-01-06")
      heure   : "HH:MM"        (ex : "14:00")  — laisser "" si pas d'heure
      type    : un des types de la liste TYPES plus bas
-               (MEDECIN, ORTHOPHONISTE, ADMR, ERGOTHERAPEUTE, KINE,
+               (MEDECIN, ORTHOPHONISTE, ESA, ADMR, ERGOTHERAPEUTE, KINE,
                 INFIRMIERE, DENTISTE, PHARMACIE, FAMILLE, COIFFEUR,
                 COURSES, TELEPHONE, A_FAIRE)
      avec    : le nom de la personne (facultatif)
@@ -30,12 +30,39 @@
      details : ce qu'il faut savoir / apporter (facultatif)
    ===================================================================== */
 var RENDEZ_VOUS = [
-  {
-    date: "2027-01-06", heure: "14:00", type: "ERGOTHERAPEUTE",
-    avec: "L'ergothérapeute",
-    lieu: "MAISON",
-    details: "L'ergothérapeute vient à la maison. Vous n'avez pas besoin de sortir."
-  },
+  /* ---- Équipe Spécialisée Alzheimer (ESA) : 15 séances à la maison ---- */
+  { date: "2026-12-18", heure: "13:45", type: "ERGOTHERAPEUTE", avec: "Madame JANIERE Lucille", lieu: "MAISON",
+    details: "Visite d'admission (1 sur 15). Elle vient à la maison, vous n'avez pas besoin de sortir." },
+  { date: "2027-01-06", heure: "14:00", type: "ERGOTHERAPEUTE", avec: "Madame JANIERE Lucille", lieu: "MAISON",
+    details: "Bilan initial (2 sur 15). Elle vient à la maison, vous n'avez pas besoin de sortir." },
+  { date: "2027-01-08", heure: "14:45", type: "ESA", avec: "Madame BRETHOME Nelly", lieu: "MAISON",
+    details: "Séance ESA (3 sur 15). Elle vient à la maison, vous n'avez pas besoin de sortir." },
+  { date: "2027-01-15", heure: "14:45", type: "ESA", avec: "Madame BRETHOME Nelly", lieu: "MAISON",
+    details: "Séance ESA (4 sur 15). Elle vient à la maison, vous n'avez pas besoin de sortir." },
+  { date: "2027-01-22", heure: "14:45", type: "ESA", avec: "Madame BRETHOME Nelly", lieu: "MAISON",
+    details: "Séance ESA (5 sur 15). Elle vient à la maison, vous n'avez pas besoin de sortir." },
+  { date: "2027-01-29", heure: "14:45", type: "ESA", avec: "Madame BRETHOME Nelly", lieu: "MAISON",
+    details: "Séance ESA (6 sur 15). Elle vient à la maison, vous n'avez pas besoin de sortir." },
+  { date: "2027-02-05", heure: "14:45", type: "ESA", avec: "Madame BRETHOME Nelly", lieu: "MAISON",
+    details: "Séance ESA (7 sur 15). Elle vient à la maison, vous n'avez pas besoin de sortir." },
+  { date: "2027-02-12", heure: "14:45", type: "ESA", avec: "Madame BRETHOME Nelly", lieu: "MAISON",
+    details: "Séance ESA (8 sur 15). Elle vient à la maison, vous n'avez pas besoin de sortir." },
+  { date: "2027-02-17", heure: "14:00", type: "ERGOTHERAPEUTE", avec: "Madame JANIERE Lucille", lieu: "MAISON",
+    details: "Bilan de mi-accompagnement (9 sur 15). Elle vient à la maison, vous n'avez pas besoin de sortir." },
+  { date: "2027-02-19", heure: "14:45", type: "ESA", avec: "Madame BRETHOME Nelly", lieu: "MAISON",
+    details: "Séance ESA (10 sur 15). Elle vient à la maison, vous n'avez pas besoin de sortir." },
+  { date: "2027-02-26", heure: "14:45", type: "ESA", avec: "Madame BRETHOME Nelly", lieu: "MAISON",
+    details: "Séance ESA (11 sur 15). Elle vient à la maison, vous n'avez pas besoin de sortir." },
+  { date: "2027-03-12", heure: "14:45", type: "ESA", avec: "Madame BRETHOME Nelly", lieu: "MAISON",
+    details: "Séance ESA (12 sur 15). Elle vient à la maison, vous n'avez pas besoin de sortir." },
+  { date: "2027-03-19", heure: "14:45", type: "ESA", avec: "Madame BRETHOME Nelly", lieu: "MAISON",
+    details: "Séance ESA (13 sur 15). Elle vient à la maison, vous n'avez pas besoin de sortir." },
+  { date: "2027-03-26", heure: "14:45", type: "ESA", avec: "Madame BRETHOME Nelly", lieu: "MAISON",
+    details: "Séance ESA (14 sur 15). Elle vient à la maison, vous n'avez pas besoin de sortir." },
+  { date: "2027-03-31", heure: "15:15", type: "ERGOTHERAPEUTE", avec: "Madame JANIERE Lucille", lieu: "MAISON",
+    details: "Bilan final (15 sur 15). Elle vient à la maison, vous n'avez pas besoin de sortir." },
+
+  /* ---- Médecin ---- */
   {
     date: "2027-01-25", heure: "11:20", type: "MEDECIN",
     avec: "Docteur LEJEUNE",
@@ -205,6 +232,7 @@ var CHAQUE_SEMAINE = [
 var TYPES = {
   MEDECIN:        { nom: "MÉDECIN",                  ico: "🩺", coul: "#1565C0", fond: "#E6F0FC" },
   ORTHOPHONISTE:  { nom: "ORTHOPHONISTE",      ico: "🗣️", coul: "#6A1B9A", fond: "#F4E8F7" },
+  ESA:            { nom: "ESA",                      ico: "🧩", coul: "#00695C", fond: "#E0F2F1" },
   ADMR:           { nom: "ADMR",                     ico: "🤝", coul: "#2E7D32", fond: "#E8F5E9" },
   ERGOTHERAPEUTE: { nom: "ERGOTHÉRAPEUTE", ico: "🖐️", coul: "#D35400", fond: "#FFF1E3" },
   KINE:           { nom: "KINÉ",                     ico: "💪", coul: "#00838F", fond: "#E0F5F7" },

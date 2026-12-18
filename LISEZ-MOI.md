@@ -36,7 +36,7 @@ Agenda de la semaine pour l'iPad, avec de grosses icônes et des textes très li
 
 ### Types disponibles
 
-`MEDECIN` 🩺 · `ORTHOPHONISTE` 🗣️ · `ADMR` 🤝 · `ERGOTHERAPEUTE` 🖐️ · `KINE` 💪 · `INFIRMIERE` 👩‍⚕️ · `DENTISTE` 🦷 · `PHARMACIE` 💊 · `FAMILLE` ❤️ · `COIFFEUR` 💇‍♀️ · `COURSES` 🛒 · `TELEPHONE` 📞 · `A_FAIRE` 📝
+`MEDECIN` 🩺 · `ORTHOPHONISTE` 🗣️ · `ESA` 🧩 · `ADMR` 🤝 · `ERGOTHERAPEUTE` 🖐️ · `KINE` 💪 · `INFIRMIERE` 👩‍⚕️ · `DENTISTE` 🦷 · `PHARMACIE` 💊 · `FAMILLE` ❤️ · `COIFFEUR` 💇‍♀️ · `COURSES` 🛒 · `TELEPHONE` 📞 · `A_FAIRE` 📝
 
 ## Rendez-vous de chaque semaine (ADMR…)
 
