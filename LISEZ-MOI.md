@@ -9,46 +9,39 @@ Agenda de la semaine pour l'iPad, avec de grosses icônes et des textes très li
 
 | Fichier | Rôle |
 |---|---|
-| `index.html` | L'agenda (page + rendez-vous) |
-| `icone.png` | L'icône affichée sur l'écran d'accueil de l'iPad |
-| `LISEZ-MOI.md` | Ce mode d'emploi |
+| `index.html` | L'agenda (affichage, code, modification) |
+| `rdv.json` | Les rendez-vous (modifiés par l'agenda lui-même) |
+| `icone.png` | L'icône sur l'écran d'accueil de l'iPad |
 
-## Ajouter un rendez-vous
+## Modifier l'agenda
 
-1. Sur GitHub, ouvrir `index.html` puis cliquer sur le crayon ✏️.
-2. Tout en haut du fichier, dans `var RENDEZ_VOUS = [ ... ];`, copier un bloc existant et le modifier :
+1. Appuyer sur la roue dentée ⚙️ en haut à droite et taper le code **1405**.
+2. Le bandeau orange **MODE MODIFICATION** apparaît :
+   - **+ Ajouter** sous chaque jour : nouveau rendez-vous, avec répétition chaque semaine possible ;
+   - toucher un rendez-vous : le modifier ou le supprimer.
+3. **🔒 Déconnexion** reverrouille l'agenda.
 
-```js
-  {
-    date: "2027-02-03", heure: "10:30", type: "ORTHOPHONISTE",
-    avec: "Madame Dupont",
-    lieu: "MAISON",
-    details: "L'orthophoniste vient à la maison."
-  },
-```
+L'agenda se reverrouille aussi tout seul après 10 minutes sans toucher l'écran, ou quand l'iPad se rallume.
+Les changements apparaissent sur les autres appareils en quelques minutes.
 
-3. Mettre une **virgule** entre deux blocs `{ ... }`.
-4. Cliquer sur **Commit changes**. L'iPad affiche la nouvelle version après une ou deux minutes.
+## Connexion GitHub (une fois par appareil qui modifie)
 
-- `lieu: "MAISON"` : la personne vient à la maison (affiché en vert).
-- Toute autre adresse : il faut sortir (affiché en orange).
-- `heure: ""` : pour une chose à faire sans heure précise.
+Pour enregistrer en ligne, l'appareil a besoin d'une clé GitHub :
 
-### Types disponibles
+1. github.com → Settings → Developer settings → Personal access tokens → **Fine-grained tokens** → Generate new token.
+2. Repository access : **Only select repositories** → `MARTHE`.
+3. Permissions : **Contents → Read and write**.
+4. Copier la clé (`github_pat_…`) et la coller dans **🔑 Connexion GitHub** de l'agenda.
 
-`MEDECIN` 🩺 · `ORTHOPHONISTE` 🗣️ · `ESA` 🧩 · `ADMR` 🤝 · `ERGOTHERAPEUTE` 🖐️ · `KINE` 💪 · `INFIRMIERE` 👩‍⚕️ · `DENTISTE` 🦷 · `PHARMACIE` 💊 · `FAMILLE` ❤️ · `COIFFEUR` 💇‍♀️ · `COURSES` 🛒 · `TELEPHONE` 📞 · `A_FAIRE` 📝
+La clé reste dans le navigateur de l'appareil. Elle n'est jamais écrite dans le dépôt.
+L'iPad de Marthe n'a pas besoin de clé s'il sert seulement à consulter l'agenda.
 
-## Rendez-vous de chaque semaine (ADMR…)
+## Sécurité
 
-Dans `var CHAQUE_SEMAINE = [ ... ];`, enlever les `//` au début des lignes de l'exemple et mettre les bons jours et la bonne heure.
+- Le code 1405 empêche seulement les modifications par erreur : il est lisible dans `index.html`, qui est public.
+  Sans clé GitHub, personne ne peut enregistrer de modification.
+- Le dépôt est public : quelqu'un qui connaît l'adresse peut lire les rendez-vous.
 
-## Installer sur l'iPad
+## Types disponibles
 
-1. Ouvrir l'adresse dans **Safari**.
-2. Bouton Partager → **Sur l'écran d'accueil**.
-3. L'agenda s'ouvre alors en plein écran, sans barre d'adresse.
-
-## Confidentialité
-
-Ce dépôt est public : quelqu'un qui connaît l'adresse peut lire les rendez-vous. La page demande aux moteurs de recherche de ne pas l'indexer.
-Éviter d'y mettre des informations médicales détaillées.
+`MEDECIN` 🩺 · `ORTHOPHONISTE` 🗣️ · `ERGOTHERAPEUTE` 🖐️ · `ADMR` 🤝 · `KINE` 💪 · `INFIRMIERE` 👩‍⚕️ · `DENTISTE` 🦷 · `PHARMACIE` 💊 · `FAMILLE` ❤️ · `COIFFEUR` 💇‍♀️ · `COURSES` 🛒 · `TELEPHONE` 📞 · `A_FAIRE` 📝

@@ -13,144 +13,72 @@
 <link rel="icon" href="icone.png">
 <title>Agenda de Marthe</title>
 
-<script>
-/* =====================================================================
-   ✏️  RENDEZ-VOUS ET CHOSES À FAIRE — C'EST ICI QU'IL FAUT MODIFIER
-   ---------------------------------------------------------------------
-   Une ligne { ... } par rendez-vous. Ne pas oublier la virgule entre deux.
-     date    : "AAAA-MM-JJ"   (ex : "2027-01-06")
-     heure   : "HH:MM"        (ex : "14:00")  — laisser "" si pas d'heure
-     type    : un des types de la liste TYPES plus bas
-               (MEDECIN, ORTHOPHONISTE, ESA, ADMR, ERGOTHERAPEUTE, KINE,
-                INFIRMIERE, DENTISTE, PHARMACIE, FAMILLE, COIFFEUR,
-                COURSES, TELEPHONE, A_FAIRE)
-     avec    : le nom de la personne (facultatif)
-     lieu    : "MAISON" si la personne vient à la maison,
-               sinon l'adresse où il faut aller (\n = retour à la ligne)
-     details : ce qu'il faut savoir / apporter (facultatif)
-   ===================================================================== */
-var RENDEZ_VOUS = [
-  /* ---- Équipe Spécialisée Alzheimer (ESA) : 15 séances à la maison ---- */
-  { date: "2026-12-18", heure: "13:45", type: "ERGOTHERAPEUTE", avec: "Madame JANIERE Lucille", lieu: "MAISON",
-    details: "Visite d'admission (1 sur 15)." },
-  { date: "2027-01-06", heure: "14:00", type: "ERGOTHERAPEUTE", avec: "Madame JANIERE Lucille", lieu: "MAISON",
-    details: "Bilan initial (2 sur 15)." },
-  { date: "2027-01-08", heure: "14:45", type: "ERGOTHERAPEUTE", avec: "Madame BRETHOME Nelly", lieu: "MAISON",
-    details: "Séance ESA (3 sur 15)." },
-  { date: "2027-01-15", heure: "14:45", type: "ERGOTHERAPEUTE", avec: "Madame BRETHOME Nelly", lieu: "MAISON",
-    details: "Séance ESA (4 sur 15)." },
-  { date: "2027-01-22", heure: "14:45", type: "ERGOTHERAPEUTE", avec: "Madame BRETHOME Nelly", lieu: "MAISON",
-    details: "Séance ESA (5 sur 15)." },
-  { date: "2027-01-29", heure: "14:45", type: "ERGOTHERAPEUTE", avec: "Madame BRETHOME Nelly", lieu: "MAISON",
-    details: "Séance ESA (6 sur 15)." },
-  { date: "2027-02-05", heure: "14:45", type: "ERGOTHERAPEUTE", avec: "Madame BRETHOME Nelly", lieu: "MAISON",
-    details: "Séance ESA (7 sur 15)." },
-  { date: "2027-02-12", heure: "14:45", type: "ERGOTHERAPEUTE", avec: "Madame BRETHOME Nelly", lieu: "MAISON",
-    details: "Séance ESA (8 sur 15)." },
-  { date: "2027-02-17", heure: "14:00", type: "ERGOTHERAPEUTE", avec: "Madame JANIERE Lucille", lieu: "MAISON",
-    details: "Bilan de mi-accompagnement (9 sur 15)." },
-  { date: "2027-02-19", heure: "14:45", type: "ERGOTHERAPEUTE", avec: "Madame BRETHOME Nelly", lieu: "MAISON",
-    details: "Séance ESA (10 sur 15)." },
-  { date: "2027-02-26", heure: "14:45", type: "ERGOTHERAPEUTE", avec: "Madame BRETHOME Nelly", lieu: "MAISON",
-    details: "Séance ESA (11 sur 15)." },
-  { date: "2027-03-12", heure: "14:45", type: "ERGOTHERAPEUTE", avec: "Madame BRETHOME Nelly", lieu: "MAISON",
-    details: "Séance ESA (12 sur 15)." },
-  { date: "2027-03-19", heure: "14:45", type: "ERGOTHERAPEUTE", avec: "Madame BRETHOME Nelly", lieu: "MAISON",
-    details: "Séance ESA (13 sur 15)." },
-  { date: "2027-03-26", heure: "14:45", type: "ERGOTHERAPEUTE", avec: "Madame BRETHOME Nelly", lieu: "MAISON",
-    details: "Séance ESA (14 sur 15)." },
-  { date: "2027-03-31", heure: "15:15", type: "ERGOTHERAPEUTE", avec: "Madame JANIERE Lucille", lieu: "MAISON",
-    details: "Bilan final (15 sur 15)." },
-
-  /* ---- Médecin ---- */
-  {
-    date: "2027-01-25", heure: "11:20", type: "MEDECIN",
-    avec: "Docteur Emma LEJEUNE",
-    lieu: "19 boulevard Georges Pompidou\n85800 Saint-Gilles-Croix-de-Vie",
-    details: "Prends avec toi ton dossier médical : c'est le CLASSEUR\u00A0ROUGE."
-  }
-];
-
-/* Rendez-vous qui reviennent CHAQUE SEMAINE (ex : l'ADMR).
-   jours : "lundi", "mardi", "mercredi", "jeudi", "vendredi", "samedi", "dimanche"
-   Retirer les // au début des lignes de l'exemple pour l'activer.        */
-var CHAQUE_SEMAINE = [
-  // { jours: ["mardi", "vendredi"], heure: "09:00", type: "ADMR",
-  //   avec: "L'aide de l'ADMR", lieu: "MAISON",
-  //   details: "L'aide de l'ADMR vient à la maison." },
-];
-</script>
-
 <style>
   * { box-sizing: border-box; margin: 0; padding: 0; -webkit-tap-highlight-color: transparent; }
   html, body { height: 100%; }
   body {
     font-family: -apple-system, "Helvetica Neue", Arial, sans-serif;
-    background: #F4F1EA;
-    color: #1A1A1A;
+    background: #F4F1EA; color: #1A1A1A;
     display: flex; flex-direction: column;
     padding: env(safe-area-inset-top) env(safe-area-inset-right) env(safe-area-inset-bottom) env(safe-area-inset-left);
     overflow: hidden;
     -webkit-user-select: none; user-select: none;
   }
-  button { font-family: inherit; color: inherit; border: none; cursor: pointer; }
+  button, input, select, textarea { font-family: inherit; color: inherit; }
+  button { border: none; cursor: pointer; background: none; }
 
-  /* ---------- En-tête : la date du jour ---------- */
-  header {
-    display: flex; align-items: center; justify-content: space-between;
-    padding: 1.2vh 2vw 0.6vh;
-  }
+  /* ---------- En-tête ---------- */
+  header { display: flex; align-items: center; justify-content: space-between; padding: 1.2vh 2vw 0.6vh; gap: 2vw; }
   .aujourdhui { font-size: clamp(22px, 3.4vw, 40px); font-weight: 700; }
   .aujourdhui small { display: block; font-size: 0.5em; font-weight: 600; color: #6B6458; text-transform: uppercase; letter-spacing: 0.06em; }
+  .droite { display: flex; align-items: center; gap: 1.5vw; }
   .horloge { font-size: clamp(26px, 4.2vw, 52px); font-weight: 800; font-variant-numeric: tabular-nums; }
+  #roue { font-size: clamp(20px, 2.4vw, 30px); opacity: 0.35; padding: 6px; }
+  body.edition #roue { display: none; }
+
+  /* ---------- Bandeau mode modification ---------- */
+  #bandeau { display: none; align-items: center; gap: 1vw; margin: 0 1.4vw 0.6vh; padding: 0.8vh 1.2vw;
+    background: #D84315; color: #FFF; border-radius: 14px; font-weight: 800; font-size: clamp(15px, 1.8vw, 22px); }
+  body.edition #bandeau { display: flex; }
+  #bandeau .titre { flex: 1; }
+  #bandeau button { background: #FFF; color: #B5360F; border-radius: 10px; padding: 0.8vh 1.4vw; font-weight: 800; font-size: inherit; }
 
   /* ---------- Navigation semaine ---------- */
   nav { display: flex; align-items: stretch; gap: 1vw; padding: 0.6vh 2vw 1vh; }
-  nav button {
-    background: #FFFFFF; border: 3px solid #CFC7B8; border-radius: 14px;
-    font-size: clamp(16px, 1.9vw, 24px); font-weight: 700; padding: 1.1vh 1.6vw;
-  }
+  nav button { background: #FFF; border: 3px solid #CFC7B8; border-radius: 14px;
+    font-size: clamp(16px, 1.9vw, 24px); font-weight: 700; padding: 1.1vh 1.6vw; }
   nav button:active { background: #E8E2D6; }
   #centre { flex: 1; display: flex; align-items: center; justify-content: center;
     font-size: clamp(18px, 2.2vw, 28px); font-weight: 700; color: #4A453C; }
   #retour { flex: 1; background: #D84315; border-color: #D84315; color: #FFF; font-size: clamp(18px, 2.3vw, 30px); }
-  #retour:active { background: #B5360F; }
 
   /* ---------- La semaine ---------- */
-  #semaine {
-    flex: 1; min-height: 0;
-    display: grid; grid-template-columns: repeat(7, minmax(0, 1fr)); gap: 0.6vw;
-    padding: 0 1.4vw 1.4vh;
-  }
-  .jour {
-    background: #FFFFFF; border-radius: 16px; border: 3px solid #E2DCCF;
-    display: flex; flex-direction: column; min-height: 0; overflow: hidden;
-  }
+  #semaine { flex: 1; min-height: 0; display: grid; grid-template-columns: repeat(7, minmax(0, 1fr)); gap: 0.6vw; padding: 0 1.4vw 1.4vh; }
+  .jour { background: #FFF; border-radius: 16px; border: 3px solid #E2DCCF; display: flex; flex-direction: column; min-height: 0; overflow: hidden; }
   .jour-tete { text-align: center; padding: 1vh 0.4vw; border-bottom: 3px solid #E2DCCF; background: #FBF9F4; }
   .jour-nom { font-size: clamp(14px, 1.7vw, 22px); font-weight: 800; letter-spacing: 0.04em; }
   .jour-num { font-size: clamp(30px, 4.2vw, 54px); font-weight: 800; line-height: 1.05; }
   .jour-mois { font-size: clamp(13px, 1.5vw, 19px); font-weight: 600; color: #6B6458; }
-  .badge-auj { display: inline-block; margin-top: 0.5vh; background: #FFFFFF; color: #0D3B66;
+  .badge-auj { display: inline-block; margin-top: 0.5vh; background: #FFF; color: #0D3B66;
     font-size: clamp(11px, 1.2vw, 15px); font-weight: 800; padding: 2px 8px; border-radius: 8px; }
-
   .jour.auj { border: 5px solid #0D3B66; box-shadow: 0 6px 18px rgba(13,59,102,0.25); }
-  .jour.auj .jour-tete { background: #0D3B66; color: #FFFFFF; border-bottom-color: #0D3B66; }
+  .jour.auj .jour-tete { background: #0D3B66; color: #FFF; border-bottom-color: #0D3B66; }
   .jour.auj .jour-mois { color: #D6E4F2; }
   .jour.passe { background: #EEEBE4; }
   .jour.passe .jour-tete, .jour.passe .liste { opacity: 0.45; }
+  body.edition .jour.passe .liste { opacity: 0.8; }
 
-  .liste { flex: 1; overflow-y: auto; -webkit-overflow-scrolling: touch;
-    padding: 0.8vh 4px; display: flex; flex-direction: column; gap: 0.9vh; }
+  .liste { flex: 1; overflow-y: auto; -webkit-overflow-scrolling: touch; padding: 0.8vh 4px; display: flex; flex-direction: column; gap: 0.9vh; }
   .rien { text-align: center; color: #A39C8F; font-size: clamp(13px, 1.4vw, 18px); font-weight: 600; padding-top: 2vh; }
+  .ajouter { display: none; border: 3px dashed #D84315; color: #D84315; border-radius: 12px; padding: 1vh 2px;
+    font-weight: 800; font-size: clamp(14px, 1.6vw, 20px); background: #FFF7F2; }
+  body.edition .ajouter { display: block; }
 
   /* ---------- Carte de rendez-vous ---------- */
-  .rdv {
-    width: 100%; text-align: center;
-    background: var(--fond); border: 3px solid var(--coul); border-top-width: 8px;
-    border-radius: 12px; padding: 0.9vh 2px;
-    display: flex; flex-direction: column; align-items: center; gap: 0.2vh;
-  }
+  .rdv { width: 100%; text-align: center; background: var(--fond); border: 3px solid var(--coul); border-top-width: 8px;
+    border-radius: 12px; padding: 0.9vh 2px; display: flex; flex-direction: column; align-items: center; gap: 0.2vh; }
   .rdv:active { transform: scale(0.97); }
+  body.edition .rdv { outline: 3px dashed #D84315; outline-offset: 2px; }
   .rdv .ico { font-size: clamp(32px, 4.4vw, 58px); line-height: 1.1; }
   .rdv .heure { font-size: clamp(18px, 2.3vw, 30px); font-weight: 800; font-variant-numeric: tabular-nums; }
   .rdv .type { font-size: clamp(14px, 1.9vw, 22px); font-weight: 800; color: var(--coul);
@@ -158,19 +86,13 @@ var CHAQUE_SEMAINE = [
     letter-spacing: 0; line-height: 1.15; white-space: nowrap; max-width: 100%; }
   .rdv .ou { font-size: clamp(10px, 1.15vw, 15px); font-weight: 700; color: #4A453C; }
 
-  /* ---------- Fenêtre en grand ---------- */
-  #fenetre {
-    position: fixed; top: 0; left: 0; right: 0; bottom: 0;
-    background: rgba(0,0,0,0.55); display: none;
-    align-items: center; justify-content: center; padding: 3vh 4vw; z-index: 10;
-  }
-  #fenetre.ouverte { display: flex; }
-  .boite {
-    background: #FFFFFF; border-radius: 28px; border: 8px solid var(--coul);
-    width: 100%; max-width: 900px; max-height: 100%; overflow-y: auto;
-    padding: 2.5vh 4vw; text-align: center;
-    display: flex; flex-direction: column; align-items: center; gap: 1.2vh;
-  }
+  /* ---------- Fenêtres ---------- */
+  .voile { position: fixed; top: 0; left: 0; right: 0; bottom: 0; background: rgba(0,0,0,0.55); display: none;
+    align-items: center; justify-content: center; padding: 3vh 4vw; z-index: 10; }
+  .voile.ouverte { display: flex; }
+  .boite { background: #FFF; border-radius: 28px; border: 8px solid var(--coul, #1A1A1A);
+    width: 100%; max-width: 900px; max-height: 100%; overflow-y: auto; -webkit-overflow-scrolling: touch;
+    padding: 2.5vh 4vw; text-align: center; display: flex; flex-direction: column; align-items: center; gap: 1.2vh; }
   .boite .ico { font-size: min(12vw, 13vh, 140px); line-height: 1; }
   .boite .type { font-size: min(5vw, 6vh, 60px); font-weight: 900; color: var(--coul); line-height: 1.1; }
   .boite .avec { font-size: min(3.4vw, 4vh, 40px); font-weight: 700; }
@@ -178,33 +100,74 @@ var CHAQUE_SEMAINE = [
   .boite .quand-rel { font-size: min(2.8vw, 3.3vh, 32px); font-weight: 900; color: #D84315; }
   .boite .quand-jour { font-size: min(3.8vw, 4.5vh, 44px); font-weight: 800; }
   .boite .quand-heure { font-size: min(6.5vw, 7.5vh, 76px); font-weight: 900; font-variant-numeric: tabular-nums; }
-  .boite .lieu { font-size: min(3.2vw, 3.8vh, 38px); font-weight: 800; padding: 1.2vh 2vw; border-radius: 16px; width: 100%; }
+  .boite .lieu { font-size: min(3.2vw, 3.8vh, 38px); font-weight: 800; padding: 1.2vh 2vw; border-radius: 16px; width: 100%;
+    white-space: pre-line; line-height: 1.3; }
   .boite .lieu.maison { background: #E8F5E9; color: #1B5E20; }
   .boite .lieu.dehors { background: #FFF3E0; color: #8A3B00; }
-  .boite .lieu { white-space: pre-line; line-height: 1.3; }
-  .boite .details { font-size: min(2.7vw, 3.3vh, 32px); line-height: 1.35; font-weight: 500; }
-  #fermer {
-    margin-top: 1vh; width: 100%; background: #1A1A1A; color: #FFFFFF;
+  .boite .details { font-size: min(2.7vw, 3.3vh, 32px); line-height: 1.35; font-weight: 500; white-space: pre-line; }
+  .gros-bouton { margin-top: 1vh; width: 100%; background: #1A1A1A; color: #FFF;
     font-size: min(4.2vw, 5vh, 48px); font-weight: 900; padding: 1.6vh; border-radius: 20px;
-    position: -webkit-sticky; position: sticky; bottom: 0; flex: none;
-  }
-  #fermer:active { background: #444; }
+    position: -webkit-sticky; position: sticky; bottom: 0; flex: none; }
 
-  /* ---------- iPad tenu en hauteur : un jour par ligne ---------- */
+  /* ---------- Code à 4 chiffres ---------- */
+  .pave { max-width: 440px; border-color: #0D3B66; gap: 2vh; }
+  .pave h2 { font-size: 30px; }
+  .points { display: flex; gap: 18px; }
+  .points span { width: 26px; height: 26px; border-radius: 50%; border: 3px solid #0D3B66; }
+  .points span.plein { background: #0D3B66; }
+  .touches { display: grid; grid-template-columns: repeat(3, 90px); gap: 14px; }
+  .touches button { height: 76px; border-radius: 18px; background: #F4F1EA; font-size: 34px; font-weight: 800; }
+  .touches button:active { background: #DDD5C6; }
+  .touches .petit { font-size: 18px; }
+  .pave .erreur { color: #C62828; font-weight: 800; min-height: 1.3em; font-size: 20px; }
+  .secoue { animation: secoue 0.35s; }
+  @keyframes secoue { 25% { transform: translateX(-10px); } 75% { transform: translateX(10px); } }
+
+  /* ---------- Formulaire de modification ---------- */
+  .formulaire { text-align: left; align-items: stretch; border-color: #D84315; gap: 1.4vh; max-width: 760px;
+    -webkit-user-select: text; user-select: text; }
+  .formulaire h2 { font-size: 28px; text-align: center; }
+  .formulaire label { font-weight: 800; font-size: 18px; display: block; margin-bottom: 4px; }
+  .formulaire input, .formulaire select, .formulaire textarea {
+    width: 100%; font-size: 20px; padding: 10px 12px; border: 2px solid #CFC7B8; border-radius: 12px; background: #FFF; }
+  .formulaire textarea { min-height: 70px; resize: vertical; }
+  .ligne2 { display: flex; gap: 14px; } .ligne2 > div { flex: 1; }
+  .choix { display: flex; gap: 10px; }
+  .choix button { flex: 1; padding: 12px; border-radius: 12px; border: 3px solid #CFC7B8; font-size: 19px; font-weight: 800; background: #FFF; }
+  .choix button.actif { border-color: #1B5E20; background: #E8F5E9; color: #1B5E20; }
+  .choix button.actif.dehors { border-color: #8A3B00; background: #FFF3E0; color: #8A3B00; }
+  .aide { font-size: 15px; color: #6B6458; margin-top: 4px; }
+  .actions { display: flex; gap: 10px; flex-wrap: wrap; margin-top: 1vh; }
+  .actions button { flex: 1; padding: 14px; border-radius: 14px; font-size: 20px; font-weight: 800; }
+  .b-ok { background: #2E7D32; color: #FFF; }
+  .b-annuler { background: #E2DCCF; }
+  .b-suppr { background: #FDECEC; color: #C62828; border: 2px solid #C62828 !important; }
+  .reglages p { font-size: 17px; line-height: 1.4; }
+  .reglages ol { font-size: 16px; line-height: 1.5; padding-left: 1.4em; }
+
+  /* ---------- Message d'état ---------- */
+  #statut { position: fixed; left: 50%; bottom: 3vh; transform: translateX(-50%); z-index: 30;
+    background: #1A1A1A; color: #FFF; padding: 12px 22px; border-radius: 14px; font-size: 19px; font-weight: 700;
+    display: none; max-width: 90vw; text-align: center; }
+  #statut.visible { display: block; }
+  #statut.ok { background: #2E7D32; } #statut.err { background: #C62828; }
+
+  /* ---------- iPad tenu en hauteur (ou téléphone) : un jour par ligne ---------- */
   @media (orientation: portrait) {
-    #semaine { grid-template-columns: 1fr; grid-template-rows: repeat(7, 1fr); gap: 0.7vh; }
+    #semaine { grid-template-columns: 1fr; grid-template-rows: repeat(7, minmax(0, 1fr)); gap: 0.7vh; }
     .jour { flex-direction: row; }
-    .jour-tete { width: 22vw; flex: none; border-bottom: none; border-right: 3px solid #E2DCCF;
-      display: flex; flex-direction: column; justify-content: center; }
+    .jour-tete { width: 22vw; flex: none; border-bottom: none; border-right: 3px solid #E2DCCF; display: flex; flex-direction: column; justify-content: center; }
     .jour.auj .jour-tete { border-right-color: #0D3B66; }
     .jour-nom { font-size: 3vw; } .jour-num { font-size: 5.5vw; } .jour-mois { font-size: 2.4vw; }
     .badge-auj { font-size: 2vw; }
     .liste { flex-direction: row; overflow-x: auto; overflow-y: hidden; align-items: stretch; padding: 0.6vh 1vw; gap: 1.2vw; }
     .rien { align-self: center; padding: 0 2vw; font-size: 2.6vw; }
-    .rdv { width: auto; min-width: 30vw; flex-direction: row; flex-wrap: wrap; justify-content: center; align-content: center; column-gap: 1.5vw; padding: 0.4vh 1.5vw; }
-    .rdv .ico { order: -1; } .rdv .type, .rdv .ou { flex-basis: 100%; }
-    .rdv .ico { font-size: 5vw; } .rdv .heure { font-size: 3.4vw; } .rdv .type { font-size: 2.3vw; } .rdv .ou { font-size: 2vw; }
+    .rdv { width: auto; min-width: 30vw; flex-direction: row; flex-wrap: wrap; justify-content: center; align-content: center; column-gap: 1.5vw; padding: 0.4vh 1.5vw; flex: none; }
+    .rdv .ico { order: -1; font-size: 5vw; } .rdv .type, .rdv .ou { flex-basis: 100%; }
+    .rdv .heure { font-size: 3.4vw; } .rdv .type { font-size: 2.6vw; } .rdv .ou { font-size: 2vw; }
+    .ajouter { flex: none; min-width: 18vw; font-size: 2.6vw; }
     nav button, #centre { font-size: 2.6vw; }
+    .ligne2 { flex-direction: column; }
   }
 </style>
 </head>
@@ -212,8 +175,17 @@ var CHAQUE_SEMAINE = [
 
 <header>
   <div class="aujourdhui"><small>Aujourd'hui, nous sommes</small><span id="dateJour"></span></div>
-  <div class="horloge" id="horloge"></div>
+  <div class="droite">
+    <div class="horloge" id="horloge"></div>
+    <button id="roue" aria-label="Réglages">⚙️</button>
+  </div>
 </header>
+
+<div id="bandeau">
+  <span class="titre">✏️ MODE MODIFICATION</span>
+  <button id="b-connexion">🔑 Connexion GitHub</button>
+  <button id="b-verrou">🔒 Déconnexion</button>
+</div>
 
 <nav>
   <button id="avant">◀ Semaine d'avant</button>
@@ -224,40 +196,62 @@ var CHAQUE_SEMAINE = [
 
 <main id="semaine"></main>
 
-<div id="fenetre">
-  <div class="boite" id="boite"></div>
-</div>
+<div class="voile" id="fenetre"><div class="boite" id="boite"></div></div>
+<div class="voile" id="fen-code"><div class="boite pave" id="pave"></div></div>
+<div class="voile" id="fen-form"><div class="boite formulaire" id="form"></div></div>
+<div class="voile" id="fen-reglages"><div class="boite formulaire reglages" id="reglages"></div></div>
+<div id="statut"></div>
 
 <script>
-/* ===================== Types de rendez-vous (icône + couleur) ===================== */
+/* =====================================================================
+   RÉGLAGES
+   Les rendez-vous sont dans le fichier rdv.json du dépôt.
+   On les modifie depuis l'agenda : roue dentée ⚙️ → code → mode modification.
+   ===================================================================== */
+var CODE = "1405";
+var DEPOT = { proprio: "Domstoolbox", depot: "MARTHE", branche: "main", fichier: "rdv.json" };
+
 var TYPES = {
-  MEDECIN:        { nom: "MÉDECIN",                  ico: "🩺", coul: "#1565C0", fond: "#E6F0FC" },
-  ORTHOPHONISTE:  { nom: "ORTHOPHONISTE",      ico: "🗣️", coul: "#6A1B9A", fond: "#F4E8F7" },
-  ESA:            { nom: "ESA",                      ico: "🧩", coul: "#00695C", fond: "#E0F2F1" },
-  ADMR:           { nom: "ADMR",                     ico: "🤝", coul: "#2E7D32", fond: "#E8F5E9" },
+  MEDECIN:        { nom: "MÉDECIN",        ico: "🩺", coul: "#1565C0", fond: "#E6F0FC" },
+  ORTHOPHONISTE:  { nom: "ORTHOPHONISTE",  ico: "🗣️", coul: "#6A1B9A", fond: "#F4E8F7" },
   ERGOTHERAPEUTE: { nom: "ERGOTHÉRAPEUTE", ico: "🖐️", coul: "#D35400", fond: "#FFF1E3" },
-  KINE:           { nom: "KINÉ",                     ico: "💪", coul: "#00838F", fond: "#E0F5F7" },
-  INFIRMIERE:     { nom: "INFIRMIÈRE",               ico: "👩‍⚕️", coul: "#C62828", fond: "#FDECEC" },
-  DENTISTE:       { nom: "DENTISTE",                 ico: "🦷", coul: "#455A64", fond: "#ECF0F2" },
-  PHARMACIE:      { nom: "PHARMACIE",                ico: "💊", coul: "#00796B", fond: "#E0F2EF" },
-  FAMILLE:        { nom: "FAMILLE",                  ico: "❤️", coul: "#AD1457", fond: "#FCE8F0" },
-  COIFFEUR:       { nom: "COIFFEUR",                 ico: "💇‍♀️", coul: "#8E24AA", fond: "#F5E9F8" },
-  COURSES:        { nom: "COURSES",                  ico: "🛒", coul: "#5D4037", fond: "#F2ECE9" },
-  TELEPHONE:      { nom: "TÉLÉPHONER",               ico: "📞", coul: "#283593", fond: "#E9EBF7" },
-  A_FAIRE:        { nom: "À FAIRE",                  ico: "📝", coul: "#5D4037", fond: "#F5EFE6" }
+  ADMR:           { nom: "ADMR",           ico: "🤝", coul: "#2E7D32", fond: "#E8F5E9" },
+  KINE:           { nom: "KINÉ",           ico: "💪", coul: "#00838F", fond: "#E0F5F7" },
+  INFIRMIERE:     { nom: "INFIRMIÈRE",     ico: "👩‍⚕️", coul: "#C62828", fond: "#FDECEC" },
+  DENTISTE:       { nom: "DENTISTE",       ico: "🦷", coul: "#455A64", fond: "#ECF0F2" },
+  PHARMACIE:      { nom: "PHARMACIE",      ico: "💊", coul: "#00796B", fond: "#E0F2EF" },
+  FAMILLE:        { nom: "FAMILLE",        ico: "❤️", coul: "#AD1457", fond: "#FCE8F0" },
+  COIFFEUR:       { nom: "COIFFEUR",       ico: "💇‍♀️", coul: "#8E24AA", fond: "#F5E9F8" },
+  COURSES:        { nom: "COURSES",        ico: "🛒", coul: "#5D4037", fond: "#F2ECE9" },
+  TELEPHONE:      { nom: "TÉLÉPHONER",     ico: "📞", coul: "#283593", fond: "#E9EBF7" },
+  A_FAIRE:        { nom: "À FAIRE",        ico: "📝", coul: "#5D4037", fond: "#F5EFE6" }
 };
 var TYPE_INCONNU = { nom: "RENDEZ-VOUS", ico: "📌", coul: "#37474F", fond: "#ECEFF1" };
 
 var JOURS = ["dimanche","lundi","mardi","mercredi","jeudi","vendredi","samedi"];
 var MOIS  = ["janvier","février","mars","avril","mai","juin","juillet","août","septembre","octobre","novembre","décembre"];
 
-/* ===================== Outils dates ===================== */
+/* ===================== État ===================== */
+var donnees = [];
+var edition = false;
+var decalage = 0;
+var jourAffiche = "";
+var sha = null;
+var ignorerPagesJusqua = 0;
+
+/* ===================== Outils ===================== */
+function $(id) { return document.getElementById(id); }
 function cle(d) { return d.getFullYear() + "-" + ("0"+(d.getMonth()+1)).slice(-2) + "-" + ("0"+d.getDate()).slice(-2); }
 function lireDate(s) { var p = s.split("-"); return new Date(+p[0], +p[1]-1, +p[2]); }
-function lundiDe(d) { var r = new Date(d.getFullYear(), d.getMonth(), d.getDate()); var j = (r.getDay()+6)%7; r.setDate(r.getDate()-j); return r; }
+function lundiDe(d) { var r = new Date(d.getFullYear(), d.getMonth(), d.getDate()); r.setDate(r.getDate() - (r.getDay()+6)%7); return r; }
 function plusJours(d, n) { var r = new Date(d.getFullYear(), d.getMonth(), d.getDate()); r.setDate(r.getDate()+n); return r; }
 function maj(s) { return s.charAt(0).toUpperCase() + s.slice(1); }
 function heureFr(h) { if (!h) return ""; var p = h.split(":"); return parseInt(p[0],10) + " h " + (p[1] || "00"); }
+function el(tag, classe, texte) { var e = document.createElement(tag); if (classe) e.className = classe; if (texte != null) e.textContent = texte; return e; }
+function stocker(k, v) { try { v == null ? localStorage.removeItem(k) : localStorage.setItem(k, v); } catch (e) {} }
+function lire(k) { try { return localStorage.getItem(k); } catch (e) { return null; } }
+function trier(l) { return l.slice().sort(function (a, b) { return (a.date + (a.heure || "99")).localeCompare(b.date + (b.heure || "99")); }); }
+function estMaison(r) { return (r.lieu || "").toUpperCase() === "MAISON"; }
 
 /* Pour tester : ajouter ?date=2027-01-06 à la fin de l'adresse */
 var dateTest = (location.search.match(/date=(\d{4}-\d{2}-\d{2})/) || [])[1];
@@ -267,41 +261,87 @@ function maintenant() {
   return n;
 }
 
-/* ===================== Affichage ===================== */
-var decalage = 0;   // 0 = cette semaine, 1 = semaine d'après, -1 = semaine d'avant
-var jourAffiche = "";
+/* ===================== Données : lecture / écriture ===================== */
+function jeton() { return lire("marthe_jeton") || ""; }
+function urlApi() { return "https://api.github.com/repos/" + DEPOT.proprio + "/" + DEPOT.depot + "/contents/" + DEPOT.fichier; }
+function b64enc(s) { return btoa(unescape(encodeURIComponent(s))); }
+function b64dec(b) { return decodeURIComponent(escape(atob(b.replace(/\s/g, "")))); }
 
-function rdvDuJour(d) {
-  var k = cle(d), nomJour = JOURS[d.getDay()];
-  var liste = RENDEZ_VOUS.filter(function (r) { return r.date === k; });
-  CHAQUE_SEMAINE.forEach(function (r) {
-    if ((r.jours || []).map(function (j) { return j.toLowerCase(); }).indexOf(nomJour) >= 0) {
-      var copie = {}; for (var c in r) copie[c] = r[c]; copie.date = k; liste.push(copie);
-    }
+function normaliser(j) {
+  var l = Array.isArray(j) ? j : (j && j.rendezVous) || [];
+  l.forEach(function (r) { if (!r.id) r.id = "auto-" + r.date + "-" + (r.heure || "") + "-" + r.type; });
+  return l;
+}
+function erreurHttp(code) {
+  if (code === 401) return "la clé GitHub est refusée (🔑 Connexion GitHub)";
+  if (code === 403) return "la clé GitHub n'a pas le droit d'écrire";
+  if (code === 404) return "dépôt ou fichier introuvable (droits de la clé ?)";
+  if (code === 409 || code === 422) return "conflit avec une autre modification, réessayez";
+  return "erreur " + code;
+}
+function enTetes() { return { "Authorization": "Bearer " + jeton(), "Accept": "application/vnd.github+json" }; }
+
+function lireApi() {
+  return fetch(urlApi() + "?ref=" + DEPOT.branche + "&t=" + Date.now(), { headers: enTetes(), cache: "no-store" })
+    .then(function (r) { if (!r.ok) throw new Error(erreurHttp(r.status)); return r.json(); })
+    .then(function (j) { sha = j.sha; return normaliser(JSON.parse(b64dec(j.content))); });
+}
+function lirePages() {
+  return fetch(DEPOT.fichier + "?t=" + Date.now(), { cache: "no-store" })
+    .then(function (r) { if (!r.ok) throw new Error("HTTP " + r.status); return r.json(); })
+    .then(normaliser);
+}
+function recevoir(l) { donnees = l; stocker("marthe_cache", JSON.stringify(l)); afficher(); }
+
+function charger() {
+  var p;
+  if (jeton()) p = lireApi().catch(function () { return lirePages(); });
+  else if (Date.now() < ignorerPagesJusqua) return Promise.resolve();
+  else p = lirePages();
+  return p.then(recevoir).catch(function () { /* pas d'internet : on garde ce qu'on a */ });
+}
+
+/* Applique une modification sur la version la plus récente du fichier, puis l'envoie sur GitHub */
+function enregistrer(modif, message) {
+  if (!jeton()) { ouvrirReglages("Pour enregistrer, il faut d'abord connecter l'agenda à GitHub."); return Promise.reject(new Error("pas de clé")); }
+  statut("Enregistrement…");
+  return lireApi().then(function (l) {
+    var nouv = trier(modif(l));
+    var contenu = JSON.stringify({ rendezVous: nouv }, null, 2) + "\n";
+    return fetch(urlApi(), {
+      method: "PUT",
+      headers: Object.assign({ "Content-Type": "application/json" }, enTetes()),
+      body: JSON.stringify({ message: message, content: b64enc(contenu), sha: sha, branch: DEPOT.branche })
+    }).then(function (r) { if (!r.ok) throw new Error(erreurHttp(r.status)); return r.json(); })
+      .then(function (j) { sha = j.content.sha; ignorerPagesJusqua = Date.now() + 5 * 60000; recevoir(nouv); statut("✔ Enregistré", "ok"); });
+  }).catch(function (e) {
+    var m = e.message === "Failed to fetch" || e.message === "Load failed" ? "pas de connexion internet ?" : e.message;
+    statut("✖ Pas enregistré : " + m, "err", 7000);
+    throw e;
   });
-  return liste.sort(function (a, b) { return (a.heure || "99").localeCompare(b.heure || "99"); });
 }
 
-function el(tag, classe, texte) {
-  var e = document.createElement(tag);
-  if (classe) e.className = classe;
-  if (texte != null) e.textContent = texte;
-  return e;
+var minuterieStatut;
+function statut(texte, genre, duree) {
+  var s = $("statut"); s.textContent = texte; s.className = "visible " + (genre || "");
+  clearTimeout(minuterieStatut);
+  if (genre) minuterieStatut = setTimeout(function () { s.className = ""; }, duree || 2500);
 }
+
+/* ===================== Affichage de la semaine ===================== */
+function rdvDuJour(k) { return trier(donnees.filter(function (r) { return r.date === k; })); }
 
 function afficher() {
   var auj = maintenant(), kAuj = cle(auj);
   jourAffiche = kAuj;
-  document.getElementById("dateJour").textContent =
-    maj(JOURS[auj.getDay()]) + " " + auj.getDate() + " " + MOIS[auj.getMonth()] + " " + auj.getFullYear();
+  $("dateJour").textContent = maj(JOURS[auj.getDay()]) + " " + auj.getDate() + " " + MOIS[auj.getMonth()] + " " + auj.getFullYear();
   majHorloge();
 
   var lundi = plusJours(lundiDe(auj), decalage * 7);
-  var dim = plusJours(lundi, 6);
-  document.getElementById("retour").hidden = decalage === 0;
-  document.getElementById("centre").hidden = decalage !== 0;
+  $("retour").hidden = decalage === 0;
+  $("centre").hidden = decalage !== 0;
 
-  var grille = document.getElementById("semaine");
+  var grille = $("semaine");
   grille.innerHTML = "";
   for (var i = 0; i < 7; i++) {
     var d = plusJours(lundi, i), k = cle(d);
@@ -314,27 +354,17 @@ function afficher() {
     col.appendChild(tete);
 
     var liste = el("div", "liste");
-    var rdvs = rdvDuJour(d);
+    var rdvs = rdvDuJour(k);
     if (!rdvs.length) liste.appendChild(el("div", "rien", "Rien de prévu"));
     rdvs.forEach(function (r) { liste.appendChild(carte(r)); });
+    var plus = el("button", "ajouter", "+ Ajouter");
+    plus.addEventListener("click", (function (date) { return function () { ouvrirForm(null, date); }; })(k));
+    liste.appendChild(plus);
     col.appendChild(liste);
     grille.appendChild(col);
   }
   ajusterTextes();
 }
-
-/* Réduit la taille d'un mot trop long pour qu'il tienne sur une seule ligne, sans le couper */
-function ajusterTextes() {
-  var t = document.querySelectorAll(".rdv .type");
-  for (var i = 0; i < t.length; i++) {
-    var e = t[i]; e.style.fontSize = "";
-    var taille = parseFloat(getComputedStyle(e).fontSize);
-    var place = e.parentNode.clientWidth - 8;
-    while (e.scrollWidth > place && taille > 8) { taille -= 0.5; e.style.fontSize = taille + "px"; }
-  }
-}
-window.addEventListener("resize", ajusterTextes);
-window.addEventListener("orientationchange", function () { setTimeout(ajusterTextes, 300); });
 
 function carte(r) {
   var t = TYPES[r.type] || TYPE_INCONNU;
@@ -344,21 +374,30 @@ function carte(r) {
   b.appendChild(el("span", "ico", r.icone || t.ico));
   if (r.heure) b.appendChild(el("span", "heure", heureFr(r.heure)));
   b.appendChild(el("span", "type", t.nom));
-  if (r.lieu && r.lieu.toUpperCase() === "MAISON") b.appendChild(el("span", "ou", "🏠 à la maison"));
-  b.addEventListener("click", function () { ouvrir(r); });
+  if (estMaison(r)) b.appendChild(el("span", "ou", "🏠 à la maison"));
+  b.addEventListener("click", function () { edition ? ouvrirForm(r) : ouvrirDetail(r); });
   return b;
 }
 
-/* ===================== Fenêtre en grand ===================== */
-function ouvrir(r) {
+/* Réduit un mot trop long pour qu'il tienne sur une ligne, sans le couper */
+function ajusterTextes() {
+  var t = document.querySelectorAll(".rdv .type");
+  for (var i = 0; i < t.length; i++) {
+    var e = t[i]; e.style.fontSize = "";
+    var taille = parseFloat(getComputedStyle(e).fontSize), place = e.parentNode.clientWidth - 8;
+    while (e.scrollWidth > place && taille > 8) { taille -= 0.5; e.style.fontSize = taille + "px"; }
+  }
+}
+
+/* ===================== Fenêtre en grand (lecture) ===================== */
+function ouvrirDetail(r) {
   var t = TYPES[r.type] || TYPE_INCONNU;
   var d = lireDate(r.date), auj = maintenant();
-  var boite = document.getElementById("boite");
+  var boite = $("boite");
   boite.style.setProperty("--coul", t.coul);
   boite.innerHTML = "";
-
   boite.appendChild(el("div", "ico", r.icone || t.ico));
-  boite.appendChild(el("div", "type", t.nom.replace(/\u00AD/g, "")));
+  boite.appendChild(el("div", "type", t.nom));
   if (r.avec) boite.appendChild(el("div", "avec", r.avec));
 
   var quand = el("div", "quand");
@@ -368,51 +407,236 @@ function ouvrir(r) {
   if (r.heure) quand.appendChild(el("div", "quand-heure", "à " + heureFr(r.heure)));
   boite.appendChild(quand);
 
-  if (r.lieu) {
-    var maison = r.lieu.toUpperCase() === "MAISON";
-    boite.appendChild(el("div", "lieu " + (maison ? "maison" : "dehors"),
-      maison ? "🏠 À LA MAISON" : "🚗 " + r.lieu));
-  }
+  if (r.lieu) boite.appendChild(el("div", "lieu " + (estMaison(r) ? "maison" : "dehors"), estMaison(r) ? "🏠 À LA MAISON" : "🚗 " + r.lieu));
   if (r.details) boite.appendChild(el("div", "details", r.details));
 
-  var f = el("button", null, "FERMER");
-  f.id = "fermer";
-  f.addEventListener("click", fermer);
+  var f = el("button", "gros-bouton", "FERMER");
+  f.addEventListener("click", fermerTout);
   boite.appendChild(f);
-
   boite.scrollTop = 0;
-  document.getElementById("fenetre").classList.add("ouverte");
+  $("fenetre").classList.add("ouverte");
 }
-function fermer() { document.getElementById("fenetre").classList.remove("ouverte"); }
-document.getElementById("fenetre").addEventListener("click", function (e) { if (e.target.id === "fenetre") fermer(); });
+
+function fermerTout() {
+  var v = document.querySelectorAll(".voile");
+  for (var i = 0; i < v.length; i++) v[i].classList.remove("ouverte");
+}
+$("fenetre").addEventListener("click", function (e) { if (e.target.id === "fenetre") fermerTout(); });
+
+/* ===================== Roue dentée : code à 4 chiffres ===================== */
+var saisie = "";
+function ouvrirCode() {
+  saisie = "";
+  var p = $("pave"); p.innerHTML = "";
+  p.appendChild(el("h2", null, "Code"));
+  var pts = el("div", "points"); for (var i = 0; i < 4; i++) pts.appendChild(el("span")); p.appendChild(pts);
+  p.appendChild(el("div", "erreur", ""));
+  var t = el("div", "touches");
+  ["1","2","3","4","5","6","7","8","9","Annuler","0","⌫"].forEach(function (k) {
+    var b = el("button", k.length > 1 ? "petit" : "", k);
+    b.addEventListener("click", function () { touche(k); });
+    t.appendChild(b);
+  });
+  p.appendChild(t);
+  $("fen-code").classList.add("ouverte");
+}
+function touche(k) {
+  var p = $("pave");
+  if (k === "Annuler") { fermerTout(); return; }
+  if (k === "⌫") saisie = saisie.slice(0, -1);
+  else if (saisie.length < 4) saisie += k;
+  p.querySelector(".erreur").textContent = "";
+  var pts = p.querySelectorAll(".points span");
+  for (var i = 0; i < 4; i++) pts[i].className = i < saisie.length ? "plein" : "";
+  if (saisie.length === 4) {
+    if (saisie === CODE) { fermerTout(); deverrouiller(); }
+    else {
+      saisie = "";
+      setTimeout(function () {
+        for (var i = 0; i < 4; i++) pts[i].className = "";
+        p.querySelector(".erreur").textContent = "Code incorrect";
+        p.classList.remove("secoue"); void p.offsetWidth; p.classList.add("secoue");
+      }, 150);
+    }
+  }
+}
+$("roue").addEventListener("click", ouvrirCode);
+
+function deverrouiller() {
+  edition = true; document.body.classList.add("edition");
+  afficher(); relancer();
+  if (!jeton()) ouvrirReglages("Pour que les modifications soient enregistrées en ligne, connectez l'agenda à GitHub (à faire une seule fois sur cet appareil).");
+  else charger();
+}
+function verrouiller() {
+  edition = false; document.body.classList.remove("edition");
+  fermerTout(); afficher();
+}
+$("b-verrou").addEventListener("click", verrouiller);
+$("b-connexion").addEventListener("click", function () { ouvrirReglages(); });
+
+/* ===================== Formulaire : ajouter / modifier ===================== */
+function champ(parent, libelle, input) {
+  var d = el("div"); d.appendChild(el("label", null, libelle)); d.appendChild(input); parent.appendChild(d); return d;
+}
+function ouvrirForm(r, dateNeuve) {
+  var neuf = !r;
+  r = r || { date: dateNeuve, heure: "", type: "MEDECIN", avec: "", lieu: "MAISON", details: "" };
+  var f = $("form"); f.innerHTML = "";
+  f.appendChild(el("h2", null, neuf ? "Nouveau rendez-vous" : "Modifier le rendez-vous"));
+
+  var l2 = el("div", "ligne2");
+  var iDate = el("input"); iDate.type = "date"; iDate.value = r.date;
+  var iHeure = el("input"); iHeure.type = "time"; iHeure.value = r.heure || "";
+  champ(l2, "Date", iDate); champ(l2, "Heure (vide = sans heure)", iHeure);
+  f.appendChild(l2);
+
+  var iType = el("select");
+  Object.keys(TYPES).forEach(function (k) { var o = el("option", null, TYPES[k].ico + "  " + TYPES[k].nom); o.value = k; iType.appendChild(o); });
+  if (!TYPES[r.type]) { var o = el("option", null, "📌 " + r.type); o.value = r.type; iType.appendChild(o); }
+  iType.value = r.type;
+  champ(f, "Type", iType);
+
+  var iAvec = el("input"); iAvec.type = "text"; iAvec.value = r.avec || ""; iAvec.placeholder = "ex : Docteur Emma LEJEUNE";
+  champ(f, "Avec qui", iAvec);
+
+  var maison = neuf ? true : estMaison(r);
+  var bloc = el("div"); bloc.appendChild(el("label", null, "Où"));
+  var choix = el("div", "choix");
+  var bM = el("button", null, "🏠 À la maison"), bD = el("button", "dehors", "🚗 Il faut sortir");
+  choix.appendChild(bM); choix.appendChild(bD); bloc.appendChild(choix);
+  var iLieu = el("textarea"); iLieu.placeholder = "Adresse (une ligne pour la rue, une ligne pour la ville)";
+  iLieu.value = maison ? "" : (r.lieu || ""); iLieu.style.marginTop = "8px";
+  bloc.appendChild(iLieu); f.appendChild(bloc);
+  function majLieu() { bM.classList.toggle("actif", maison); bD.classList.toggle("actif", !maison); iLieu.style.display = maison ? "none" : "block"; }
+  bM.addEventListener("click", function () { maison = true; majLieu(); });
+  bD.addEventListener("click", function () { maison = false; majLieu(); iLieu.focus(); });
+  majLieu();
+
+  var iDet = el("textarea"); iDet.value = r.details || ""; iDet.placeholder = "ex : Prends avec toi ton dossier médical : c'est le CLASSEUR ROUGE.";
+  champ(f, "Ce qu'il faut savoir", iDet);
+
+  var iRep;
+  if (neuf) {
+    iRep = el("select");
+    for (var n = 1; n <= 20; n++) { var op = el("option", null, n === 1 ? "Non, une seule fois" : n + " semaines de suite"); op.value = n; iRep.appendChild(op); }
+    var c = champ(f, "Répéter chaque semaine ?", iRep);
+    c.appendChild(el("div", "aide", "Crée le même rendez-vous, le même jour de la semaine, plusieurs semaines de suite."));
+  }
+
+  var act = el("div", "actions");
+  var bOk = el("button", "b-ok", "✔ Enregistrer");
+  var bAnn = el("button", "b-annuler", "Annuler");
+  act.appendChild(bOk); act.appendChild(bAnn);
+  if (!neuf) { var bSup = el("button", "b-suppr", "🗑 Supprimer"); act.appendChild(bSup); }
+  f.appendChild(act);
+
+  bAnn.addEventListener("click", fermerTout);
+  bOk.addEventListener("click", function () {
+    if (!iDate.value) { statut("Il manque la date", "err"); return; }
+    if (!maison && !iLieu.value.trim()) { statut("Il manque l'adresse", "err"); return; }
+    var base = { date: iDate.value, heure: iHeure.value, type: iType.value, avec: iAvec.value.trim(),
+                 lieu: maison ? "MAISON" : iLieu.value.trim(), details: iDet.value.trim() };
+    bOk.disabled = true;
+    var modif, message;
+    if (neuf) {
+      var nb = iRep ? +iRep.value : 1, nouveaux = [];
+      for (var i = 0; i < nb; i++) {
+        var copie = {}; for (var k in base) copie[k] = base[k];
+        copie.date = cle(plusJours(lireDate(base.date), 7 * i));
+        copie.id = "rdv" + Date.now().toString(36) + i + Math.random().toString(36).slice(2, 5);
+        nouveaux.push(copie);
+      }
+      modif = function (l) { return l.concat(nouveaux); };
+      message = "Ajout : " + base.type + " le " + base.date + (nb > 1 ? " (×" + nb + ")" : "");
+    } else {
+      base.id = r.id;
+      modif = function (l) {
+        var trouve = false;
+        var res = l.map(function (x) { if (x.id === r.id) { trouve = true; return base; } return x; });
+        if (!trouve) res.push(base);
+        return res;
+      };
+      message = "Modification : " + base.type + " le " + base.date;
+    }
+    enregistrer(modif, message).then(fermerTout, function () { bOk.disabled = false; });
+  });
+  if (bSup) bSup.addEventListener("click", function () {
+    if (!confirm("Supprimer ce rendez-vous ?")) return;
+    enregistrer(function (l) { return l.filter(function (x) { return x.id !== r.id; }); },
+                "Suppression : " + r.type + " le " + r.date).then(fermerTout, function () {});
+  });
+
+  f.scrollTop = 0;
+  $("fen-form").classList.add("ouverte");
+}
+
+/* ===================== Connexion GitHub (une fois par appareil) ===================== */
+function ouvrirReglages(intro) {
+  var f = $("reglages"); f.innerHTML = "";
+  f.appendChild(el("h2", null, "🔑 Connexion GitHub"));
+  if (intro) f.appendChild(el("p", null, intro));
+  f.appendChild(el("p", null, jeton() ? "✔ Cet appareil est connecté." : "Cet appareil n'est pas encore connecté."));
+  var ol = el("ol");
+  ["Sur github.com : Settings → Developer settings → Personal access tokens → Fine-grained tokens → Generate new token.",
+   "Repository access : « Only select repositories » → MARTHE.",
+   "Permissions : Contents → « Read and write ». Puis Generate token.",
+   "Copier la clé (elle commence par github_pat_) et la coller ci-dessous."].forEach(function (t) { ol.appendChild(el("li", null, t)); });
+  f.appendChild(ol);
+  var iJ = el("input"); iJ.type = "password"; iJ.placeholder = "github_pat_…"; iJ.autocomplete = "off";
+  champ(f, "Clé GitHub", iJ);
+  f.appendChild(el("p", "aide", "La clé reste uniquement sur cet appareil. Elle n'est jamais écrite dans le dépôt."));
+
+  var act = el("div", "actions");
+  var bOk = el("button", "b-ok", "✔ Enregistrer la clé");
+  var bFermer = el("button", "b-annuler", "Fermer");
+  act.appendChild(bOk); act.appendChild(bFermer);
+  if (jeton()) { var bOubli = el("button", "b-suppr", "Oublier la clé"); act.appendChild(bOubli); }
+  f.appendChild(act);
+
+  bFermer.addEventListener("click", fermerTout);
+  bOk.addEventListener("click", function () {
+    var v = iJ.value.trim(); if (!v) return;
+    stocker("marthe_jeton", v); statut("Vérification…");
+    lireApi().then(function (l) { recevoir(l); statut("✔ Connexion réussie", "ok"); fermerTout(); })
+      .catch(function (e) { stocker("marthe_jeton", null); statut("✖ " + e.message, "err", 7000); });
+  });
+  if (bOubli) bOubli.addEventListener("click", function () { stocker("marthe_jeton", null); statut("Clé effacée", "ok"); fermerTout(); });
+  $("fen-reglages").classList.add("ouverte");
+}
 
 /* ===================== Navigation ===================== */
-document.getElementById("avant").addEventListener("click", function () { decalage--; afficher(); });
-document.getElementById("apres").addEventListener("click", function () { decalage++; afficher(); });
-document.getElementById("retour").addEventListener("click", function () { decalage = 0; afficher(); });
+$("avant").addEventListener("click", function () { decalage--; afficher(); });
+$("apres").addEventListener("click", function () { decalage++; afficher(); });
+$("retour").addEventListener("click", function () { decalage = 0; afficher(); });
 
-/* ===================== Horloge, minuit, retour automatique ===================== */
-function majHorloge() {
-  var n = maintenant();
-  document.getElementById("horloge").textContent = n.getHours() + " h " + ("0" + n.getMinutes()).slice(-2);
-}
-setInterval(function () {
-  if (cle(maintenant()) !== jourAffiche) afficher(); else majHorloge();
-}, 20000);
+/* ===================== Horloge, minuit, retours automatiques ===================== */
+function majHorloge() { var n = maintenant(); $("horloge").textContent = n.getHours() + " h " + ("0" + n.getMinutes()).slice(-2); }
+setInterval(function () { if (cle(maintenant()) !== jourAffiche) afficher(); else majHorloge(); }, 20000);
+setInterval(charger, 5 * 60000);   /* les modifications faites ailleurs arrivent toutes seules */
 
-/* Sans toucher l'écran pendant 3 minutes : on ferme la fenêtre et on revient à cette semaine */
+/* Sans toucher l'écran : 3 min → retour à cette semaine ; 10 min en mode modification → verrouillage */
 var minuterie;
 function relancer() {
   clearTimeout(minuterie);
-  minuterie = setTimeout(function () { fermer(); if (decalage !== 0) { decalage = 0; afficher(); } }, 3 * 60 * 1000);
+  minuterie = setTimeout(function () {
+    if (edition) verrouiller();
+    else { fermerTout(); if (decalage !== 0) { decalage = 0; afficher(); } }
+  }, (edition ? 10 : 3) * 60000);
 }
-["touchstart", "click"].forEach(function (ev) { document.addEventListener(ev, relancer, { passive: true }); });
+["touchstart", "click", "keydown"].forEach(function (ev) { document.addEventListener(ev, relancer, { passive: true }); });
 relancer();
 
-/* Quand l'iPad se rallume ou qu'on revient sur l'agenda : on se remet à jour */
-document.addEventListener("visibilitychange", function () { if (!document.hidden) { decalage = 0; fermer(); afficher(); } });
+/* Quand l'iPad se rallume : tout se reverrouille, retour à aujourd'hui, et mise à jour */
+document.addEventListener("visibilitychange", function () {
+  if (!document.hidden) { if (edition) verrouiller(); decalage = 0; fermerTout(); afficher(); charger(); }
+});
+window.addEventListener("resize", ajusterTextes);
 
+/* ===================== Démarrage ===================== */
+try { donnees = normaliser(JSON.parse(lire("marthe_cache") || "[]")); } catch (e) { donnees = []; }
 afficher();
+charger();
 </script>
 </body>
 </html>
