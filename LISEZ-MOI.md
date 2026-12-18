@@ -8,7 +8,8 @@ Agenda de la semaine pour l'iPad, avec de grosses icônes et des textes très li
 ## Où sont les données ?
 
 Les rendez-vous sont dans la Google Sheet du compte donnees.joliverie@gmail.com, onglet **RDV**
-(une ligne par rendez-vous : id, date AAAA-MM-JJ, heure HH:MM, type, avec, lieu, details).
+(une ligne par rendez-vous : id, date AAAA-MM-JJ, heure, type, avec, lieu, details).
+Heure : `14:45` (début seul) ou `14:45-15:45` (début-fin) ; `9h30` ou `9h30 à 11h` sont aussi compris.
 On peut les modifier directement dans la feuille, ou depuis l'agenda.
 L'agenda les lit grâce au script de la feuille (Extensions → Apps Script), publié en « Application Web ».
 Son adresse est écrite dans `index.html` (`ADRESSE_SCRIPT`).
