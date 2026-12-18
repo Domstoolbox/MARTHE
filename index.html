@@ -30,12 +30,28 @@
 
   /* ---------- En-tête ---------- */
   header { display: flex; align-items: center; justify-content: space-between; padding: 1.2vh 2vw 0.6vh; gap: 2vw; }
-  .aujourdhui { font-size: clamp(22px, 3.4vw, 40px); font-weight: 700; }
+  .aujourdhui { font-size: clamp(20px, 2.8vw, 38px); font-weight: 700; white-space: nowrap; }
   .aujourdhui small { display: block; font-size: 0.5em; font-weight: 600; color: #6B6458; text-transform: uppercase; letter-spacing: 0.06em; }
   .droite { display: flex; align-items: center; gap: 1.5vw; }
-  .horloge { font-size: clamp(26px, 4.2vw, 52px); font-weight: 800; font-variant-numeric: tabular-nums; }
+  .horloge { font-size: clamp(24px, 3.8vw, 52px); font-weight: 800; font-variant-numeric: tabular-nums; white-space: nowrap; }
   #roue { font-size: clamp(20px, 2.4vw, 30px); opacity: 0.35; padding: 6px; }
   body.edition #roue { display: none; }
+
+  #b-message { flex: 1; max-width: 520px; background: #0D3B66; color: #FFF; border-radius: 18px;
+    font-size: clamp(18px, 2.4vw, 34px); font-weight: 900; padding: 1.3vh 1.5vw; min-width: 0; letter-spacing: 0.02em;
+    box-shadow: 0 4px 12px rgba(13,59,102,0.3); white-space: nowrap; }
+  #b-message:active { transform: scale(0.97); background: #0A2E50; }
+
+  /* ---------- Fenêtre message ---------- */
+  .voile.haut { align-items: flex-start; padding-top: 3vh; }
+  .boite.message { border-color: #0D3B66; gap: 2vh; }
+  .message .actions { width: 100%; }
+  .message h2 { font-size: min(5vw, 6vh, 52px); font-weight: 900; color: #0D3B66; }
+  .message textarea { width: 100%; min-height: 26vh; font-size: min(4vw, 4.5vh, 36px); line-height: 1.35;
+    padding: 16px; border: 4px solid #0D3B66; border-radius: 18px; -webkit-user-select: text; user-select: text; resize: none; }
+  .message .actions button { font-size: min(4vw, 4.5vh, 40px); padding: 2vh; border-radius: 20px; }
+  .message .envoye { font-size: min(6vw, 7vh, 64px); font-weight: 900; color: #2E7D32; padding: 4vh 0; }
+  .message .rate { font-size: min(3.5vw, 4vh, 34px); font-weight: 800; color: #C62828; }
 
   /* ---------- Bandeau mode modification ---------- */
   #bandeau { display: none; align-items: center; gap: 1vw; margin: 0 1.4vw 0.6vh; padding: 0.8vh 1.2vw;
@@ -172,6 +188,8 @@
     .ajouter { flex: none; min-width: 18vw; font-size: 2.6vw; }
     nav button, #centre { font-size: 2.6vw; }
     .ligne2 { flex-direction: column; }
+    header { flex-wrap: wrap; }
+    #b-message { order: 3; flex-basis: 100%; max-width: none; margin-top: 0.8vh; font-size: 4.5vw; }
   }
 </style>
 </head>
@@ -179,6 +197,7 @@
 
 <header>
   <div class="aujourdhui"><small>Aujourd'hui, nous sommes</small><span id="dateJour"></span></div>
+  <button id="b-message">✉️ MESSAGE À DOM</button>
   <div class="droite">
     <div class="horloge" id="horloge"></div>
     <button id="roue" aria-label="Réglages">⚙️</button>
@@ -202,6 +221,7 @@
 <div class="voile" id="fenetre"><div class="boite" id="boite"></div></div>
 <div class="voile" id="fen-code"><div class="boite pave" id="pave"></div></div>
 <div class="voile" id="fen-form"><div class="boite formulaire" id="form"></div></div>
+<div class="voile haut" id="fen-message"><div class="boite message" id="message"></div></div>
 <div id="statut"></div>
 
 <script>
@@ -564,6 +584,38 @@ function ouvrirForm(r, dateNeuve) {
   f.scrollTop = 0;
   $("fen-form").classList.add("ouverte");
 }
+
+/* ===================== Message à Dom ===================== */
+function ouvrirMessage() {
+  var m = $("message"); m.innerHTML = "";
+  m.appendChild(el("h2", null, "✉️ Message à Dom"));
+  var zone = el("textarea"); zone.placeholder = "Écrivez votre message ici…";
+  m.appendChild(zone);
+  var info = el("div", "rate", ""); m.appendChild(info);
+  var act = el("div", "actions");
+  var bEnv = el("button", "b-ok", "ENVOYER"), bAnn = el("button", "b-annuler", "Annuler");
+  act.appendChild(bEnv); act.appendChild(bAnn); m.appendChild(act);
+  bAnn.addEventListener("click", fermerTout);
+  bEnv.addEventListener("click", function () {
+    var texte = zone.value.trim();
+    if (!texte) { info.textContent = "Le message est vide."; zone.focus(); return; }
+    bEnv.disabled = true; bEnv.textContent = "Envoi…"; info.textContent = "";
+    appelScript({ action: "message", texte: texte })
+      .then(function () {
+        m.innerHTML = "";
+        m.appendChild(el("div", "envoye", "✔ Message envoyé à Dom"));
+        var f = el("button", "gros-bouton", "FERMER"); f.addEventListener("click", fermerTout); m.appendChild(f);
+        setTimeout(function () { if ($("fen-message").classList.contains("ouverte")) fermerTout(); }, 6000);
+      })
+      .catch(function () {
+        bEnv.disabled = false; bEnv.textContent = "ENVOYER";
+        info.textContent = "✖ Le message n'est pas parti. Vérifiez internet et réessayez.";
+      });
+  });
+  $("fen-message").classList.add("ouverte");
+  setTimeout(function () { zone.focus(); }, 50);
+}
+$("b-message").addEventListener("click", ouvrirMessage);
 
 /* ===================== Navigation ===================== */
 $("avant").addEventListener("click", function () { decalage--; afficher(); });
