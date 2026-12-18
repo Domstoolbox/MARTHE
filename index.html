@@ -603,7 +603,7 @@ function ouvrirMessage() {
     appelScript({ action: "message", texte: texte })
       .then(function () {
         m.innerHTML = "";
-        m.appendChild(el("div", "envoye", "✔ Message envoyé à Dom"));
+        m.appendChild(el("div", "envoye", "✔ Ton message a bien été envoyé."));
         var f = el("button", "gros-bouton", "FERMER"); f.addEventListener("click", fermerTout); m.appendChild(f);
         setTimeout(function () { if ($("fen-message").classList.contains("ouverte")) fermerTout(); }, 6000);
       })
