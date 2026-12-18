@@ -26,6 +26,7 @@
   }
   button, input, select, textarea { font-family: inherit; color: inherit; }
   button { border: none; cursor: pointer; background: none; }
+  [hidden] { display: none !important; }
 
   /* ---------- En-tête ---------- */
   header { display: flex; align-items: center; justify-content: space-between; padding: 1.2vh 2vw 0.6vh; gap: 2vw; }
@@ -44,13 +45,13 @@
   #bandeau button { background: #FFF; color: #B5360F; border-radius: 10px; padding: 0.8vh 1.4vw; font-weight: 800; font-size: inherit; }
 
   /* ---------- Navigation semaine ---------- */
-  nav { display: flex; align-items: stretch; gap: 1vw; padding: 0.6vh 2vw 1vh; }
+  nav { display: flex; align-items: stretch; gap: 1vw; padding: 0.6vh 2vw 1vh; height: calc(clamp(48px, 7vh, 64px) + 1.6vh); flex: none; }
   nav button { background: #FFF; border: 3px solid #CFC7B8; border-radius: 14px;
-    font-size: clamp(16px, 1.9vw, 24px); font-weight: 700; padding: 1.1vh 1.6vw; }
+    font-size: clamp(16px, 1.9vw, 24px); font-weight: 700; padding: 0 1.6vw; white-space: nowrap; }
   nav button:active { background: #E8E2D6; }
   #centre { flex: 1; display: flex; align-items: center; justify-content: center;
     font-size: clamp(18px, 2.2vw, 28px); font-weight: 700; color: #4A453C; }
-  #retour { flex: 1; background: #D84315; border-color: #D84315; color: #FFF; font-size: clamp(18px, 2.3vw, 30px); }
+  #retour { flex: 1; background: #D84315; border-color: #D84315; color: #FFF; }
 
   /* ---------- La semaine ---------- */
   #semaine { flex: 1; min-height: 0; display: grid; grid-template-columns: repeat(7, minmax(0, 1fr)); gap: 0.6vw; padding: 0 1.4vw 1.4vh; }
