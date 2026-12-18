@@ -85,6 +85,7 @@
   .rdv .type { font-size: clamp(14px, 1.9vw, 22px); font-weight: 800; color: var(--coul);
     font-family: "Avenir Next Condensed", "Arial Narrow", "Roboto Condensed", sans-serif; font-stretch: condensed;
     letter-spacing: 0; line-height: 1.15; white-space: nowrap; max-width: 100%; }
+  .rdv .type.grand { font-size: clamp(22px, 3vw, 40px); font-weight: 900; line-height: 1.2; padding: 0.4vh 0; }
   .rdv .fin { font-size: clamp(11px, 1.25vw, 16px); font-weight: 700; color: #4A453C; white-space: nowrap; }
   .rdv .ou { font-size: clamp(10px, 1.15vw, 15px); font-weight: 700; color: #4A453C; }
 
@@ -97,6 +98,8 @@
     padding: 2.5vh 4vw; text-align: center; display: flex; flex-direction: column; align-items: center; gap: 1.2vh; }
   .boite .ico { font-size: min(12vw, 13vh, 140px); line-height: 1; }
   .boite .type { font-size: min(5vw, 6vh, 60px); font-weight: 900; color: var(--coul); line-height: 1.1; }
+  .boite .type { white-space: nowrap; max-width: 100%; }
+  .boite .type.grand { font-size: min(9vw, 11vh, 110px); padding: 1vh 0; }
   .boite .avec { font-size: min(3.4vw, 4vh, 40px); font-weight: 700; }
   .boite .quand { background: #F4F1EA; border-radius: 18px; padding: 1.6vh 3vw; width: 100%; }
   .boite .quand-rel { font-size: min(2.8vw, 3.3vh, 32px); font-weight: 900; color: #D84315; }
@@ -213,8 +216,8 @@ var ADRESSE_SCRIPT = "https://script.google.com/macros/s/AKfycbwZefDvDSBt8i_XAat
 var TYPES = {
   MEDECIN:        { nom: "MÉDECIN",        ico: "🩺", coul: "#1565C0", fond: "#E6F0FC" },
   ORTHOPHONISTE:  { nom: "ORTHOPHONISTE",  ico: "🗣️", coul: "#6A1B9A", fond: "#F4E8F7" },
-  ERGOTHERAPEUTE: { nom: "ERGOTHÉRAPEUTE", ico: "🖐️", coul: "#D35400", fond: "#FFF1E3" },
-  ADMR:           { nom: "ADMR",           ico: "🤝", coul: "#2E7D32", fond: "#E8F5E9" },
+  ERGOTHERAPEUTE: { nom: "ERGOTHÉRAPEUTE", ico: "", coul: "#D35400", fond: "#FFF1E3" },
+  ADMR:           { nom: "ADMR",           ico: "", coul: "#2E7D32", fond: "#E8F5E9" },
   KINE:           { nom: "KINÉ",           ico: "💪", coul: "#00838F", fond: "#E0F5F7" },
   INFIRMIERE:     { nom: "INFIRMIÈRE",     ico: "👩‍⚕️", coul: "#C62828", fond: "#FDECEC" },
   DENTISTE:       { nom: "DENTISTE",       ico: "🦷", coul: "#455A64", fond: "#ECF0F2" },
@@ -357,11 +360,13 @@ function carte(r) {
   var b = el("button", "rdv");
   b.style.setProperty("--coul", t.coul);
   b.style.setProperty("--fond", t.fond);
-  b.appendChild(el("span", "ico", r.icone || t.ico));
+  var ico = r.icone || t.ico;
+  if (ico) b.appendChild(el("span", "ico", ico));
+  else b.appendChild(el("span", "type grand", t.nom));
   var hx = horaire(r.heure);
   if (hx.debut) b.appendChild(el("span", "heure", heureFr(hx.debut)));
   if (hx.fin) b.appendChild(el("span", "fin", "jusqu'à " + heureFr(hx.fin)));
-  b.appendChild(el("span", "type", t.nom));
+  if (ico) b.appendChild(el("span", "type", t.nom));
   if (estMaison(r)) b.appendChild(el("span", "ou", "🏠 à la maison"));
   b.addEventListener("click", function () { edition ? ouvrirForm(r) : ouvrirDetail(r); });
   return b;
@@ -369,10 +374,11 @@ function carte(r) {
 
 /* Réduit un mot trop long pour qu'il tienne sur une ligne, sans le couper */
 function ajusterTextes() {
-  var t = document.querySelectorAll(".rdv .type");
+  var t = document.querySelectorAll(".rdv .type, .boite .type");
   for (var i = 0; i < t.length; i++) {
     var e = t[i]; e.style.fontSize = "";
-    var taille = parseFloat(getComputedStyle(e).fontSize), place = e.parentNode.clientWidth - 8;
+    var taille = parseFloat(getComputedStyle(e).fontSize), cs = getComputedStyle(e.parentNode),
+        place = e.parentNode.clientWidth - parseFloat(cs.paddingLeft) - parseFloat(cs.paddingRight) - 6;
     while (e.scrollWidth > place && taille > 8) { taille -= 0.5; e.style.fontSize = taille + "px"; }
   }
 }
@@ -384,8 +390,9 @@ function ouvrirDetail(r) {
   var boite = $("boite");
   boite.style.setProperty("--coul", t.coul);
   boite.innerHTML = "";
-  boite.appendChild(el("div", "ico", r.icone || t.ico));
-  boite.appendChild(el("div", "type", t.nom));
+  var ico = r.icone || t.ico;
+  if (ico) boite.appendChild(el("div", "ico", ico));
+  boite.appendChild(el("div", ico ? "type" : "type grand", t.nom));
   if (r.avec) boite.appendChild(el("div", "avec", r.avec));
 
   var quand = el("div", "quand");
@@ -405,6 +412,7 @@ function ouvrirDetail(r) {
   boite.appendChild(f);
   boite.scrollTop = 0;
   $("fenetre").classList.add("ouverte");
+  ajusterTextes();
 }
 
 function fermerTout() {
@@ -485,7 +493,7 @@ function ouvrirForm(r, dateNeuve) {
   f.appendChild(l2);
 
   var iType = el("select");
-  Object.keys(TYPES).forEach(function (k) { var o = el("option", null, TYPES[k].ico + "  " + TYPES[k].nom); o.value = k; iType.appendChild(o); });
+  Object.keys(TYPES).forEach(function (k) { var o = el("option", null, (TYPES[k].ico ? TYPES[k].ico + "  " : "") + TYPES[k].nom); o.value = k; iType.appendChild(o); });
   if (!TYPES[r.type]) { var o = el("option", null, "📌 " + r.type); o.value = r.type; iType.appendChild(o); }
   iType.value = r.type;
   champ(f, "Type", iType);
