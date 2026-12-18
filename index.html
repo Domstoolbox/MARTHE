@@ -92,7 +92,7 @@ var CHAQUE_SEMAINE = [
   /* ---------- La semaine ---------- */
   #semaine {
     flex: 1; min-height: 0;
-    display: grid; grid-template-columns: repeat(7, 1fr); gap: 0.8vw;
+    display: grid; grid-template-columns: repeat(7, minmax(0, 1fr)); gap: 0.6vw;
     padding: 0 1.4vw 1.4vh;
   }
   .jour {
@@ -113,21 +113,22 @@ var CHAQUE_SEMAINE = [
   .jour.passe .jour-tete, .jour.passe .liste { opacity: 0.45; }
 
   .liste { flex: 1; overflow-y: auto; -webkit-overflow-scrolling: touch;
-    padding: 0.8vh 0.5vw; display: flex; flex-direction: column; gap: 0.9vh; }
+    padding: 0.8vh 4px; display: flex; flex-direction: column; gap: 0.9vh; }
   .rien { text-align: center; color: #A39C8F; font-size: clamp(13px, 1.4vw, 18px); font-weight: 600; padding-top: 2vh; }
 
   /* ---------- Carte de rendez-vous ---------- */
   .rdv {
     width: 100%; text-align: center;
-    background: var(--fond); border: 3px solid var(--coul); border-left-width: 10px;
-    border-radius: 12px; padding: 0.9vh 0.3vw;
+    background: var(--fond); border: 3px solid var(--coul); border-top-width: 8px;
+    border-radius: 12px; padding: 0.9vh 2px;
     display: flex; flex-direction: column; align-items: center; gap: 0.2vh;
   }
   .rdv:active { transform: scale(0.97); }
   .rdv .ico { font-size: clamp(32px, 4.4vw, 58px); line-height: 1.1; }
   .rdv .heure { font-size: clamp(18px, 2.3vw, 30px); font-weight: 800; font-variant-numeric: tabular-nums; }
-  .rdv .type { font-size: clamp(11px, 1.35vw, 17px); font-weight: 800; color: var(--coul);
-    letter-spacing: 0.02em; line-height: 1.15; -webkit-hyphens: manual; hyphens: manual; word-break: break-word; }
+  .rdv .type { font-size: clamp(14px, 1.9vw, 22px); font-weight: 800; color: var(--coul);
+    font-family: "Avenir Next Condensed", "Arial Narrow", "Roboto Condensed", sans-serif; font-stretch: condensed;
+    letter-spacing: 0; line-height: 1.15; white-space: nowrap; max-width: 100%; }
   .rdv .ou { font-size: clamp(10px, 1.15vw, 15px); font-weight: 700; color: #4A453C; }
 
   /* ---------- Fenêtre en grand ---------- */
@@ -203,9 +204,9 @@ var CHAQUE_SEMAINE = [
 /* ===================== Types de rendez-vous (icône + couleur) ===================== */
 var TYPES = {
   MEDECIN:        { nom: "MÉDECIN",                  ico: "🩺", coul: "#1565C0", fond: "#E6F0FC" },
-  ORTHOPHONISTE:  { nom: "ORTHO\u00ADPHONISTE",      ico: "🗣️", coul: "#6A1B9A", fond: "#F4E8F7" },
+  ORTHOPHONISTE:  { nom: "ORTHOPHONISTE",      ico: "🗣️", coul: "#6A1B9A", fond: "#F4E8F7" },
   ADMR:           { nom: "ADMR",                     ico: "🤝", coul: "#2E7D32", fond: "#E8F5E9" },
-  ERGOTHERAPEUTE: { nom: "ERGO\u00ADTHÉRA\u00ADPEUTE", ico: "🖐️", coul: "#D35400", fond: "#FFF1E3" },
+  ERGOTHERAPEUTE: { nom: "ERGOTHÉRAPEUTE", ico: "🖐️", coul: "#D35400", fond: "#FFF1E3" },
   KINE:           { nom: "KINÉ",                     ico: "💪", coul: "#00838F", fond: "#E0F5F7" },
   INFIRMIERE:     { nom: "INFIRMIÈRE",               ico: "👩‍⚕️", coul: "#C62828", fond: "#FDECEC" },
   DENTISTE:       { nom: "DENTISTE",                 ico: "🦷", coul: "#455A64", fond: "#ECF0F2" },
@@ -290,7 +291,21 @@ function afficher() {
     col.appendChild(liste);
     grille.appendChild(col);
   }
+  ajusterTextes();
 }
+
+/* Réduit la taille d'un mot trop long pour qu'il tienne sur une seule ligne, sans le couper */
+function ajusterTextes() {
+  var t = document.querySelectorAll(".rdv .type");
+  for (var i = 0; i < t.length; i++) {
+    var e = t[i]; e.style.fontSize = "";
+    var taille = parseFloat(getComputedStyle(e).fontSize);
+    var place = e.parentNode.clientWidth - 8;
+    while (e.scrollWidth > place && taille > 8) { taille -= 0.5; e.style.fontSize = taille + "px"; }
+  }
+}
+window.addEventListener("resize", ajusterTextes);
+window.addEventListener("orientationchange", function () { setTimeout(ajusterTextes, 300); });
 
 function carte(r) {
   var t = TYPES[r.type] || TYPE_INCONNU;
