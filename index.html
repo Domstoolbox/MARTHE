@@ -26,7 +26,7 @@
                 COURSES, TELEPHONE, A_FAIRE)
      avec    : le nom de la personne (facultatif)
      lieu    : "MAISON" si la personne vient à la maison,
-               sinon l'adresse où il faut aller
+               sinon l'adresse où il faut aller (\n = retour à la ligne)
      details : ce qu'il faut savoir / apporter (facultatif)
    ===================================================================== */
 var RENDEZ_VOUS = [
@@ -65,9 +65,9 @@ var RENDEZ_VOUS = [
   /* ---- Médecin ---- */
   {
     date: "2027-01-25", heure: "11:20", type: "MEDECIN",
-    avec: "Docteur LEJEUNE",
-    lieu: "Cabinet du Docteur Lejeune",
-    details: "Prends avec toi ton dossier médical : c'est le CLASSEUR ROUGE."
+    avec: "Docteur Emma LEJEUNE",
+    lieu: "19 boulevard Georges Pompidou\n85800 Saint-Gilles-Croix-de-Vie",
+    details: "Prends avec toi ton dossier médical : c'est le CLASSEUR\u00A0ROUGE."
   }
 ];
 
@@ -181,6 +181,7 @@ var CHAQUE_SEMAINE = [
   .boite .lieu { font-size: min(3.2vw, 3.8vh, 38px); font-weight: 800; padding: 1.2vh 2vw; border-radius: 16px; width: 100%; }
   .boite .lieu.maison { background: #E8F5E9; color: #1B5E20; }
   .boite .lieu.dehors { background: #FFF3E0; color: #8A3B00; }
+  .boite .lieu { white-space: pre-line; line-height: 1.3; }
   .boite .details { font-size: min(2.7vw, 3.3vh, 32px); line-height: 1.35; font-weight: 500; }
   #fermer {
     margin-top: 1vh; width: 100%; background: #1A1A1A; color: #FFFFFF;
