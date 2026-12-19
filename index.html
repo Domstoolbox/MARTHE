@@ -515,9 +515,15 @@
   #message.pm-fini { align-items: center; justify-content: center; gap: 4vh; padding: 4vh 8vw; }
   #message.pm-fini .envoye { font-size: clamp(28px, 5vw, 60px); font-weight: 900; color: #2E7D32; text-align: center; }
   #message.pm-fini .gros-bouton { max-width: 700px; }
+  /* téléphone : zone de texte sur toute la largeur, petit bouton vert ENVOYER en bas à droite */
   @media (max-width: 600px) {
-    .pm-envoyer { width: 96px; font-size: 18px; border-radius: 14px; }
-    .pm-annuler { padding: 8px 14px; }
+    #message.pm { gap: 8px; padding: 10px 12px 10px; }
+    .pm-titre { font-size: 19px; }
+    .pm-annuler { padding: 8px 14px; font-size: 16px; border-radius: 12px; }
+    .pm-corps { flex-direction: column; gap: 8px; }
+    .pm-corps textarea { width: 100%; flex: 1; font-size: 18px; border-width: 3px; border-radius: 14px; padding: 10px 12px; }
+    .pm-envoyer { width: auto; align-self: flex-end; height: 48px; padding: 0 26px; font-size: 18px; border-radius: 24px; }
+    .pm-envoyer.envoi { flex-direction: row; gap: 6px; }
   }
 </style>
 </head>
