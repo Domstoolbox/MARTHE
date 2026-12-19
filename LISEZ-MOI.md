@@ -20,6 +20,7 @@ Son adresse est écrite dans `index.html` (`ADRESSE_SCRIPT`).
 - **✉️ ENVOYER UN MAIL** : une tuile par personne (onglet CONTACTS), puis « MESSAGE POUR … ».
 - **📞 NUMÉROS** : les numéros de l'onglet TELEPHONES, plus le 15, le 18 et le 112.
 - **📹 APPELER DOM** : ouvre le lien Google Meet et prévient Dom par e-mail (onglet REGLAGES).
+- **📬 MES MAILS** : les 8 derniers mails reçus par marthe.rouille@gmail.com venant des contacts, lecture page par page, bouton RÉPONDRE. Visible seulement sur les appareils autorisés (onglet APPAREILS).
 
 ## Modifier depuis l'agenda
 
@@ -30,9 +31,10 @@ Roue dentée ⚙️ → code → bandeau orange **MODIFICATION** :
 - **👥 Contacts** : prénom, e-mail, couleur des tuiles ;
 - **📞 Téléphones** : nom, numéro, couleur ;
 - **📹 Visio** : lien Google Meet, nom affiché, adresse à prévenir ;
+- **📬 Mails** : autoriser cet appareil à afficher les mails (ou retirer les autorisations) ;
 - **🔒 Déconnexion** reverrouille tout.
 
-Onglets de la feuille : RDV, TYPES, JOURNEE, CONTACTS, TELEPHONES, REGLAGES, MESSAGES.
+Onglets de la feuille : RDV, TYPES, JOURNEE, CONTACTS, TELEPHONES, REGLAGES, MESSAGES, APPAREILS.
 
 ## Le code
 

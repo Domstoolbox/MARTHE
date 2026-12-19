@@ -46,6 +46,34 @@
     display: flex; flex-direction: column; align-items: center; justify-content: center; font-weight: 900;
     font-size: clamp(13px, 1.45vw, 19px); white-space: nowrap; box-shadow: 0 4px 12px rgba(13,59,102,0.3); }
   .b-carre .gico { font-size: clamp(24px, 3vw, 40px); line-height: 1.1; }
+  .b-carre { position: relative; white-space: normal; text-align: center; line-height: 1.1; }
+  #b-mails { background: #6A1B9A; box-shadow: 0 4px 12px rgba(106,27,154,0.3); }
+  .pastille { position: absolute; top: -8px; right: -8px; background: #C62828; color: #FFF; border: 3px solid #FFF;
+    border-radius: 999px; min-width: 34px; height: 34px; padding: 0 6px; font-size: 19px; font-weight: 900;
+    display: flex; align-items: center; justify-content: center; }
+  .boite.mails-boite, .boite.lire-boite { border-color: #6A1B9A; }
+  .mails-boite h2 { font-size: min(5vw, 6vh, 54px); font-weight: 900; color: #6A1B9A; }
+  .mail-ligne { width: 100%; display: grid; grid-template-columns: auto 1fr; align-items: center; gap: 0.3vh 1.6vw; text-align: left;
+    border-left: 14px solid var(--c); background: #FBF9F4; border-radius: 16px; padding: 1.2vh 1.6vw; }
+  .mail-ligne .ml-qui { font-size: min(3.4vw, 4vh, 38px); font-weight: 900; color: var(--c); white-space: nowrap; }
+  .mail-ligne .ml-quand { font-size: min(2.2vw, 2.6vh, 24px); font-weight: 700; color: #6B6458; text-align: right; }
+  .mail-ligne .ml-objet { grid-column: 1 / -1; font-size: min(2.6vw, 3vh, 28px); font-weight: 600; color: #1A1A1A;
+    overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+  .mail-ligne.non-lu { background: #F3E5F5; border: 3px solid var(--c); border-left-width: 14px; }
+  .mail-ligne.non-lu .ml-objet { font-weight: 900; }
+  .mail-ligne .ml-nouveau { color: #C62828; font-weight: 900; }
+  .lire-boite h2 { font-size: min(5.5vw, 6.5vh, 60px); font-weight: 900; line-height: 1.05; }
+  .lire-boite h2 .pour { display: block; font-size: 0.55em; color: #1A1A1A; }
+  .lire-boite .l-quand { font-size: min(2.6vw, 3vh, 28px); font-weight: 700; color: #6B6458; }
+  .lire-boite .l-objet { font-size: min(3vw, 3.6vh, 34px); font-weight: 900; }
+  .lire-boite .l-corps { width: 100%; text-align: left; background: #FBF9F4; border-radius: 18px; padding: 2vh 2vw;
+    font-size: min(3.4vw, 4vh, 38px); line-height: 1.35; white-space: pre-line; text-wrap: pretty; }
+  .lire-boite .l-pages { font-size: min(2.4vw, 2.8vh, 26px); font-weight: 800; color: #6B6458; }
+  .rangee { width: 100%; display: flex; gap: 1.4vw; }
+  .rangee button { flex: 1; border-radius: 18px; padding: 1.6vh 1vw; font-size: min(3.4vw, 4vh, 38px); font-weight: 900; }
+  .b-page { background: #E2DCCF; }
+  .b-page:disabled { opacity: 0.3; }
+  .b-repondre { background: #6A1B9A; color: #FFF; }
   #b-visio { background: #2E7D32; box-shadow: 0 4px 12px rgba(46,125,50,0.3); }
   .b-carre:active { transform: scale(0.96); }
   #b-message { flex-grow: 1.4; max-width: 300px; }
@@ -344,7 +372,13 @@
     .medoc .m-case { font-size: 34px; } .medoc .m-nom { font-size: 18px; } .medoc .m-etat { font-size: 13px; }
     .msg-jour { font-size: 21px; padding: 12px; }
 
-    .tel-boite h2, .tuiles-boite h2 { font-size: 24px; }
+    .tel-boite h2, .tuiles-boite h2, .mails-boite h2 { font-size: 24px; }
+    .mail-ligne { padding: 8px 10px; border-left-width: 10px; }
+    .mail-ligne .ml-qui { font-size: 19px; } .mail-ligne .ml-quand { font-size: 13px; } .mail-ligne .ml-objet { font-size: 16px; }
+    .lire-boite h2 { font-size: 28px; } .lire-boite .l-quand { font-size: 15px; } .lire-boite .l-objet { font-size: 18px; }
+    .lire-boite .l-corps { font-size: 19px; padding: 12px; } .lire-boite .l-pages { font-size: 14px; }
+    .rangee button { font-size: 19px; padding: 12px 6px; }
+    .pastille { min-width: 26px; height: 26px; font-size: 15px; top: -6px; right: -6px; }
     .tel-ligne { padding: 10px 12px; border-left-width: 10px; gap: 2px 10px; }
     .tel-ligne .t-nom { font-size: 19px; } .tel-ligne .t-num { font-size: 24px; }
     .urgences { gap: 6px; } .urgence .u-nom { font-size: 12px; } .urgence .u-num { font-size: 24px; }
@@ -384,6 +418,7 @@
   <div class="boutons-haut">
     <button id="b-message" class="b-carre"><span class="gico">✉️</span><span>ENVOYER UN MAIL</span></button>
     <button id="b-tel" class="b-carre"><span class="gico">📞</span><span>NUMÉROS</span></button>
+    <button id="b-mails" class="b-carre" hidden><span class="gico">📬</span><span>MES MAILS</span><span id="pastille" class="pastille" hidden></span></button>
     <a id="b-visio" class="b-carre" target="_blank" rel="noopener" hidden><span class="gico">📹</span><span id="visio-nom">APPELER</span></a>
   </div>
   <div class="droite">
@@ -398,6 +433,7 @@
   <button id="b-contacts">👥 Contacts</button>
   <button id="b-tels">📞 Téléphones</button>
   <button id="b-reglvisio">📹 Visio</button>
+  <button id="b-reglmails">📬 Mails</button>
   <button id="b-verrou">🔒 Déconnexion</button>
 </div>
 
@@ -416,6 +452,8 @@
 <div class="voile" id="fen-tuiles"><div class="boite tuiles-boite" id="tuiles"></div></div>
 <div class="voile" id="fen-jour"><div class="boite jour-boite" id="jour"></div></div>
 <div class="voile" id="fen-tel"><div class="boite tel-boite" id="tel"></div></div>
+<div class="voile" id="fen-mails"><div class="boite mails-boite" id="mails"></div></div>
+<div class="voile" id="fen-lire"><div class="boite lire-boite" id="lire"></div></div>
 <div class="voile" id="fen-liste"><div class="boite formulaire" id="liste-form"></div></div>
 <div class="voile" id="fen-contacts"><div class="boite formulaire" id="contacts-form"></div></div>
 <div class="voile haut" id="fen-message"><div class="boite message" id="message"></div></div>
@@ -478,6 +516,7 @@ var contacts = [];
 var journees = {};
 var telephones = [];
 var visio = null;
+var mails = [];
 
 /* ===================== Outils ===================== */
 function $(id) { return document.getElementById(id); }
@@ -552,6 +591,7 @@ function recevoirEtat(j) {
   if (j.rendezVous) recevoir(j.rendezVous); else afficher();
 }
 function charger() {
+  chargerMails();
   return appelScript(null).then(recevoirEtat)
     .catch(function () { /* pas d'internet : on garde ce qu'on a */ });
 }
@@ -693,7 +733,7 @@ function tenirSansDefiler(boite) {
   if (document.fonts && document.fonts.ready) document.fonts.ready.then(ajuster);
 }
 function retenirFenetres() {
-  ["boite", "jour", "tel", "tuiles", "message"].forEach(function (id) {
+  ["boite", "jour", "tel", "tuiles", "message", "mails", "lire"].forEach(function (id) {
     if ($(id).parentNode.classList.contains("ouverte")) tenirSansDefiler($(id));
   });
 }
@@ -878,7 +918,7 @@ function ajusterTuiles() {
 $("b-message").addEventListener("click", ouvrirTuiles);
 
 /* ===================== Envoyer un mail : le message ===================== */
-function ouvrirMessage(c) {
+function ouvrirMessage(c, idReponse) {
   var m = $("message"); m.innerHTML = "";
   m.style.setProperty("--coul", c.couleur || "#0D3B66");
   var h = el("h2", "titre-pour"); h.style.color = c.couleur || "#0D3B66";
@@ -898,7 +938,8 @@ function ouvrirMessage(c) {
     var texte = zone.value.trim();
     if (!texte) { info.textContent = "Le message est vide."; zone.focus(); return; }
     bEnv.disabled = true; bEnv.textContent = "Envoi…"; info.textContent = "";
-    appelScript({ action: "message", contact: c.id, texte: texte })
+    appelScript(idReponse ? { action: "repondre", id: idReponse, texte: texte, jeton: jetonMail() }
+                          : { action: "message", contact: c.id, texte: texte })
       .then(function () {
         m.innerHTML = "";
         m.appendChild(el("div", "envoye", "✔ Ton message a bien été envoyé."));
@@ -1248,6 +1289,153 @@ function ouvrirReglagesVisio() {
 }
 $("b-reglvisio").addEventListener("click", ouvrirReglagesVisio);
 
+/* ===================== Mails reçus par Marthe ===================== */
+function jetonMail() { return lire("marthe_jeton_mail") || ""; }
+function majBoutonMails() {
+  var b = $("b-mails"), p = $("pastille");
+  b.hidden = !jetonMail();
+  var n = mails.filter(function (m) { return m.nonLu; }).length;
+  p.hidden = !n; p.textContent = n;
+}
+function chargerMails() {
+  if (!jetonMail()) { majBoutonMails(); return Promise.resolve(); }
+  return appelScript({ action: "mails", jeton: jetonMail() })
+    .then(function (j) { mails = j.mails || []; stocker("marthe_mails", JSON.stringify(mails)); majBoutonMails(); })
+    .catch(function (e) {
+      if (e.message === "appareil non autorisé") { stocker("marthe_jeton_mail", null); mails = []; stocker("marthe_mails", null); }
+      majBoutonMails();
+    });
+}
+function quandFr(iso) {
+  var p = iso.split("T"), d = lireDate(p[0]), auj = maintenant(), h = heureFr(p[1] || "");
+  if (p[0] === cle(auj)) return "aujourd'hui à " + h;
+  if (p[0] === cle(plusJours(auj, -1))) return "hier à " + h;
+  return JOURS[d.getDay()] + " " + d.getDate() + " " + MOIS[d.getMonth()] + " à " + h;
+}
+function ouvrirMails(sansRecharger) {
+  var b = $("mails"); b.innerHTML = "";
+  b.appendChild(el("h2", null, "📬 Tes mails"));
+  if (!mails.length) b.appendChild(el("div", "rien-jour", "Pas de mail pour l'instant."));
+  mails.forEach(function (m) {
+    var l = el("button", "mail-ligne" + (m.nonLu ? " non-lu" : ""));
+    l.style.setProperty("--c", m.couleur || "#6A1B9A");
+    l.appendChild(el("span", "ml-qui", (m.prenom || "").toUpperCase()));
+    var q = el("span", "ml-quand");
+    if (m.nonLu) q.appendChild(el("span", "ml-nouveau", "● NOUVEAU  "));
+    q.appendChild(document.createTextNode(insecable(quandFr(m.date))));
+    l.appendChild(q);
+    l.appendChild(el("span", "ml-objet", m.objet || "(sans objet)"));
+    l.addEventListener("click", function () { ouvrirMail(m, 0); });
+    b.appendChild(l);
+  });
+  var f = el("button", "gros-bouton", "FERMER"); f.addEventListener("click", fermerTout); b.appendChild(f);
+  fermerTout();
+  $("fen-mails").classList.add("ouverte");
+  tenirSansDefiler(b);
+  if (!sansRecharger) chargerMails().then(function () {
+    if ($("fen-mails").classList.contains("ouverte")) ouvrirMails(true);   /* une seule mise à jour, sans boucle */
+  });
+}
+
+/* Découpe un long texte en pages, aux limites de phrases ou de mots */
+function pages(texte, taille) {
+  var t = String(texte || "").trim(), res = [];
+  while (t.length > taille) {
+    var coupe = t.lastIndexOf("\n", taille);
+    if (coupe < taille * 0.5) coupe = Math.max(t.lastIndexOf(". ", taille) + 1, t.lastIndexOf(" ", taille));
+    if (coupe < taille * 0.3) coupe = taille;
+    res.push(t.slice(0, coupe).trim()); t = t.slice(coupe).trim();
+  }
+  if (t || !res.length) res.push(t);
+  return res;
+}
+function ouvrirMail(m, n) {
+  var tel = window.matchMedia("(max-width: 600px), (max-height: 500px)").matches;
+  var lesPages = pages(m.corps || "", tel ? 380 : 480);
+  n = Math.max(0, Math.min(n, lesPages.length - 1));
+  var b = $("lire"); b.innerHTML = "";
+  b.style.borderColor = m.couleur || "#6A1B9A";
+  var h = el("h2"); h.style.color = m.couleur || "#6A1B9A";
+  h.appendChild(el("span", "pour", "MAIL DE"));
+  h.appendChild(document.createTextNode((m.prenom || "").toUpperCase()));
+  b.appendChild(h);
+  b.appendChild(el("div", "l-quand", maj(quandFr(m.date))));
+  if (m.objet) b.appendChild(el("div", "l-objet", m.objet));
+  var corps = el("div", "l-corps"); corps.textContent = insecable(lesPages[n] || "(mail vide)"); b.appendChild(corps);
+  if (lesPages.length > 1) {
+    b.appendChild(el("div", "l-pages", "Page " + (n + 1) + " sur " + lesPages.length));
+    var nav = el("div", "rangee");
+    var av = el("button", "b-page", "◀ Avant"), ap = el("button", "b-page", "Suite ▶");
+    av.disabled = n === 0; ap.disabled = n === lesPages.length - 1;
+    av.addEventListener("click", function () { ouvrirMail(m, n - 1); });
+    ap.addEventListener("click", function () { ouvrirMail(m, n + 1); });
+    nav.appendChild(av); nav.appendChild(ap); b.appendChild(nav);
+  }
+  var act = el("div", "rangee");
+  var rep = el("button", "b-repondre", "✉️ RÉPONDRE"), ret = el("button", "b-page", "◀ Mes mails");
+  rep.addEventListener("click", function () {
+    fermerTout();
+    ouvrirMessage({ id: m.contact, prenom: m.prenom, couleur: m.couleur }, m.id);
+  });
+  ret.addEventListener("click", function () { ouvrirMails(true); });
+  act.appendChild(rep); act.appendChild(ret); b.appendChild(act);
+  var f = el("button", "gros-bouton", "FERMER"); f.addEventListener("click", fermerTout); b.appendChild(f);
+
+  fermerTout();
+  $("fen-lire").classList.add("ouverte");
+  tenirSansDefiler(b);
+  if (m.nonLu) {
+    m.nonLu = false; stocker("marthe_mails", JSON.stringify(mails)); majBoutonMails();
+    appelScript({ action: "lu", id: m.id, jeton: jetonMail() }).catch(function () {});
+  }
+}
+$("b-mails").addEventListener("click", function () { ouvrirMails(false); });
+
+/* ===================== Réglage : autoriser cet appareil à lire les mails ===================== */
+function ouvrirReglagesMails() {
+  var f = $("liste-form"); f.innerHTML = "";
+  f.appendChild(el("h2", null, "📬 Mails de Marthe"));
+  f.appendChild(el("div", "aide", "Chargement…"));
+  $("fen-liste").classList.add("ouverte");
+  appelScript({ action: "compterAppareils", code: codeSaisi }).then(function (j) {
+    f.innerHTML = "";
+    f.appendChild(el("h2", null, "📬 Mails de Marthe"));
+    f.appendChild(el("div", "aide", "Seuls les mails envoyés par les personnes de 👥 Contacts sont affichés. Pour protéger les mails, chaque appareil qui doit les voir (l'iPad de Marthe, votre téléphone…) doit être autorisé une fois, ici, sur cet appareil."));
+    f.appendChild(el("p", null, jetonMail() ? "✔ Cet appareil est autorisé : le bouton 📬 MES MAILS est affiché." : "Cet appareil n'est pas autorisé : le bouton 📬 MES MAILS est caché."));
+    f.appendChild(el("p", "aide", "Appareils autorisés en tout : " + (j.nombre || 0)));
+    var act = el("div", "actions");
+    if (!jetonMail()) {
+      var iN = el("input"); iN.type = "text"; iN.value = "iPad de Maman"; champ(f, "Nom de cet appareil", iN);
+      var bOk = el("button", "b-ok", "✔ Autoriser cet appareil"); act.appendChild(bOk);
+      bOk.addEventListener("click", function () {
+        bOk.disabled = true;
+        appelScript({ action: "autoriserAppareil", code: codeSaisi, nom: iN.value.trim() })
+          .then(function (r) { stocker("marthe_jeton_mail", r.jeton); statut("✔ Appareil autorisé", "ok"); fermerTout(); chargerMails(); })
+          .catch(function (e) { bOk.disabled = false; statut("✖ " + messageErreur(e), "err", 6000); });
+      });
+    } else {
+      var bR = el("button", "b-suppr", "Retirer l'autorisation de cet appareil"); act.appendChild(bR);
+      bR.addEventListener("click", function () {
+        appelScript({ action: "retirerAppareil", code: codeSaisi, jeton: jetonMail() }).catch(function () {});
+        stocker("marthe_jeton_mail", null); stocker("marthe_mails", null); mails = []; majBoutonMails();
+        statut("Autorisation retirée", "ok"); fermerTout();
+      });
+    }
+    if (j.nombre) {
+      var bT = el("button", "b-suppr", "Retirer TOUS les appareils"); act.appendChild(bT);
+      bT.addEventListener("click", function () {
+        if (!confirm("Plus aucun appareil ne pourra lire les mails. Continuer ?")) return;
+        appelScript({ action: "retirerTousAppareils", code: codeSaisi })
+          .then(function () { stocker("marthe_jeton_mail", null); stocker("marthe_mails", null); mails = []; majBoutonMails(); statut("Toutes les autorisations sont retirées", "ok"); fermerTout(); })
+          .catch(function (e) { statut("✖ " + messageErreur(e), "err", 6000); });
+      });
+    }
+    var bF = el("button", "b-annuler", "Fermer"); act.appendChild(bF); bF.addEventListener("click", fermerTout);
+    f.appendChild(act);
+  }).catch(function (e) { f.lastChild.textContent = "✖ " + messageErreur(e); });
+}
+$("b-reglmails").addEventListener("click", ouvrirReglagesMails);
+
 /* ===================== Navigation ===================== */
 $("avant").addEventListener("click", function () { decalage--; afficher(); });
 $("apres").addEventListener("click", function () { decalage++; afficher(); });
@@ -1284,6 +1472,8 @@ try { journees = JSON.parse(lire("marthe_journees") || "{}") || {}; } catch (e) 
 try { telephones = JSON.parse(lire("marthe_tels") || "[]"); } catch (e) { telephones = []; }
 try { visio = JSON.parse(lire("marthe_visio") || "null"); } catch (e) { visio = null; }
 majVisio();
+try { mails = JSON.parse(lire("marthe_mails") || "[]") || []; } catch (e) { mails = []; }
+majBoutonMails();
 afficher();
 charger();
 </script>
