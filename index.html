@@ -201,6 +201,7 @@
     align-items: center; justify-content: center; line-height: 1.15; white-space: normal; padding: 0 1vw; }
   #retour { font-size: clamp(17px, 2.1vw, 28px); font-weight: 900; letter-spacing: 0.02em; }
   #centre { font-weight: 900 !important; color: #0D3B66 !important; letter-spacing: 0.03em; }
+  #centre { min-width: 0; } #centre #badge-sem { min-width: 13em; } #centre #retour { min-width: 0; max-width: 100%; }
 
   /* ---------- La semaine ---------- */
   #semaine { flex: 1; min-height: 0; display: grid; grid-template-columns: repeat(7, minmax(0, 1fr)); gap: 0.6vw; padding: 0 1.4vw 1.4vh; }
@@ -216,9 +217,9 @@
   /* sur les autres semaines : même taille, en noir, clignotant, et on peut le toucher */
   #centre #retour { flex: none; background: #1A1A1A; color: #FFF; border: none !important; border-radius: 10px;
     display: inline-block; animation: clignote 1.3s ease-in-out infinite; cursor: pointer; line-height: normal;
-    width: 100%; max-width: 640px; white-space: normal; text-wrap: balance; }
+    width: 100%; max-width: 760px; white-space: nowrap; overflow: hidden; }
   #centre #retour, #centre #badge-sem { display: inline-block; line-height: 1.25 !important; min-height: 0 !important;
-    min-width: 13em; text-align: center; box-sizing: border-box;
+    text-align: center; box-sizing: border-box;
     font-size: clamp(16px, 2vw, 26px) !important; padding: 0.5vh 1.4vw !important; font-weight: 900; letter-spacing: 0.03em; }
   .badge-sem { background: #D50000; color: #FFF; border-radius: 10px; padding: 0.5vh 1.4vw; font-weight: 900;
     font-size: clamp(16px, 2vw, 26px); letter-spacing: 0.03em; white-space: nowrap; }
@@ -349,6 +350,8 @@
     .rdv .heure { font-size: 3.2vw; } .rdv .type { font-size: 2.6vw; } .rdv .ou { font-size: 2vw; }
     .ajouter { flex: none; min-width: 18vw; font-size: 2.6vw; }
     nav button, #centre { font-size: 2.6vw; }
+    .lg { display: none !important; } .ct { display: inline !important; }
+    #centre #retour { font-size: 2.5vw !important; }
     .ligne2 { flex-direction: column; }
     header { flex-wrap: wrap; }
     .boutons-haut { order: 3; flex-basis: 100%; max-width: none; margin-top: 0.8vh; }
@@ -382,7 +385,7 @@
     nav { height: auto; padding: 6px 12px 10px; gap: 8px; flex-wrap: wrap; }
     #retour { order: 3; flex-basis: 100%; padding: 10px; font-size: 18px; }
     nav button { font-size: 17px; padding: 10px 14px; border-radius: 12px; min-height: 48px; }
-    #centre { font-size: 17px; order: 3; flex-basis: 100%; }
+    #centre { font-size: 17px; order: 3; flex-basis: 100%; width: 100%; }
     #centre #retour, #centre #badge-sem { font-size: 17px !important; padding: 6px 14px !important; }
     #avant, #apres { flex: 1; }
 
@@ -677,6 +680,7 @@ function afficher() {
   var lundi = plusJours(lundiDe(auj), decalage * 7);
   $("badge-sem").hidden = decalage !== 0;
   $("retour").hidden = decalage === 0;
+  if (decalage !== 0) tenirSurUneLigne($("retour"));
 
   var grille = $("semaine");
   grille.innerHTML = "";
@@ -720,6 +724,14 @@ function carte(r) {
   b.addEventListener("click", function () { edition ? ouvrirForm(r) : ouvrirDetail(r); });
   return b;
 }
+
+/* Toujours sur une seule ligne : on réduit la taille du texte jusqu'à ce qu'il tienne */
+function tenirSurUneLigne(e) {
+  e.style.removeProperty("font-size");
+  var t = parseFloat(getComputedStyle(e).fontSize);
+  while (e.scrollWidth > e.clientWidth && t > 10) { t -= 0.5; e.style.setProperty("font-size", t + "px", "important"); }
+}
+window.addEventListener("resize", function () { if (decalage !== 0) tenirSurUneLigne($("retour")); });
 
 /* Réduit un mot trop long pour qu'il tienne sur une ligne, sans le couper */
 function ajusterTextes() {
