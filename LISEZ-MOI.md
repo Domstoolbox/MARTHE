@@ -20,7 +20,7 @@ Son adresse est écrite dans `index.html` (`ADRESSE_SCRIPT`).
 - **✉️ ENVOYER UN MAIL** : une tuile par personne (onglet CONTACTS), puis « MESSAGE POUR … ».
 - **📞 NUMÉROS** : les numéros de l'onglet TELEPHONES, plus le 15, le 18 et le 112.
 - **📹 APPELER DOM** : ouvre le lien Google Meet et prévient Dom par e-mail (onglet REGLAGES).
-- **📬 MES MAILS** : les 8 derniers mails reçus par marthe.rouille@gmail.com venant des contacts, lecture page par page, bouton RÉPONDRE. Visible seulement sur les appareils autorisés (onglet APPAREILS).
+- **📬 MES MAILS** : les 8 derniers mails reçus par marthe.rouille@gmail.com venant des contacts, lecture page par page, photos jointes (une par page, touche = plein écran), bouton RÉPONDRE. Visible seulement sur les appareils autorisés (onglet APPAREILS).
 
 ## Modifier depuis l'agenda
 
