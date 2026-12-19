@@ -59,6 +59,10 @@
   .mail-ligne .ml-quand { font-size: min(2.2vw, 2.6vh, 24px); font-weight: 700; color: #6B6458; text-align: right; }
   .mail-ligne .ml-objet { grid-column: 1 / -1; font-size: min(2.6vw, 3vh, 28px); font-weight: 600; color: #1A1A1A;
     overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+  .mail-edit { width: 100%; display: flex; gap: 10px; align-items: stretch; }
+  .mail-edit .mail-ligne { flex: 1; min-width: 0; }
+  .b-masquer { flex: none; background: #FDECEC; color: #C62828; border: 2px solid #C62828 !important; border-radius: 14px;
+    font-weight: 900; font-size: 17px; padding: 0 14px; }
   .mail-ligne.non-lu { background: #F3E5F5; border: 3px solid var(--c); border-left-width: 14px; }
   .mail-ligne.non-lu .ml-objet { font-weight: 900; }
   .mail-ligne .ml-nouveau { color: #C62828; font-weight: 900; }
@@ -1331,7 +1335,7 @@ function quandFr(iso) {
 }
 function ouvrirMails(sansRecharger) {
   var b = $("mails"); b.innerHTML = "";
-  b.appendChild(el("h2", null, "📬 Tes mails"));
+  b.appendChild(el("h2", null, "📬 BOÎTE DE RÉCEPTION"));
   if (erreurMails) b.appendChild(el("div", "rate", "✖ Les mails n'ont pas pu être chargés (" + erreurMails + ")."));
   else if (!mails.length) b.appendChild(el("div", "rien-jour", "Pas de mail pour l'instant."));
   mails.forEach(function (m) {
@@ -1342,9 +1346,14 @@ function ouvrirMails(sansRecharger) {
     if (m.nonLu) q.appendChild(el("span", "ml-nouveau", "● NOUVEAU  "));
     q.appendChild(document.createTextNode(insecable(quandFr(m.date))));
     l.appendChild(q);
-    l.appendChild(el("span", "ml-objet", (m.photos ? "📷 " + m.photos + "  " : "") + (m.objet || "(sans objet)")));
+    l.appendChild(el("span", "ml-objet", (m.photos ? "📷 " + m.photos + (m.photos > 1 ? " photos" : " photo") + " — " : "") + (m.objet || "(sans objet)")));
     l.addEventListener("click", function () { ouvrirMail(m, 0); });
-    b.appendChild(l);
+    if (edition) {
+      var rangee = el("div", "mail-edit"); rangee.appendChild(l);
+      var bm = el("button", "b-masquer", "🗑 Masquer");
+      bm.addEventListener("click", function () { masquerMail(m); });
+      rangee.appendChild(bm); b.appendChild(rangee);
+    } else b.appendChild(l);
   });
   var f = el("button", "gros-bouton", "FERMER"); f.addEventListener("click", fermerTout); b.appendChild(f);
   fermerTout();
@@ -1380,6 +1389,18 @@ function chargerPhoto(id, n) {
     photosCache[k].catch(function () { delete photosCache[k]; });
   }
   return photosCache[k];
+}
+
+function masquerMail(m) {
+  if (!confirm("Masquer ce mail dans l'agenda ?\n(Il n'est pas effacé dans Gmail.)")) return;
+  appelScript({ action: "masquerMail", id: m.id, code: codeSaisi })
+    .then(function () {
+      mails = mails.filter(function (x) { return x.id !== m.id; });
+      stocker("marthe_mails", JSON.stringify(mails)); majBoutonMails();
+      statut("✔ Mail masqué dans l'agenda", "ok");
+      ouvrirMails(false);   /* recharge : le mail suivant prend la place */
+    })
+    .catch(function (e) { statut("✖ " + messageErreur(e), "err", 6000); });
 }
 
 /* Découpe un long texte en pages, aux limites de phrases ou de mots */
@@ -1463,7 +1484,7 @@ function ouvrirReglagesMails() {
   appelScript({ action: "compterAppareils", code: codeSaisi }).then(function (j) {
     f.innerHTML = "";
     f.appendChild(el("h2", null, "📬 Mails de Marthe"));
-    f.appendChild(el("div", "aide", "Seuls les mails envoyés par les personnes de 👥 Contacts sont affichés. Pour protéger les mails, chaque appareil qui doit les voir (l'iPad de Marthe, votre téléphone…) doit être autorisé une fois, ici, sur cet appareil."));
+    f.appendChild(el("div", "aide", "Pour retirer un mail de l'agenda (sans l'effacer dans Gmail) : ouvrez 📬 MES MAILS en mode modification, puis « 🗑 Masquer ». Seuls les mails envoyés par les personnes de 👥 Contacts sont affichés. Pour protéger les mails, chaque appareil qui doit les voir (l'iPad de Marthe, votre téléphone…) doit être autorisé une fois, ici, sur cet appareil."));
     f.appendChild(el("p", null, jetonMail() ? "✔ Cet appareil est autorisé : le bouton 📬 MES MAILS est affiché." : "Cet appareil n'est pas autorisé : le bouton 📬 MES MAILS est caché."));
     f.appendChild(el("p", "aide", "Appareils autorisés en tout : " + (j.nombre || 0)));
     var act = el("div", "actions");
@@ -1493,6 +1514,12 @@ function ouvrirReglagesMails() {
           .catch(function (e) { statut("✖ " + messageErreur(e), "err", 6000); });
       });
     }
+    var bRe = el("button", "b-annuler", "↩ Réafficher les mails masqués"); act.appendChild(bRe);
+    bRe.addEventListener("click", function () {
+      appelScript({ action: "reafficherMails", code: codeSaisi })
+        .then(function () { statut("✔ Tous les mails sont réaffichés", "ok"); chargerMails(); })
+        .catch(function (e) { statut("✖ " + messageErreur(e), "err", 6000); });
+    });
     var bD = el("button", "b-annuler", "🔎 Diagnostic"); act.appendChild(bD);
     var bF = el("button", "b-annuler", "Fermer"); act.appendChild(bF); bF.addEventListener("click", fermerTout);
     f.appendChild(act);
