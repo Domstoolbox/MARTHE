@@ -1771,6 +1771,19 @@ document.addEventListener("visibilitychange", function () {
 });
 window.addEventListener("resize", ajusterTextes);
 
+/* ===================== Écran toujours allumé (tant que l'agenda est affiché) ===================== */
+var verrouEcran = null;
+function garderEcranAllume() {
+  if (!("wakeLock" in navigator) || document.hidden || verrouEcran) return;
+  navigator.wakeLock.request("screen").then(function (v) {
+    verrouEcran = v;
+    v.addEventListener("release", function () { verrouEcran = null; });
+  }).catch(function () {});
+}
+document.addEventListener("visibilitychange", function () { if (!document.hidden) garderEcranAllume(); });
+["click", "touchend"].forEach(function (ev) { document.addEventListener(ev, garderEcranAllume, { passive: true }); });
+garderEcranAllume();
+
 /* ===================== Démarrage ===================== */
 try { donnees = JSON.parse(lire("marthe_cache") || "[]"); } catch (e) { donnees = []; }
 try { contacts = JSON.parse(lire("marthe_contacts") || "[]"); } catch (e) { contacts = []; }
