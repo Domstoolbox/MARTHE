@@ -544,6 +544,10 @@
     .pm-envoyer { width: auto; align-self: flex-end; height: 48px; padding: 0 26px; font-size: 18px; border-radius: 24px; }
     .pm-envoyer.envoi { flex-direction: row; gap: 6px; }
   }
+  /* annuaire : nom à gauche (sur 2 lignes si besoin), numéro toujours à droite sur une ligne */
+  .tel-ligne { display: grid !important; grid-template-columns: minmax(0, 1fr) auto; align-items: center; column-gap: 12px; flex-wrap: nowrap !important; }
+  .tel-ligne .t-nom { white-space: normal; text-wrap: balance; line-height: 1.1; overflow-wrap: normal; word-break: normal; min-width: 0; }
+  .tel-ligne .t-num { white-space: nowrap; text-align: right; }
 </style>
 </head>
 <body>
@@ -1296,7 +1300,7 @@ function ouvrirTelephones() {
   b.appendChild(el("h2", null, "ANNUAIRE TÉLÉPHONIQUE"));
   telephones.forEach(function (t) {
     var l = el("div", "tel-ligne"); l.style.setProperty("--c", t.couleur || "#0D3B66");
-    l.appendChild(el("span", "t-nom", (t.nom || "").toUpperCase()));
+    var tn = el("span", "t-nom"); tn.textContent = (t.nom || "").toUpperCase(); l.appendChild(tn);   /* coupure libre entre les mots */
     var num = el("span", "t-num"); num.textContent = numeroFr(t.numero); l.appendChild(num);
     b.appendChild(l);
   });
@@ -1311,6 +1315,11 @@ function ouvrirTelephones() {
   var f = el("button", "gros-bouton", "FERMER"); f.addEventListener("click", fermerTout); b.appendChild(f);
   b.scrollTop = 0;
   $("fen-tel").classList.add("ouverte");
+  /* un mot trop long n'est jamais coupé : on réduit plutôt la taille du nom */
+  Array.prototype.forEach.call(b.querySelectorAll(".t-nom"), function (e) {
+    var t = parseFloat(getComputedStyle(e).fontSize);
+    while (e.scrollWidth > e.clientWidth + 1 && t > 11) { t -= 1; e.style.fontSize = t + "px"; }
+  });
   tenirSansDefiler(b);
 }
 $("b-tel").addEventListener("click", ouvrirTelephones);
