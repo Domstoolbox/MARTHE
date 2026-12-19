@@ -508,7 +508,8 @@
     padding: 12px 14px; font-size: clamp(19px, 2.1vw, 26px); line-height: 1.35; -webkit-user-select: text; user-select: text; }
   .pm-envoyer { flex: none; width: clamp(130px, 18vw, 240px); background: #2E7D32; color: #FFF; border-radius: 18px;
     font-size: clamp(20px, 2.6vw, 34px); font-weight: 900; writing-mode: horizontal-tb; }
-  .pm-envoyer:disabled { opacity: 0.6; }
+  .pm-envoyer.envoi { background: #D50000; opacity: 1; animation: clignote 1s ease-in-out infinite;
+    display: flex; flex-direction: column; align-items: center; justify-content: center; line-height: 1.15; }
   .pm-info { flex: none; color: #C62828; font-weight: 800; font-size: 18px; min-height: 0; }
   .pm-info:empty { display: none; }
   #message.pm-fini { align-items: center; justify-content: center; gap: 4vh; padding: 4vh 8vw; }
@@ -1067,7 +1068,9 @@ function ouvrirMessage(c, idReponse) {
   bEnv.addEventListener("click", function () {
     var texte = zone.value.trim();
     if (!texte) { info.textContent = "Le message est vide."; zone.focus(); return; }
-    bEnv.disabled = true; bEnv.textContent = "Envoi…"; info.textContent = "";
+    bEnv.disabled = true; info.textContent = "";
+    bEnv.textContent = ""; bEnv.appendChild(el("span", null, "ENVOI")); bEnv.appendChild(el("span", null, "EN COURS"));
+    bEnv.classList.add("envoi");
     appelScript(idReponse ? { action: "repondre", id: idReponse, texte: texte, jeton: jetonMail() }
                           : { action: "message", contact: c.id, texte: texte })
       .then(function () {
@@ -1078,7 +1081,7 @@ function ouvrirMessage(c, idReponse) {
         setTimeout(function () { if ($("fen-message").classList.contains("ouverte")) fermerTout(); }, 6000);
       })
       .catch(function () {
-        bEnv.disabled = false; bEnv.textContent = "ENVOYER";
+        bEnv.disabled = false; bEnv.classList.remove("envoi"); bEnv.textContent = "ENVOYER";
         info.textContent = "✖ Le message n'est pas parti. Vérifie internet et réessaie.";
       });
   });
