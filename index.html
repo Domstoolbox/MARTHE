@@ -252,24 +252,128 @@
   #statut.ok { background: #2E7D32; } #statut.err { background: #C62828; }
 
   /* ---------- iPad tenu en hauteur (ou téléphone) : un jour par ligne ---------- */
-  @media (orientation: portrait) {
-    #semaine { grid-template-columns: 1fr; grid-template-rows: repeat(7, minmax(0, 1fr)); gap: 0.7vh; }
+  @media (orientation: portrait) and (min-width: 601px) and (min-height: 501px) {
+    #semaine { grid-template-columns: 1fr; grid-template-rows: none; grid-auto-rows: minmax(min-content, 1fr); gap: 0.7vh; overflow-y: auto; }
     .jour { flex-direction: row; }
     .jour-tete { width: 22vw; flex: none; border-bottom: none; border-right: 3px solid #E2DCCF; display: flex; flex-direction: column; justify-content: center; }
     .jour.auj .jour-tete { border-right-color: #0D3B66; }
-    .jour-nom { font-size: 3vw; } .jour-num { font-size: 5.5vw; } .jour-mois { font-size: 2.4vw; }
+    .jour-nom { font-size: 2.7vw; } .jour-num { font-size: 4.6vw; line-height: 1; } .jour-mois { font-size: 2.2vw; }
+    .jour-tete { padding: 0.5vh 0.4vw; display: block !important; }
+    .jour-tete > div { display: block; }
+    .jour-tete .jour-num, .jour-tete .jour-mois { display: inline; }
+    .jour-tete .jour-mois { margin-left: 0.8vw; }
+    .jour-tete { align-content: center; }
+    .rdv .fin { font-size: 1.9vw; flex-basis: auto; }
+    .rdv span { line-height: 1.1; }
+    .liste { padding: 0.5vh 1vw; }
     .badge-auj { font-size: 2vw; }
     .liste { flex-direction: row; overflow-x: auto; overflow-y: hidden; align-items: stretch; padding: 0.6vh 1vw; gap: 1.2vw; }
     .rien { align-self: center; padding: 0 2vw; font-size: 2.6vw; }
-    .rdv { width: auto; min-width: 30vw; flex-direction: row; flex-wrap: wrap; justify-content: center; align-content: center; column-gap: 1.5vw; padding: 0.4vh 1.5vw; flex: none; }
-    .rdv .ico { order: -1; font-size: 5vw; } .rdv .type, .rdv .ou { flex-basis: 100%; }
-    .rdv .heure { font-size: 3.4vw; } .rdv .type { font-size: 2.6vw; } .rdv .ou { font-size: 2vw; }
+    .liste { overflow: hidden; }
+    .rdv { width: auto; min-width: 0; flex: 1 1 0; max-width: 60%; flex-direction: row; flex-wrap: wrap; justify-content: center; align-content: center; column-gap: 1.5vw; padding: 0.4vh 1vw; }
+    .rdv .ico { order: -1; font-size: 4.4vw; } .rdv .type, .rdv .ou { flex-basis: 100%; }
+    .rdv .heure { font-size: 3.2vw; } .rdv .type { font-size: 2.6vw; } .rdv .ou { font-size: 2vw; }
     .ajouter { flex: none; min-width: 18vw; font-size: 2.6vw; }
     nav button, #centre { font-size: 2.6vw; }
     .ligne2 { flex-direction: column; }
     header { flex-wrap: wrap; }
     .boutons-haut { order: 3; flex-basis: 100%; max-width: none; margin-top: 0.8vh; }
     .b-carre, #b-message { max-width: none; font-size: 2.4vw; } .b-carre .gico { font-size: 5vw; }
+  }
+  .ct { display: none; }
+
+  /* =====================================================================
+     TÉLÉPHONE (petit écran, ou téléphone tenu à l'horizontale)
+     Les jours sont empilés et c'est la page qui défile ; les fenêtres, elles, ne défilent jamais.
+     ===================================================================== */
+  @media (max-width: 600px), (max-height: 500px) {
+    html, body { height: auto; min-height: 100%; }
+    body { overflow-x: hidden; overflow-y: auto; display: block; }
+    .lg { display: none; } .ct { display: inline; }
+
+    header { flex-wrap: wrap; padding: 10px 12px 4px; gap: 8px; }
+    .aujourdhui { font-size: 20px; flex: 1; min-width: 0; white-space: normal; }
+    .aujourdhui small { font-size: 11px; }
+    .horloge { font-size: 28px; }
+    #roue { font-size: 24px; }
+    .boutons-haut { order: 3; flex-basis: 100%; max-width: none; gap: 8px; margin-top: 4px; }
+    .b-carre, #b-message { max-width: none; font-size: 13px; padding: 8px 4px; border-radius: 14px; white-space: normal; text-align: center; line-height: 1.15; }
+    .b-carre .gico { font-size: 28px; }
+
+    #bandeau { margin: 0 8px 6px; padding: 8px; gap: 6px; font-size: 15px; }
+    #bandeau .titre { flex-basis: 100%; }
+    #bandeau button { font-size: 14px; padding: 7px 9px; }
+
+    nav { height: auto; padding: 6px 12px 10px; gap: 8px; }
+    nav button { font-size: 17px; padding: 10px 14px; border-radius: 12px; min-height: 48px; }
+    #centre { font-size: 17px; }
+
+    #semaine { display: block; padding: 0 10px 20px; }
+    .jour { display: block; margin-bottom: 10px; border-radius: 14px; overflow: visible; }
+    .jour-tete { width: auto; display: flex; flex-direction: row; flex-wrap: wrap; align-items: baseline; justify-content: flex-start; gap: 4px 10px;
+      text-align: left; padding: 10px 14px; border-right: none !important; border-bottom: 3px solid #E2DCCF; border-radius: 11px 11px 0 0; }
+    .jour-nom { font-size: 18px; } .jour-num { font-size: 26px; line-height: 1; } .jour-mois { font-size: 18px; }
+    .badge-auj, .badge-msg { font-size: 13px; margin-top: 0; }
+    .liste { display: flex; flex-direction: column; overflow: visible; padding: 10px; gap: 10px; }
+    .rien { align-self: flex-start; padding: 0 4px; font-size: 16px; }
+    .rdv { width: 100%; min-width: 0; flex: none; display: grid; grid-template-columns: auto 1fr; align-items: center;
+      column-gap: 14px; text-align: left; padding: 10px 14px; border-top-width: 3px; border-left-width: 10px; }
+    .rdv > * { grid-column: 2; }
+    .rdv .ico { grid-column: 1; grid-row: 1 / span 4; font-size: 44px; order: 0; }
+    .rdv .heure { font-size: 24px; } .rdv .fin { font-size: 15px; } .rdv .type { font-size: 18px; } .rdv .ou { font-size: 15px; }
+    .rdv .type.grand { font-size: 26px; padding: 0; }
+    .rdv.sans-ico { display: flex; flex-direction: column; align-items: flex-start; gap: 2px; }
+    .rdv span { white-space: normal; }
+    .rdv .type, .rdv .type.grand { white-space: nowrap; }
+    .ajouter { min-width: 0; font-size: 17px; padding: 12px; }
+
+    .voile { padding: 10px; }
+    .voile.haut { padding-top: 10px; }
+    .boite { border-width: 6px; border-radius: 20px; padding: 16px 14px; gap: 10px; }
+    .boite .ico { font-size: 70px; }
+    .boite .type { font-size: 32px; } .boite .type.grand { font-size: 40px; }
+    .boite .avec { font-size: 22px; }
+    .boite .quand-rel { font-size: 18px; } .boite .quand-jour { font-size: 24px; }
+    .boite .quand-heure { font-size: 40px; } .boite .quand-fin { font-size: 18px; }
+    .boite .lieu { font-size: 20px; } .boite .details { font-size: 19px; }
+    .gros-bouton { font-size: 26px; padding: 12px; border-radius: 16px; }
+
+    .jour-boite h2 { font-size: 28px; } .jour-boite .tag-auj { font-size: 16px; }
+    .medocs { gap: 8px; }
+    .medoc { min-height: 0; padding: 10px 2px; border-width: 4px; border-radius: 16px; }
+    .medoc .m-case { font-size: 34px; } .medoc .m-nom { font-size: 18px; } .medoc .m-etat { font-size: 13px; }
+    .msg-jour { font-size: 21px; padding: 12px; }
+
+    .tel-boite h2, .tuiles-boite h2 { font-size: 24px; }
+    .tel-ligne { padding: 10px 12px; border-left-width: 10px; gap: 2px 10px; }
+    .tel-ligne .t-nom { font-size: 19px; } .tel-ligne .t-num { font-size: 24px; }
+    .urgences { gap: 6px; } .urgence .u-nom { font-size: 12px; } .urgence .u-num { font-size: 24px; }
+    .tel-boite .sep { font-size: 15px; }
+    .grille-tuiles { grid-template-columns: repeat(2, 1fr); gap: 10px; }
+    .tuile { font-size: 24px; min-height: 80px; border-radius: 18px; }
+    .message h2.titre-pour { font-size: 34px; }
+    .message textarea { font-size: 20px; min-height: 140px; }
+    .message .actions button { font-size: 22px; padding: 12px; }
+    .message .envoye { font-size: 30px; padding: 20px 0; }
+
+    .pave h2 { font-size: 24px; }
+    .touches { grid-template-columns: repeat(3, 76px); gap: 10px; }
+    .touches button { height: 64px; font-size: 28px; }
+
+    .formulaire h2 { font-size: 22px; }
+    .formulaire label { font-size: 16px; }
+    .formulaire input, .formulaire select, .formulaire textarea { font-size: 17px; }
+    .ligne2 { flex-direction: column; gap: 8px; }
+    .actions button { font-size: 17px; padding: 12px; }
+    .choix button { font-size: 16px; }
+    .icones button { width: 38px; height: 38px; font-size: 21px; }
+    .nuancier button { width: 34px; height: 34px; }
+  }
+  /* téléphone tenu à l'horizontale : deux rendez-vous côte à côte, fenêtres plus basses */
+  @media (max-height: 500px) and (min-width: 601px) {
+    .liste { flex-direction: row; flex-wrap: wrap; }
+    .rdv { width: calc(50% - 5px); }
+    .boite .ico { font-size: 44px; }
   }
 </style>
 </head>
@@ -298,10 +402,10 @@
 </div>
 
 <nav>
-  <button id="avant">◀ Semaine d'avant</button>
+  <button id="avant">◀ <span class="lg">Semaine d'avant</span><span class="ct">Avant</span></button>
   <div id="centre">Cette semaine</div>
-  <button id="retour" hidden>↩ Revenir à aujourd'hui</button>
-  <button id="apres">Semaine d'après ▶</button>
+  <button id="retour" hidden>↩ <span class="lg">Revenir à aujourd'hui</span><span class="ct">Aujourd'hui</span></button>
+  <button id="apres"><span class="lg">Semaine d'après</span><span class="ct">Après</span> ▶</button>
 </nav>
 
 <main id="semaine"></main>
@@ -518,7 +622,7 @@ function carte(r) {
   b.style.setProperty("--fond", t.fond);
   var ico = r.icone || t.ico;
   if (ico) b.appendChild(el("span", "ico", ico));
-  else b.appendChild(el("span", "type grand", t.nom));
+  else { b.appendChild(el("span", "type grand", t.nom)); b.classList.add("sans-ico"); }
   var hx = horaire(r.heure);
   if (hx.debut) b.appendChild(el("span", "heure", heureFr(hx.debut)));
   if (hx.fin) b.appendChild(el("span", "fin", "jusqu'à " + heureFr(hx.fin)));
@@ -534,7 +638,9 @@ function ajusterTextes() {
   for (var i = 0; i < t.length; i++) {
     var e = t[i]; e.style.fontSize = "";
     var taille = parseFloat(getComputedStyle(e).fontSize), cs = getComputedStyle(e.parentNode),
-        place = e.parentNode.clientWidth - parseFloat(cs.paddingLeft) - parseFloat(cs.paddingRight) - 6;
+        enLigne = getComputedStyle(e).display === "inline",
+        place = enLigne ? e.parentNode.clientWidth - parseFloat(cs.paddingLeft) - parseFloat(cs.paddingRight) - 6
+                        : e.clientWidth;
     while (e.scrollWidth > place && taille > 8) { taille -= 0.5; e.style.fontSize = taille + "px"; }
   }
 }
