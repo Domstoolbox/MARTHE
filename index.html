@@ -217,7 +217,14 @@
   .jour.auj .jour-tete { background: #0D3B66; color: #FFF; border-bottom-color: #0D3B66; }
   .jour.auj .jour-mois { color: #D6E4F2; }
   .jour.passe { background: #EEEBE4; }
-  .jour.passe .jour-tete, .jour.passe .liste { opacity: 0.45; }
+  .jour.passe .liste { opacity: 0.45; }
+  /* jour passé : la date est barrée d'une grande croix, comme sur un calendrier papier */
+  .jour.passe .jour-tete { position: relative; }
+  .jour.passe .jour-tete > * { opacity: 0.45; }
+  .jour.passe .jour-tete::after { content: ""; position: absolute; top: 6px; left: 6px; right: 6px; bottom: 6px; pointer-events: none;
+    background:
+      linear-gradient(to top right, transparent calc(50% - 3px), #3A3A3A calc(50% - 3px), #3A3A3A calc(50% + 3px), transparent calc(50% + 3px)),
+      linear-gradient(to bottom right, transparent calc(50% - 3px), #3A3A3A calc(50% - 3px), #3A3A3A calc(50% + 3px), transparent calc(50% + 3px)); }
   body.edition .jour.passe .liste { opacity: 0.8; }
 
   .liste { flex: 1; overflow-y: auto; -webkit-overflow-scrolling: touch; padding: 0.8vh 4px; display: flex; flex-direction: column; gap: 0.9vh; }
