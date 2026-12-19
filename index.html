@@ -213,7 +213,7 @@
     padding: 3px 6px !important; border: 2px solid #FFF; max-width: 100%; white-space: nowrap;
     font-size: clamp(11px, 1.2vw, 15px); font-weight: 800; padding: 2px 8px; border-radius: 8px; }
   .badge-sem { background: #D50000; color: #FFF; border-radius: 10px; padding: 0.5vh 1.4vw; font-weight: 900;
-    font-size: clamp(16px, 2vw, 26px); letter-spacing: 0.03em; white-space: nowrap; animation: clignote 1.3s ease-in-out infinite; }
+    font-size: clamp(16px, 2vw, 26px); letter-spacing: 0.03em; white-space: nowrap; }
   @keyframes clignote { 0%, 100% { opacity: 1; } 50% { opacity: 0.25; } }
   .jour.auj { border: 5px solid #0D3B66; box-shadow: 0 6px 18px rgba(13,59,102,0.25); }
   .jour.auj .jour-tete { background: #0D3B66; color: #FFF; border-bottom-color: #0D3B66; }
@@ -667,8 +667,8 @@ function afficher() {
   majHorloge();
 
   var lundi = plusJours(lundiDe(auj), decalage * 7);
-  $("retour").hidden = decalage === 0;
-  $("centre").hidden = decalage !== 0;
+  $("retour").hidden = true;
+  $("centre").style.visibility = decalage === 0 ? "visible" : "hidden";
 
   var grille = $("semaine");
   grille.innerHTML = "";
