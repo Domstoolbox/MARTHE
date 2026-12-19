@@ -469,6 +469,31 @@
     .rdv { width: calc(50% - 5px); }
     .boite .ico { font-size: 44px; }
   }
+  /* =====================================================================
+     CARTES DE RENDEZ-VOUS : même présentation partout, sans icône
+     ===================================================================== */
+  .rdv { display: flex !important; flex-direction: column !important; flex-wrap: nowrap !important;
+    align-items: stretch !important; justify-content: center !important; text-align: center !important; gap: 0.2vh !important; }
+  .rdv > span { display: flex; align-items: center; justify-content: center; width: 100%; white-space: nowrap; overflow: hidden; line-height: 1.15; }
+  /* hauteur fixe pour chaque ligne : toutes les cartes ont exactement la même hauteur */
+  .rdv .c-type { height: clamp(19px, 2.55vw, 37px); } .rdv .c-heure { height: clamp(21px, 2.65vw, 37px); }
+  .rdv .c-duree { height: clamp(14px, 1.6vw, 21px); } .rdv .c-lieu { height: clamp(14px, 1.65vw, 22px); }
+  .rdv .c-type { color: var(--coul); font-weight: 900; font-size: clamp(16px, 2.2vw, 32px);
+    font-family: "Avenir Next Condensed", "Arial Narrow", "Roboto Condensed", sans-serif; font-stretch: condensed; }
+  .rdv .c-heure { font-weight: 900; font-size: clamp(18px, 2.3vw, 32px); font-variant-numeric: tabular-nums; }
+  .rdv .c-duree { font-weight: 700; color: #4A453C; font-size: clamp(12px, 1.35vw, 18px); }
+  .rdv .c-lieu { font-weight: 900; color: #1A1A1A; font-size: clamp(12px, 1.4vw, 19px); letter-spacing: 0.02em; }
+  @media (orientation: portrait) and (min-width: 601px) and (min-height: 501px) {
+    .rdv .c-type { font-size: 2.8vw; } .rdv .c-heure { font-size: 3vw; }
+    .rdv .c-duree { font-size: 1.9vw; } .rdv .c-lieu { font-size: 2vw; }
+    .rdv .c-type { height: 3.25vw; } .rdv .c-heure { height: 3.5vw; } .rdv .c-duree { height: 2.2vw; } .rdv .c-lieu { height: 2.35vw; }
+  }
+  @media (max-width: 600px), (max-height: 500px) {
+    .rdv { padding: 10px 12px !important; }
+    .rdv .c-type { font-size: 24px; } .rdv .c-heure { font-size: 24px; }
+    .rdv .c-duree { font-size: 16px; } .rdv .c-lieu { font-size: 17px; }
+    .rdv .c-type, .rdv .c-heure { height: 28px; } .rdv .c-duree, .rdv .c-lieu { height: 20px; }
+  }
 </style>
 </head>
 <body>
@@ -719,14 +744,12 @@ function carte(r) {
   var b = el("button", "rdv");
   b.style.setProperty("--coul", t.coul);
   b.style.setProperty("--fond", t.fond);
-  var ico = r.icone || t.ico;
-  if (ico) b.appendChild(el("span", "ico", ico));
-  else { b.appendChild(el("span", "type grand", t.nom)); b.classList.add("sans-ico"); }
-  var hx = horaire(r.heure);
-  if (hx.debut) b.appendChild(el("span", "heure", heureFr(hx.debut)));
-  if (hx.fin) b.appendChild(el("span", "fin", "jusqu'à " + heureFr(hx.fin)));
-  if (ico) b.appendChild(el("span", "type", t.nom));
-  if (estMaison(r)) b.appendChild(el("span", "ou", "🏠 à la maison"));
+  /* toujours 4 lignes, dans le même ordre : type, heure de début, durée, lieu (même hauteur pour toutes les cartes) */
+  var hx = horaire(r.heure), duree = dureeMin(r.heure);
+  b.appendChild(el("span", "c-type", t.nom));
+  b.appendChild(el("span", "c-heure", hx.debut ? heureFr(hx.debut) : "\u00A0"));
+  b.appendChild(el("span", "c-duree", duree ? dureeFr(duree) : "\u00A0"));
+  b.appendChild(el("span", "c-lieu", lieuCourt(r) || "\u00A0"));
   b.addEventListener("click", function () { edition ? ouvrirForm(r) : ouvrirDetail(r); });
   return b;
 }
@@ -739,9 +762,22 @@ function tenirSurUneLigne(e) {
 }
 window.addEventListener("resize", function () { if (decalage !== 0) tenirSurUneLigne($("retour")); });
 
+/* Lieu en court : MAISON, ou la ville sans code postal, limitée à ses deux premiers mots */
+function lieuCourt(r) {
+  if (estMaison(r)) return "MAISON";
+  var lignes = String(r.lieu || "").split("\n").map(function (x) { return x.trim(); }).filter(function (x) { return x; });
+  if (!lignes.length) return "";
+  var der = lignes[lignes.length - 1], m = der.match(/^\d{5}\s+(.+)$/);
+  var ville = m ? m[1] : der;
+  var morceaux = ville.split(/[-\s]+/);
+  if (m && morceaux.length > 2) ville = morceaux.slice(0, 2).join(" ");
+  else ville = ville.replace(/-/g, " ");
+  return ville.toUpperCase();
+}
+
 /* Réduit un mot trop long pour qu'il tienne sur une ligne, sans le couper */
 function ajusterTextes() {
-  var t = document.querySelectorAll(".rdv .type, .boite .type");
+  var t = document.querySelectorAll(".rdv .c-type, .rdv .c-lieu, .boite .type");
   for (var i = 0; i < t.length; i++) {
     var e = t[i]; e.style.fontSize = "";
     var taille = parseFloat(getComputedStyle(e).fontSize), cs = getComputedStyle(e.parentNode),
