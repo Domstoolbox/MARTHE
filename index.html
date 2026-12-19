@@ -503,7 +503,7 @@
   <div class="boutons-haut">
     <button id="b-message" class="b-carre"><span>ENVOYER UN MAIL</span></button>
     <button id="b-mails" class="b-carre" hidden><span>LIRE MES MAILS</span><span id="pastille" class="pastille" hidden></span></button>
-    <button id="b-tel" class="b-carre"><span>NUMÉROS DE TÉLÉPHONE</span></button>
+    <button id="b-tel" class="b-carre"><span>ANNUAIRE TÉLÉPHONIQUE</span></button>
     <a id="b-visio" class="b-carre" target="_blank" rel="noopener" hidden><span id="visio-nom">APPELER</span></a>
   </div>
   <div class="droite">
@@ -1217,7 +1217,7 @@ function numeroFr(n) {
 }
 function ouvrirTelephones() {
   var b = $("tel"); b.innerHTML = "";
-  b.appendChild(el("h2", null, "📞 Numéros de téléphone"));
+  b.appendChild(el("h2", null, "ANNUAIRE TÉLÉPHONIQUE"));
   telephones.forEach(function (t) {
     var l = el("div", "tel-ligne"); l.style.setProperty("--c", t.couleur || "#0D3B66");
     l.appendChild(el("span", "t-nom", (t.nom || "").toUpperCase()));
