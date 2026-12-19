@@ -114,7 +114,11 @@
     border-left: 14px solid var(--c); background: #FBF9F4; border-radius: 16px; padding: 1.4vh 2vw; text-align: left; }
   .tel-ligne .t-nom { font-size: min(4vw, 4.6vh, 44px); font-weight: 900; color: var(--c); }
   .tel-ligne .t-num { font-size: min(4.6vw, 5.2vh, 52px); font-weight: 900; font-variant-numeric: tabular-nums; white-space: nowrap; }
-  .tel-ligne.urgence { background: #FDECEC; }
+  .urgences { width: 100%; display: grid; grid-template-columns: repeat(3, 1fr); gap: 1.2vw; }
+  .urgence { background: #FDECEC; border: 3px solid #C62828; border-radius: 16px; padding: 1vh 0.5vw;
+    display: flex; flex-direction: column; align-items: center; }
+  .urgence .u-nom { font-size: min(2.6vw, 3vh, 28px); font-weight: 900; color: #C62828; white-space: nowrap; }
+  .urgence .u-num { font-size: min(4.6vw, 5.2vh, 52px); font-weight: 900; }
   .tel-boite .sep { width: 100%; border-top: 3px dashed #E2DCCF; margin-top: 0.6vh; padding-top: 0.6vh;
     font-weight: 900; color: #C62828; font-size: min(2.6vw, 3vh, 26px); }
 
@@ -203,7 +207,7 @@
   .boite .details { font-size: min(2.7vw, 3.3vh, 32px); line-height: 1.35; font-weight: 500; white-space: pre-line; }
   .gros-bouton { margin-top: 1vh; width: 100%; background: #1A1A1A; color: #FFF;
     font-size: min(4.2vw, 5vh, 48px); font-weight: 900; padding: 1.6vh; border-radius: 20px;
-    position: -webkit-sticky; position: sticky; bottom: 0; flex: none; }
+    flex: none; }
 
   /* ---------- Code à 4 chiffres ---------- */
   .pave { max-width: 440px; border-color: #0D3B66; gap: 2vh; }
@@ -564,7 +568,23 @@ function ouvrirDetail(r) {
   boite.scrollTop = 0;
   $("fenetre").classList.add("ouverte");
   ajusterTextes();
+  tenirSansDefiler(boite);
 }
+
+/* Les fenêtres de Marthe ne doivent jamais défiler : on réduit tout le contenu jusqu'à ce qu'il tienne. */
+function tenirSansDefiler(boite) {
+  var enfants = Array.prototype.slice.call(boite.children);
+  function zoom(z) { enfants.forEach(function (c) { c.style.zoom = z; }); }
+  zoom(1);
+  for (var z = 1; boite.scrollHeight > boite.clientHeight + 1 && z > 0.4; z -= 0.04) zoom(z.toFixed(2));
+  boite.scrollTop = 0;
+}
+function retenirFenetres() {
+  ["boite", "jour", "tel", "tuiles", "message"].forEach(function (id) {
+    if ($(id).parentNode.classList.contains("ouverte")) tenirSansDefiler($(id));
+  });
+}
+window.addEventListener("resize", function () { setTimeout(retenirFenetres, 200); });
 
 function fermerTout() {
   var v = document.querySelectorAll(".voile");
@@ -731,6 +751,7 @@ function ouvrirTuiles() {
   t.appendChild(g);
   var f = el("button", "gros-bouton", "FERMER"); f.addEventListener("click", fermerTout); t.appendChild(f);
   $("fen-tuiles").classList.add("ouverte");
+  tenirSansDefiler(t);
   ajusterTuiles();
 }
 function ajusterTuiles() {
@@ -769,6 +790,7 @@ function ouvrirMessage(c) {
         m.innerHTML = "";
         m.appendChild(el("div", "envoye", "✔ Ton message a bien été envoyé."));
         var f = el("button", "gros-bouton", "FERMER"); f.addEventListener("click", fermerTout); m.appendChild(f);
+        tenirSansDefiler(m);
         setTimeout(function () { if ($("fen-message").classList.contains("ouverte")) fermerTout(); }, 6000);
       })
       .catch(function () {
@@ -779,6 +801,7 @@ function ouvrirMessage(c) {
   $("fen-message").classList.add("ouverte");
   var taille = parseFloat(getComputedStyle(h).fontSize);
   while (h.scrollWidth > h.clientWidth && taille > 20) { taille -= 2; h.style.fontSize = taille + "px"; }
+  tenirSansDefiler(m);
   setTimeout(function () { zone.focus(); }, 50);
 }
 
@@ -899,6 +922,7 @@ function ouvrirJour(k) {
   var f = el("button", "gros-bouton", "FERMER"); f.addEventListener("click", fermerTout); b.appendChild(f);
   b.scrollTop = 0;
   $("fen-jour").classList.add("ouverte");
+  if (!edition) tenirSansDefiler(b);
 }
 
 function cocher(k, moment, pris) {
@@ -934,14 +958,17 @@ function ouvrirTelephones() {
     b.appendChild(l);
   });
   b.appendChild(el("div", "sep", "En cas d'urgence"));
+  var ug = el("div", "urgences");
   URGENCES.forEach(function (u) {
-    var l = el("div", "tel-ligne urgence"); l.style.setProperty("--c", "#C62828");
-    l.appendChild(el("span", "t-nom", u[0])); l.appendChild(el("span", "t-num", u[1]));
-    b.appendChild(l);
+    var l = el("div", "urgence");
+    l.appendChild(el("span", "u-nom", u[0])); l.appendChild(el("span", "u-num", u[1]));
+    ug.appendChild(l);
   });
+  b.appendChild(ug);
   var f = el("button", "gros-bouton", "FERMER"); f.addEventListener("click", fermerTout); b.appendChild(f);
   b.scrollTop = 0;
   $("fen-tel").classList.add("ouverte");
+  tenirSansDefiler(b);
 }
 $("b-tel").addEventListener("click", ouvrirTelephones);
 
