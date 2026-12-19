@@ -215,7 +215,8 @@
     font-size: clamp(11px, 1.2vw, 15px); font-weight: 800; padding: 2px 8px; border-radius: 8px; }
   /* sur les autres semaines : même taille, en noir, clignotant, et on peut le toucher */
   #centre #retour { flex: none; background: #1A1A1A; color: #FFF; border: none !important; border-radius: 10px;
-    display: inline-block; animation: clignote 1.3s ease-in-out infinite; cursor: pointer; line-height: normal; }
+    display: inline-block; animation: clignote 1.3s ease-in-out infinite; cursor: pointer; line-height: normal;
+    width: 100%; max-width: 640px; white-space: normal; text-wrap: balance; }
   #centre #retour, #centre #badge-sem { display: inline-block; line-height: 1.25 !important; min-height: 0 !important;
     min-width: 13em; text-align: center; box-sizing: border-box;
     font-size: clamp(16px, 2vw, 26px) !important; padding: 0.5vh 1.4vw !important; font-weight: 900; letter-spacing: 0.03em; }
@@ -489,7 +490,7 @@
 
 <nav>
   <button id="avant">◀ <span class="lg">Semaine d'avant</span><span class="ct">Avant</span></button>
-  <div id="centre"><span class="badge-sem" id="badge-sem">SEMAINE EN COURS</span><button id="retour" class="badge-sem" hidden>REVENIR AU PRÉSENT</button></div>
+  <div id="centre"><span class="badge-sem" id="badge-sem">SEMAINE EN COURS</span><button id="retour" class="badge-sem" hidden>CLIQUE ICI POUR REVENIR À AUJOURD'HUI</button></div>
   <button id="apres"><span class="lg">Semaine d'après</span><span class="ct">Après</span> ▶</button>
 </nav>
 
