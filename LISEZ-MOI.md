@@ -14,16 +14,25 @@ On peut les modifier directement dans la feuille, ou depuis l'agenda.
 L'agenda les lit grâce au script de la feuille (Extensions → Apps Script), publié en « Application Web ».
 Son adresse est écrite dans `index.html` (`ADRESSE_SCRIPT`).
 
+## Pour Marthe
+
+- **Zone bleue d'un jour** : grande fenêtre du jour, avec les médicaments 💊 MATIN / MIDI / SOIR à cocher (le jour même) et le message du jour.
+- **✉️ ENVOYER UN MAIL** : une tuile par personne (onglet CONTACTS), puis « MESSAGE POUR … ».
+- **📞 NUMÉROS** : les numéros de l'onglet TELEPHONES, plus le 15, le 18 et le 112.
+- **📹 APPELER DOM** : ouvre le lien Google Meet et prévient Dom par e-mail (onglet REGLAGES).
+
 ## Modifier depuis l'agenda
 
-1. Appuyer sur la roue dentée ⚙️ en haut à droite et taper le code.
-2. Le bandeau orange **MODE MODIFICATION** apparaît :
-   - **+ Ajouter** sous chaque jour (avec répétition chaque semaine possible) ;
-   - toucher un rendez-vous pour le modifier ou le supprimer.
-3. **🔒 Déconnexion** reverrouille l'agenda.
+Roue dentée ⚙️ → code → bandeau orange **MODIFICATION** :
+- **+ Ajouter** sous chaque jour, ou toucher un rendez-vous pour le modifier ou le supprimer ;
+- toucher l'en-tête d'un jour pour écrire **le message du jour** (même plusieurs semaines à l'avance) ;
+- **🏷️ Types** : intitulé, icône (ou « Aa » = intitulé en grand), couleur, ordre ;
+- **👥 Contacts** : prénom, e-mail, couleur des tuiles ;
+- **📞 Téléphones** : nom, numéro, couleur ;
+- **📹 Visio** : lien Google Meet, nom affiché, adresse à prévenir ;
+- **🔒 Déconnexion** reverrouille tout.
 
-L'agenda se reverrouille aussi tout seul après 10 minutes sans toucher l'écran, ou quand l'iPad se rallume.
-L'iPad de Marthe récupère les changements toutes les 5 minutes.
+Onglets de la feuille : RDV, TYPES, JOURNEE, CONTACTS, TELEPHONES, REGLAGES, MESSAGES.
 
 ## Le code
 

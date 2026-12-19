@@ -34,17 +34,21 @@
 
   /* ---------- En-tête ---------- */
   header { display: flex; align-items: center; justify-content: space-between; padding: 1.2vh 2vw 0.6vh; gap: 2vw; }
-  .aujourdhui { font-size: clamp(20px, 2.8vw, 38px); font-weight: 700; white-space: nowrap; }
+  .aujourdhui { font-size: clamp(19px, 2.5vw, 36px); font-weight: 700; white-space: nowrap; }
   .aujourdhui small { display: block; font-size: 0.5em; font-weight: 600; color: #6B6458; text-transform: uppercase; letter-spacing: 0.06em; }
   .droite { display: flex; align-items: center; gap: 1.5vw; }
   .horloge { font-size: clamp(24px, 3.8vw, 52px); font-weight: 800; font-variant-numeric: tabular-nums; white-space: nowrap; }
   #roue { font-size: clamp(20px, 2.4vw, 30px); opacity: 0.35; padding: 6px; }
   body.edition #roue { display: none; }
 
-  #b-message { flex: 1; max-width: 520px; background: #0D3B66; color: #FFF; border-radius: 18px;
-    font-size: clamp(18px, 2.4vw, 34px); font-weight: 900; padding: 1.3vh 1.5vw; min-width: 0; letter-spacing: 0.02em;
-    box-shadow: 0 4px 12px rgba(13,59,102,0.3); white-space: nowrap; }
-  #b-message:active { transform: scale(0.97); background: #0A2E50; }
+  .boutons-haut { flex: 1; display: flex; gap: 0.8vw; justify-content: center; align-items: stretch; min-width: 0; max-width: 720px; }
+  .b-carre { flex: 1 1 0; min-width: 0; max-width: 240px; background: #0D3B66; color: #FFF; border-radius: 18px; padding: 0.6vh 0.8vw; text-decoration: none;
+    display: flex; flex-direction: column; align-items: center; justify-content: center; font-weight: 900;
+    font-size: clamp(13px, 1.45vw, 19px); white-space: nowrap; box-shadow: 0 4px 12px rgba(13,59,102,0.3); }
+  .b-carre .gico { font-size: clamp(24px, 3vw, 40px); line-height: 1.1; }
+  #b-visio { background: #2E7D32; box-shadow: 0 4px 12px rgba(46,125,50,0.3); }
+  .b-carre:active { transform: scale(0.96); }
+  #b-message { flex-grow: 1.4; max-width: 300px; }
 
   /* ---------- Fenêtre message ---------- */
   .voile.haut { align-items: flex-start; padding-top: 3vh; }
@@ -73,12 +77,62 @@
   .message .envoye { font-size: min(6vw, 7vh, 64px); font-weight: 900; color: #2E7D32; padding: 4vh 0; }
   .message .rate { font-size: min(3.5vw, 4vh, 34px); font-weight: 800; color: #C62828; }
 
+  /* ---------- En-tête du jour cliquable, badge message ---------- */
+  .jour-tete { cursor: pointer; }
+  .jour-tete:active { filter: brightness(0.92); }
+  .badge-msg { display: inline-block; margin-top: 0.5vh; background: #F9A825; color: #1A1A1A;
+    font-size: clamp(11px, 1.2vw, 15px); font-weight: 800; padding: 2px 8px; border-radius: 8px; }
+
+  /* ---------- Fenêtre du jour ---------- */
+  .boite.jour-boite { border-color: #0D3B66; }
+  .jour-boite h2 { font-size: min(6vw, 7vh, 64px); font-weight: 900; color: #0D3B66; line-height: 1.1; }
+  .jour-boite .tag-auj { font-size: min(3vw, 3.5vh, 30px); font-weight: 900; color: #D84315; }
+  .medocs { display: grid; grid-template-columns: repeat(3, 1fr); gap: 1.5vw; width: 100%; }
+  .medoc { border-radius: 22px; border: 5px solid #CFC7B8; background: #FFF; padding: 1.6vh 0.5vw; min-height: 15vh;
+    display: flex; flex-direction: column; align-items: center; justify-content: center; gap: 0.6vh; }
+  .medoc .m-nom { font-size: min(4.5vw, 5vh, 50px); font-weight: 900; }
+  .medoc .m-etat { font-size: min(2.6vw, 3vh, 28px); font-weight: 800; color: #6B6458; }
+  .medoc .m-case { font-size: min(6vw, 7vh, 64px); line-height: 1; }
+  .medoc.pris { border-color: #2E7D32; background: #E8F5E9; }
+  .medoc.pris .m-etat { color: #1B5E20; }
+  .medoc.lecture { cursor: default; }
+  .medoc.lecture:not(.pris) { opacity: 0.6; }
+  .medoc:not(.lecture):active { transform: scale(0.97); }
+  .msg-jour { width: 100%; background: #FFF8E1; border: 4px solid #F9A825; border-radius: 22px; padding: 2vh 2vw;
+    font-size: min(4vw, 4.6vh, 44px); font-weight: 700; line-height: 1.3; white-space: pre-line; text-wrap: pretty; }
+  .msg-jour .m-titre { display: block; font-size: 0.6em; color: #8A6D00; font-weight: 900; margin-bottom: 0.6vh; }
+  .jour-boite .rien-jour { font-size: min(3vw, 3.5vh, 30px); color: #6B6458; padding: 2vh 0; }
+  .jour-boite .edit-msg { width: 100%; text-align: left; }
+  .jour-boite .edit-msg textarea { width: 100%; min-height: 12vh; font-size: 22px; padding: 12px; border: 3px solid #D84315; border-radius: 14px;
+    -webkit-user-select: text; user-select: text; }
+  .jour-boite .edit-msg label { font-weight: 800; font-size: 18px; color: #D84315; }
+
+  /* ---------- Numéros de téléphone ---------- */
+  .boite.tel-boite { border-color: #0D3B66; gap: 1.4vh; }
+  .tel-boite h2 { font-size: min(5vw, 6vh, 54px); font-weight: 900; color: #0D3B66; }
+  .tel-ligne { width: 100%; display: flex; align-items: center; justify-content: space-between; gap: 2vw; flex-wrap: wrap;
+    border-left: 14px solid var(--c); background: #FBF9F4; border-radius: 16px; padding: 1.4vh 2vw; text-align: left; }
+  .tel-ligne .t-nom { font-size: min(4vw, 4.6vh, 44px); font-weight: 900; color: var(--c); }
+  .tel-ligne .t-num { font-size: min(4.6vw, 5.2vh, 52px); font-weight: 900; font-variant-numeric: tabular-nums; white-space: nowrap; }
+  .tel-ligne.urgence { background: #FDECEC; }
+  .tel-boite .sep { width: 100%; border-top: 3px dashed #E2DCCF; margin-top: 0.6vh; padding-top: 0.6vh;
+    font-weight: 900; color: #C62828; font-size: min(2.6vw, 3vh, 26px); }
+
+  /* ---------- Éditeur de listes (types, téléphones) ---------- */
+  .icones { display: flex; gap: 4px; flex-wrap: wrap; flex-basis: 100%; }
+  .icones button { width: 44px; height: 44px; border-radius: 10px; background: #F4F1EA; font-size: 24px; }
+  .icones button.choisi { box-shadow: 0 0 0 3px #1A1A1A; background: #FFF; }
+  .icones .sans { font-size: 12px; font-weight: 900; }
+  .apercu { flex-basis: 100%; display: flex; align-items: center; gap: 10px; font-size: 15px; color: #6B6458; }
+  .apercu .mini { border: 3px solid var(--coul); border-top-width: 6px; background: var(--fond); border-radius: 10px; padding: 4px 10px;
+    font-weight: 900; color: var(--coul); font-size: 18px; }
+
   /* ---------- Bandeau mode modification ---------- */
-  #bandeau { display: none; align-items: center; gap: 1vw; margin: 0 1.4vw 0.6vh; padding: 0.8vh 1.2vw;
+  #bandeau { display: none; align-items: center; gap: 0.7vw; flex-wrap: wrap; margin: 0 1.4vw 0.6vh; padding: 0.8vh 1.2vw;
     background: #D84315; color: #FFF; border-radius: 14px; font-weight: 800; font-size: clamp(15px, 1.8vw, 22px); }
   body.edition #bandeau { display: flex; }
   #bandeau .titre { flex: 1; }
-  #bandeau button { background: #FFF; color: #B5360F; border-radius: 10px; padding: 0.8vh 1.4vw; font-weight: 800; font-size: inherit; }
+  #bandeau button { background: #FFF; color: #B5360F; border-radius: 10px; padding: 0.8vh 1vw; font-weight: 800; font-size: clamp(13px, 1.5vw, 19px); }
 
   /* ---------- Navigation semaine ---------- */
   nav { display: flex; align-items: stretch; gap: 1vw; padding: 0.6vh 2vw 1vh; height: calc(clamp(48px, 7vh, 64px) + 1.6vh); flex: none; }
@@ -209,7 +263,8 @@
     nav button, #centre { font-size: 2.6vw; }
     .ligne2 { flex-direction: column; }
     header { flex-wrap: wrap; }
-    #b-message { order: 3; flex-basis: 100%; max-width: none; margin-top: 0.8vh; font-size: 4.5vw; }
+    .boutons-haut { order: 3; flex-basis: 100%; max-width: none; margin-top: 0.8vh; }
+    .b-carre, #b-message { max-width: none; font-size: 2.4vw; } .b-carre .gico { font-size: 5vw; }
   }
 </style>
 </head>
@@ -217,7 +272,11 @@
 
 <header>
   <div class="aujourdhui"><small>Aujourd'hui, nous sommes</small><span id="dateJour"></span></div>
-  <button id="b-message">✉️ ENVOYER UN MAIL</button>
+  <div class="boutons-haut">
+    <button id="b-message" class="b-carre"><span class="gico">✉️</span><span>ENVOYER UN MAIL</span></button>
+    <button id="b-tel" class="b-carre"><span class="gico">📞</span><span>NUMÉROS</span></button>
+    <a id="b-visio" class="b-carre" target="_blank" rel="noopener" hidden><span class="gico">📹</span><span id="visio-nom">APPELER</span></a>
+  </div>
   <div class="droite">
     <div class="horloge" id="horloge"></div>
     <button id="roue" aria-label="Réglages">⚙️</button>
@@ -225,8 +284,11 @@
 </header>
 
 <div id="bandeau">
-  <span class="titre">✏️ MODE MODIFICATION</span>
+  <span class="titre">✏️ MODIFICATION</span>
+  <button id="b-types">🏷️ Types</button>
   <button id="b-contacts">👥 Contacts</button>
+  <button id="b-tels">📞 Téléphones</button>
+  <button id="b-reglvisio">📹 Visio</button>
   <button id="b-verrou">🔒 Déconnexion</button>
 </div>
 
@@ -243,6 +305,9 @@
 <div class="voile" id="fen-code"><div class="boite pave" id="pave"></div></div>
 <div class="voile" id="fen-form"><div class="boite formulaire" id="form"></div></div>
 <div class="voile" id="fen-tuiles"><div class="boite tuiles-boite" id="tuiles"></div></div>
+<div class="voile" id="fen-jour"><div class="boite jour-boite" id="jour"></div></div>
+<div class="voile" id="fen-tel"><div class="boite tel-boite" id="tel"></div></div>
+<div class="voile" id="fen-liste"><div class="boite formulaire" id="liste-form"></div></div>
 <div class="voile" id="fen-contacts"><div class="boite formulaire" id="contacts-form"></div></div>
 <div class="voile haut" id="fen-message"><div class="boite message" id="message"></div></div>
 <div id="statut"></div>
@@ -271,7 +336,25 @@ var TYPES = {
   TELEPHONE:      { nom: "TÉLÉPHONER",     ico: "📞", coul: "#283593", fond: "#E9EBF7" },
   A_FAIRE:        { nom: "À FAIRE",        ico: "📝", coul: "#5D4037", fond: "#F5EFE6" }
 };
-var TYPE_INCONNU = { nom: "RENDEZ-VOUS", ico: "📌", coul: "#37474F", fond: "#ECEFF1" };
+var ORDRE_TYPES = Object.keys(TYPES);
+function teinte(hex, f) {   /* couleur très claire pour le fond des cartes */
+  var m = /^#?([0-9a-f]{6})$/i.exec(hex || ""); if (!m) return "#ECEFF1";
+  var n = parseInt(m[1], 16), r = n >> 16, g = (n >> 8) & 255, b = n & 255;
+  function c(x) { return ("0" + Math.round(x + (255 - x) * f).toString(16)).slice(-2); }
+  return "#" + c(r) + c(g) + c(b);
+}
+function appliquerTypes(liste) {
+  if (!liste || !liste.length) return;
+  TYPES = {}; ORDRE_TYPES = [];
+  liste.forEach(function (t) {
+    if (!t.code) return;
+    TYPES[t.code] = { nom: t.nom || t.code, ico: t.icone || "", coul: t.couleur || "#37474F", fond: teinte(t.couleur, 0.88) };
+    ORDRE_TYPES.push(t.code);
+  });
+}
+function typeDe(code) {
+  return TYPES[code] || { nom: String(code || "RENDEZ-VOUS").replace(/_/g, " "), ico: "", coul: "#37474F", fond: "#ECEFF1" };
+}
 
 var JOURS = ["dimanche","lundi","mardi","mercredi","jeudi","vendredi","samedi"];
 var MOIS  = ["janvier","février","mars","avril","mai","juin","juillet","août","septembre","octobre","novembre","décembre"];
@@ -283,6 +366,9 @@ var decalage = 0;
 var jourAffiche = "";
 var codeSaisi = "";
 var contacts = [];
+var journees = {};
+var telephones = [];
+var visio = null;
 
 /* ===================== Outils ===================== */
 function $(id) { return document.getElementById(id); }
@@ -348,11 +434,16 @@ function appelScript(demande) {
     .then(function (j) { if (!j.ok) throw new Error(j.erreur || "refusé"); return j; });
 }
 
+function recevoirEtat(j) {
+  if (j.types) { appliquerTypes(j.types); stocker("marthe_types", JSON.stringify(j.types)); }
+  if (j.contacts) { contacts = j.contacts; stocker("marthe_contacts", JSON.stringify(contacts)); }
+  if (j.journees) { journees = j.journees; stocker("marthe_journees", JSON.stringify(journees)); }
+  if (j.telephones) { telephones = j.telephones; stocker("marthe_tels", JSON.stringify(telephones)); }
+  if ("visio" in j) { visio = j.visio; stocker("marthe_visio", JSON.stringify(visio)); majVisio(); }
+  if (j.rendezVous) recevoir(j.rendezVous); else afficher();
+}
 function charger() {
-  return appelScript(null).then(function (j) {
-      if (j.contacts) { contacts = j.contacts; stocker("marthe_contacts", JSON.stringify(contacts)); }
-      recevoir(j.rendezVous || []);
-    })
+  return appelScript(null).then(recevoirEtat)
     .catch(function () { /* pas d'internet : on garde ce qu'on a */ });
 }
 
@@ -364,7 +455,7 @@ function enregistrer(demande) {
   demande.code = codeSaisi;
   statut("Enregistrement…");
   return appelScript(demande)
-    .then(function (j) { recevoir(j.rendezVous || []); statut("✔ Enregistré", "ok"); })
+    .then(function (j) { recevoirEtat(j); statut("✔ Enregistré", "ok"); return j; })
     .catch(function (e) { statut("✖ Pas enregistré : " + messageErreur(e), "err", 7000); throw e; });
 }
 
@@ -398,6 +489,8 @@ function afficher() {
     tete.appendChild(el("div", "jour-num", d.getDate()));
     tete.appendChild(el("div", "jour-mois", MOIS[d.getMonth()]));
     if (k === kAuj) tete.appendChild(el("div", "badge-auj", "AUJOURD'HUI"));
+    if (journees[k] && journees[k].message) tete.appendChild(el("div", "badge-msg", "💌 Message"));
+    tete.addEventListener("click", (function (date) { return function () { ouvrirJour(date); }; })(k));
     col.appendChild(tete);
 
     var liste = el("div", "liste");
@@ -414,7 +507,7 @@ function afficher() {
 }
 
 function carte(r) {
-  var t = TYPES[r.type] || TYPE_INCONNU;
+  var t = typeDe(r.type);
   var b = el("button", "rdv");
   b.style.setProperty("--coul", t.coul);
   b.style.setProperty("--fond", t.fond);
@@ -443,7 +536,7 @@ function ajusterTextes() {
 
 /* ===================== Fenêtre en grand (lecture) ===================== */
 function ouvrirDetail(r) {
-  var t = TYPES[r.type] || TYPE_INCONNU;
+  var t = typeDe(r.type);
   var d = lireDate(r.date), auj = maintenant();
   var boite = $("boite");
   boite.style.setProperty("--coul", t.coul);
@@ -534,7 +627,7 @@ function champ(parent, libelle, input) {
 }
 function ouvrirForm(r, dateNeuve) {
   var neuf = !r;
-  r = r || { date: dateNeuve, heure: "", type: "MEDECIN", avec: "", lieu: "MAISON", details: "" };
+  r = r || { date: dateNeuve, heure: "", type: ORDRE_TYPES[0] || "MEDECIN", avec: "", lieu: "MAISON", details: "" };
   var f = $("form"); f.innerHTML = "";
   f.appendChild(el("h2", null, neuf ? "Nouveau rendez-vous" : "Modifier le rendez-vous"));
 
@@ -551,8 +644,8 @@ function ouvrirForm(r, dateNeuve) {
   f.appendChild(l2);
 
   var iType = el("select");
-  Object.keys(TYPES).forEach(function (k) { var o = el("option", null, (TYPES[k].ico ? TYPES[k].ico + "  " : "") + TYPES[k].nom); o.value = k; iType.appendChild(o); });
-  if (!TYPES[r.type]) { var o = el("option", null, "📌 " + r.type); o.value = r.type; iType.appendChild(o); }
+  ORDRE_TYPES.forEach(function (k) { var o = el("option", null, (TYPES[k].ico ? TYPES[k].ico + "  " : "") + TYPES[k].nom); o.value = k; iType.appendChild(o); });
+  if (!TYPES[r.type]) { var o = el("option", null, typeDe(r.type).nom); o.value = r.type; iType.appendChild(o); }
   iType.value = r.type;
   champ(f, "Type", iType);
 
@@ -757,6 +850,264 @@ function dessinerContacts(liste) {
 }
 $("b-contacts").addEventListener("click", ouvrirReglagesContacts);
 
+/* ===================== Fenêtre du jour : médicaments et message ===================== */
+var MOMENTS = [["matin", "MATIN"], ["midi", "MIDI"], ["soir", "SOIR"]];
+function ouvrirJour(k) {
+  var d = lireDate(k), kAuj = cle(maintenant());
+  var info = journees[k] || {};
+  var b = $("jour"); b.innerHTML = "";
+  if (k === kAuj) b.appendChild(el("div", "tag-auj", "AUJOURD'HUI"));
+  b.appendChild(el("h2", null, maj(JOURS[d.getDay()]) + " " + d.getDate() + " " + MOIS[d.getMonth()]));
+
+  if (k <= kAuj) {
+    var g = el("div", "medocs");
+    MOMENTS.forEach(function (m) {
+      var heure = info[m[0]], lecture = k !== kAuj;
+      var bt = el("button", "medoc" + (heure ? " pris" : "") + (lecture ? " lecture" : ""));
+      bt.appendChild(el("span", "m-case", heure ? "✅" : (lecture ? "✖" : "⬜")));
+      bt.appendChild(el("span", "m-nom", "💊 " + m[1]));
+      bt.appendChild(el("span", "m-etat", heure ? "pris à " + heureFr(heure) : (lecture ? "non coché" : "pas encore")));
+      if (!lecture) bt.addEventListener("click", function () { cocher(k, m[0], !heure); });
+      g.appendChild(bt);
+    });
+    b.appendChild(g);
+  }
+
+  if (info.message) {
+    var mm = el("div", "msg-jour");
+    mm.appendChild(el("span", "m-titre", "💌 MESSAGE"));
+    mm.appendChild(document.createTextNode(insecable(info.message)));
+    b.appendChild(mm);
+  } else if (k > kAuj && !edition) {
+    b.appendChild(el("div", "rien-jour", "Rien de particulier pour ce jour."));
+  }
+
+  if (edition) {
+    var ed = el("div", "edit-msg");
+    ed.appendChild(el("label", null, "✏️ Message affiché ce jour-là (vide = pas de message)"));
+    var zone = el("textarea"); zone.value = info.message || ""; ed.appendChild(zone);
+    var act = el("div", "actions");
+    var bOk = el("button", "b-ok", "✔ Enregistrer le message");
+    act.appendChild(bOk); ed.appendChild(act); b.appendChild(ed);
+    bOk.addEventListener("click", function () {
+      bOk.disabled = true;
+      enregistrer({ action: "enregistrerMessageDuJour", date: k, message: zone.value.trim() })
+        .then(function () { ouvrirJour(k); }, function () { bOk.disabled = false; });
+    });
+  }
+
+  var f = el("button", "gros-bouton", "FERMER"); f.addEventListener("click", fermerTout); b.appendChild(f);
+  b.scrollTop = 0;
+  $("fen-jour").classList.add("ouverte");
+}
+
+function cocher(k, moment, pris) {
+  var avant = journees[k] ? JSON.parse(JSON.stringify(journees[k])) : null;
+  var n = maintenant();
+  journees[k] = journees[k] || { matin: "", midi: "", soir: "", message: "" };
+  journees[k][moment] = pris ? ("0" + n.getHours()).slice(-2) + ":" + ("0" + n.getMinutes()).slice(-2) : "";
+  ouvrirJour(k);
+  appelScript({ action: "prise", date: k, moment: moment, pris: pris })
+    .then(function (j) { if (j.journees) { journees = j.journees; stocker("marthe_journees", JSON.stringify(journees)); } })
+    .catch(function (e) {
+      if (avant) journees[k] = avant; else delete journees[k];
+      if ($("fen-jour").classList.contains("ouverte")) ouvrirJour(k);
+      statut("✖ Pas enregistré : " + messageErreur(e), "err", 6000);
+    });
+}
+
+/* ===================== Numéros de téléphone ===================== */
+var URGENCES = [["🚑 SAMU", "15"], ["🚒 POMPIERS", "18"], ["🆘 URGENCES", "112"]];
+function numeroFr(n) {
+  var c = String(n || "").replace(/[^\d+]/g, "");
+  if (/^0\d{9}$/.test(c)) return c.replace(/(\d{2})(?=\d)/g, "$1\u00A0");
+  if (/^\+33\d{9}$/.test(c)) return "+33\u00A0" + c.slice(3, 4) + "\u00A0" + c.slice(4).replace(/(\d{2})(?=\d)/g, "$1\u00A0");
+  return String(n || "").trim();
+}
+function ouvrirTelephones() {
+  var b = $("tel"); b.innerHTML = "";
+  b.appendChild(el("h2", null, "📞 Numéros de téléphone"));
+  telephones.forEach(function (t) {
+    var l = el("div", "tel-ligne"); l.style.setProperty("--c", t.couleur || "#0D3B66");
+    l.appendChild(el("span", "t-nom", (t.nom || "").toUpperCase()));
+    var num = el("span", "t-num"); num.textContent = numeroFr(t.numero); l.appendChild(num);
+    b.appendChild(l);
+  });
+  b.appendChild(el("div", "sep", "En cas d'urgence"));
+  URGENCES.forEach(function (u) {
+    var l = el("div", "tel-ligne urgence"); l.style.setProperty("--c", "#C62828");
+    l.appendChild(el("span", "t-nom", u[0])); l.appendChild(el("span", "t-num", u[1]));
+    b.appendChild(l);
+  });
+  var f = el("button", "gros-bouton", "FERMER"); f.addEventListener("click", fermerTout); b.appendChild(f);
+  b.scrollTop = 0;
+  $("fen-tel").classList.add("ouverte");
+}
+$("b-tel").addEventListener("click", ouvrirTelephones);
+
+/* ===================== Appel vidéo ===================== */
+function majVisio() {
+  var a = $("b-visio");
+  if (visio && visio.lien) {
+    a.href = visio.lien; a.hidden = false;
+    $("visio-nom").textContent = insecable("APPELER " + (visio.nom || "").toUpperCase()).trim();
+  } else a.hidden = true;
+}
+$("b-visio").addEventListener("click", function () {
+  /* le lien s'ouvre (application Meet) et, en même temps, la personne est prévenue par e-mail */
+  appelScript({ action: "visio" })
+    .then(function () { statut("✔ " + (visio && visio.nom ? maj(visio.nom.toLowerCase()) : "") + " est prévenu", "ok", 5000); })
+    .catch(function () {});
+});
+
+/* ===================== Éditeur de liste (types, téléphones) ===================== */
+var ICONES = ["", "🩺", "🗣️", "💪", "👩‍⚕️", "🦷", "👁️", "👂", "🏥", "💊", "🧠", "❤️", "👨‍👩‍👧", "🎂", "💇‍♀️", "🛒",
+              "📞", "📝", "🏦", "💶", "📮", "🏛️", "⛪", "🚗", "🚌", "🍽️", "☕", "🎵", "🌳", "🐶", "🛠️", "🧺", "🧹", "📺"];
+function sansAccents(t) { return String(t).normalize ? String(t).normalize("NFD").replace(/[\u0300-\u036f]/g, "") : String(t); }
+
+function editeurListe(cfg, liste) {
+  var f = $("liste-form"); f.innerHTML = "";
+  f.appendChild(el("h2", null, cfg.titre));
+  if (cfg.aide) f.appendChild(el("div", "aide", cfg.aide));
+  liste.forEach(function (o, i) {
+    var ligne = el("div", "ligne-contact");
+    ligne.style.borderLeft = "10px solid " + (o.couleur || "#0D3B66");
+    cfg.champs.forEach(function (c) {
+      var inp = el("input"); inp.type = c.type || "text"; inp.value = o[c.cle] || ""; inp.placeholder = c.ph;
+      if (c.type === "tel" || c.type === "email") inp.setAttribute("autocapitalize", "off");
+      inp.addEventListener("input", function () { o[c.cle] = inp.value; if (cfg.apercu) majApercu(); });
+      ligne.appendChild(inp);
+    });
+    var bH = el("button", "petit-b", "▲"), bB = el("button", "petit-b", "▼"), bS = el("button", "petit-b", "🗑");
+    bH.disabled = i === 0; bB.disabled = i === liste.length - 1;
+    bH.addEventListener("click", function () { liste.splice(i - 1, 0, liste.splice(i, 1)[0]); editeurListe(cfg, liste); });
+    bB.addEventListener("click", function () { liste.splice(i + 1, 0, liste.splice(i, 1)[0]); editeurListe(cfg, liste); });
+    bS.addEventListener("click", function () {
+      if (confirm("Retirer « " + (o[cfg.champs[0].cle] || "cette ligne") + " » ?")) { liste.splice(i, 1); editeurListe(cfg, liste); }
+    });
+    ligne.appendChild(bH); ligne.appendChild(bB); ligne.appendChild(bS);
+
+    if (cfg.icones) {
+      var ic = el("div", "icones");
+      ICONES.forEach(function (x) {
+        var bi = el("button", (x === (o.icone || "") ? "choisi" : "") + (x ? "" : " sans"), x || "Aa");
+        bi.title = x ? "" : "Sans icône : intitulé en grand";
+        bi.addEventListener("click", function () { o.icone = x; editeurListe(cfg, liste); });
+        ic.appendChild(bi);
+      });
+      ligne.appendChild(ic);
+    }
+    var n = el("div", "nuancier");
+    COULEURS.forEach(function (coul) {
+      var bc = el("button", coul === o.couleur ? "choisi" : "");
+      bc.style.background = coul;
+      bc.addEventListener("click", function () { o.couleur = coul; editeurListe(cfg, liste); });
+      n.appendChild(bc);
+    });
+    ligne.appendChild(n);
+    if (cfg.apercu) {
+      var ap = el("div", "apercu"); ap.appendChild(el("span", null, "Aperçu :"));
+      var mini = el("span", "mini"); ap.appendChild(mini); ligne.appendChild(ap);
+      var majApercu = function () {
+        mini.style.setProperty("--coul", o.couleur); mini.style.setProperty("--fond", teinte(o.couleur, 0.88));
+        mini.textContent = ((o.icone ? o.icone + " " : "") + (o.nom || "")).trim() || "…";
+      };
+      majApercu();
+    }
+    f.appendChild(ligne);
+  });
+  var plus = el("button", "ajouter", cfg.ajouter); plus.style.display = "block";
+  plus.addEventListener("click", function () {
+    var o = cfg.nouveau(liste.length); o.couleur = o.couleur || COULEURS[liste.length % COULEURS.length];
+    liste.push(o); editeurListe(cfg, liste);
+    var champs = f.querySelectorAll(".ligne-contact"); champs[champs.length - 1].querySelector("input").focus();
+  });
+  f.appendChild(plus);
+  var act = el("div", "actions");
+  var bOk = el("button", "b-ok", "✔ Enregistrer"), bAnn = el("button", "b-annuler", "Annuler");
+  act.appendChild(bOk); act.appendChild(bAnn); f.appendChild(act);
+  bAnn.addEventListener("click", fermerTout);
+  bOk.addEventListener("click", function () {
+    var err = cfg.verifier ? cfg.verifier(liste) : "";
+    if (err) { statut(err, "err", 4000); return; }
+    bOk.disabled = true;
+    enregistrer(cfg.demande(liste)).then(fermerTout, function () { bOk.disabled = false; });
+  });
+  if (!$("fen-liste").classList.contains("ouverte")) { f.scrollTop = 0; $("fen-liste").classList.add("ouverte"); }
+}
+
+function ouvrirReglagesTypes() {
+  var liste = ORDRE_TYPES.map(function (k) { return { code: k, nom: TYPES[k].nom, icone: TYPES[k].ico, couleur: TYPES[k].coul }; });
+  editeurListe({
+    titre: "🏷️ Types de rendez-vous",
+    aide: "Choisissez « Aa » pour afficher l'intitulé en grand, sans icône. L'ordre est celui de la liste du formulaire.",
+    champs: [{ cle: "nom", ph: "Intitulé (ex : RDV BANQUE)" }],
+    icones: true, apercu: true,
+    ajouter: "+ Ajouter un type",
+    nouveau: function () { return { code: "", nom: "", icone: "" }; },
+    verifier: function (l) {
+      var pris = {};
+      l.forEach(function (o) { if (o.code) pris[o.code] = 1; });
+      l.forEach(function (o) {
+        o.nom = String(o.nom || "").trim().toUpperCase();
+        if (!o.code && o.nom) {
+          var base = sansAccents(o.nom).replace(/[^A-Z0-9]+/g, "_").replace(/^_|_$/g, "") || "TYPE", c = base, i = 2;
+          while (pris[c]) c = base + "_" + i++;
+          o.code = c; pris[c] = 1;
+        }
+      });
+      return l.some(function (o) { return o.nom; }) ? "" : "Il faut au moins un type.";
+    },
+    demande: function (l) { return { action: "enregistrerTypes", types: l.filter(function (o) { return o.nom; }) }; }
+  }, liste);
+}
+$("b-types").addEventListener("click", ouvrirReglagesTypes);
+
+function ouvrirReglagesTelephones() {
+  editeurListe({
+    titre: "📞 Numéros de téléphone",
+    aide: "Affichés en grand avec le bouton 📞. Le SAMU (15), les pompiers (18) et le 112 sont toujours ajoutés en bas.",
+    champs: [{ cle: "nom", ph: "Nom (ex : DOM, PHARMACIE…)" }, { cle: "numero", ph: "06 12 34 56 78", type: "tel" }],
+    ajouter: "+ Ajouter un numéro",
+    nouveau: function () { return { id: "T" + Date.now().toString(36), nom: "", numero: "" }; },
+    demande: function (l) { return { action: "enregistrerTelephones", telephones: l }; }
+  }, telephones.map(function (t) { return { id: t.id, nom: t.nom, numero: t.numero, couleur: t.couleur }; }));
+}
+$("b-tels").addEventListener("click", ouvrirReglagesTelephones);
+
+/* ===================== Réglage de l'appel vidéo ===================== */
+function ouvrirReglagesVisio() {
+  var f = $("liste-form"); f.innerHTML = "";
+  f.appendChild(el("h2", null, "📹 Appel vidéo"));
+  f.appendChild(el("div", "aide", "Chargement…"));
+  $("fen-liste").classList.add("ouverte");
+  appelScript({ action: "lireReglages", code: codeSaisi }).then(function (j) {
+    var r = j.reglages || {};
+    f.innerHTML = "";
+    f.appendChild(el("h2", null, "📹 Appel vidéo"));
+    f.appendChild(el("div", "aide", "Créez un lien Google Meet permanent (par exemple dans Google Agenda : un événement avec « Ajouter une visioconférence Google Meet »), puis collez-le ici. Le bouton vert apparaît en haut de l'agenda dès qu'un lien est renseigné."));
+    var iL = el("input"); iL.type = "url"; iL.value = r.visio_lien || ""; iL.placeholder = "https://meet.google.com/abc-defg-hij"; iL.setAttribute("autocapitalize", "off");
+    var iN = el("input"); iN.type = "text"; iN.value = r.visio_nom || ""; iN.placeholder = "DOM";
+    var iP = el("input"); iP.type = "email"; iP.value = r.visio_prevenir || ""; iP.placeholder = "dom.rouille@gmail.com"; iP.setAttribute("autocapitalize", "off");
+    champ(f, "Lien Google Meet (vide = pas de bouton)", iL);
+    champ(f, "Nom affiché sur le bouton (« APPELER DOM »)", iN);
+    champ(f, "Adresse e-mail à prévenir quand Marthe appelle", iP);
+    var act = el("div", "actions");
+    var bOk = el("button", "b-ok", "✔ Enregistrer"), bAnn = el("button", "b-annuler", "Annuler");
+    act.appendChild(bOk); act.appendChild(bAnn); f.appendChild(act);
+    bAnn.addEventListener("click", fermerTout);
+    bOk.addEventListener("click", function () {
+      var lien = iL.value.trim();
+      if (lien && !/^https:\/\//.test(lien)) { statut("Le lien doit commencer par https://", "err", 4000); return; }
+      if (lien && !/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(iP.value.trim())) { statut("Adresse e-mail à prévenir incorrecte", "err", 4000); return; }
+      bOk.disabled = true;
+      enregistrer({ action: "enregistrerReglages", reglages: { visio_lien: lien, visio_nom: iN.value.trim().toUpperCase(), visio_prevenir: iP.value.trim() } })
+        .then(fermerTout, function () { bOk.disabled = false; });
+    });
+  }).catch(function (e) { f.lastChild.textContent = "✖ " + messageErreur(e); });
+}
+$("b-reglvisio").addEventListener("click", ouvrirReglagesVisio);
+
 /* ===================== Navigation ===================== */
 $("avant").addEventListener("click", function () { decalage--; afficher(); });
 $("apres").addEventListener("click", function () { decalage++; afficher(); });
@@ -788,6 +1139,11 @@ window.addEventListener("resize", ajusterTextes);
 /* ===================== Démarrage ===================== */
 try { donnees = JSON.parse(lire("marthe_cache") || "[]"); } catch (e) { donnees = []; }
 try { contacts = JSON.parse(lire("marthe_contacts") || "[]"); } catch (e) { contacts = []; }
+try { appliquerTypes(JSON.parse(lire("marthe_types") || "[]")); } catch (e) {}
+try { journees = JSON.parse(lire("marthe_journees") || "{}") || {}; } catch (e) { journees = {}; }
+try { telephones = JSON.parse(lire("marthe_tels") || "[]"); } catch (e) { telephones = []; }
+try { visio = JSON.parse(lire("marthe_visio") || "null"); } catch (e) { visio = null; }
+majVisio();
 afficher();
 charger();
 </script>
