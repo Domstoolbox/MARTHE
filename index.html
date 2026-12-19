@@ -381,6 +381,7 @@
     #roue { font-size: 24px; }
     .boutons-haut { order: 3; flex-basis: 100%; max-width: none; gap: 8px; margin-top: 4px; }
     .boutons-haut { display: grid; grid-template-columns: 1fr 1fr; gap: 8px; }
+    .boutons-haut .pleine { grid-column: 1 / -1; }
     .b-carre, #b-message { max-width: none !important; font-size: 15px !important; padding: 8px 4px !important; border-radius: 14px; white-space: normal; text-align: center; line-height: 1.15; min-height: 58px; }
     .b-carre .gico { font-size: 28px; }
 
@@ -1280,12 +1281,21 @@ function ouvrirTelephones() {
 $("b-tel").addEventListener("click", ouvrirTelephones);
 
 /* ===================== Appel vidéo ===================== */
+/* Tuile d'appel vidéo désactivée pour l'instant (mettre true pour la réafficher) */
+var VISIO_AFFICHEE = false;
+/* Sur téléphone (2 tuiles par ligne) : s'il en reste un nombre impair, la dernière prend toute la ligne */
+function equilibrerTuiles() {
+  var t = Array.prototype.filter.call(document.querySelectorAll(".boutons-haut .b-carre"), function (e) { return !e.hidden; });
+  t.forEach(function (e) { e.classList.remove("pleine"); });
+  if (t.length % 2) t[t.length - 1].classList.add("pleine");
+}
 function majVisio() {
   var a = $("b-visio");
-  if (visio && visio.lien) {
+  if (VISIO_AFFICHEE && visio && visio.lien) {
     a.href = visio.lien; a.hidden = false;
     $("visio-nom").textContent = insecable("APPELER " + (visio.nom || "").toUpperCase()).trim();
   } else a.hidden = true;
+  equilibrerTuiles();
 }
 $("b-visio").addEventListener("click", function () {
   /* le lien s'ouvre (application Meet) et, en même temps, la personne est prévenue par e-mail */
@@ -1450,6 +1460,7 @@ function majBoutonMails() {
   b.hidden = !jetonMail();
   var n = mails.filter(function (m) { return m.nonLu; }).length;
   p.hidden = !n; p.textContent = n;
+  equilibrerTuiles();
 }
 function chargerMails() {
   if (!jetonMail()) { majBoutonMails(); return Promise.resolve(); }
