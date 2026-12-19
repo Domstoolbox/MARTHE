@@ -23,10 +23,14 @@
     padding: env(safe-area-inset-top) env(safe-area-inset-right) env(safe-area-inset-bottom) env(safe-area-inset-left);
     overflow: hidden;
     -webkit-user-select: none; user-select: none;
+    -webkit-hyphens: none; hyphens: none; overflow-wrap: normal; word-break: normal;
   }
   button, input, select, textarea { font-family: inherit; color: inherit; }
   button { border: none; cursor: pointer; background: none; }
   [hidden] { display: none !important; }
+  /* pas de mot seul sur une ligne, lignes équilibrées */
+  h2, .boite > div, .quand div, .rien, .aide, .tuile, .rdv span, #statut, button { text-wrap: balance; }
+  .details { text-wrap: pretty; }
 
   /* ---------- En-tête ---------- */
   header { display: flex; align-items: center; justify-content: space-between; padding: 1.2vh 2vw 0.6vh; gap: 2vw; }
@@ -287,7 +291,7 @@ function lireDate(s) { var p = s.split("-"); return new Date(+p[0], +p[1]-1, +p[
 function lundiDe(d) { var r = new Date(d.getFullYear(), d.getMonth(), d.getDate()); r.setDate(r.getDate() - (r.getDay()+6)%7); return r; }
 function plusJours(d, n) { var r = new Date(d.getFullYear(), d.getMonth(), d.getDate()); r.setDate(r.getDate()+n); return r; }
 function maj(s) { return s.charAt(0).toUpperCase() + s.slice(1); }
-function heureFr(h) { if (!h) return ""; var p = h.split(":"); return parseInt(p[0],10) + " h " + (p[1] || "00"); }
+function heureFr(h) { if (!h) return ""; var p = h.split(":"); return parseInt(p[0],10) + "\u00A0h\u00A0" + (p[1] || "00"); }
 /* « heure » = "14:45" ou "14:45-15:45" (début-fin). Accepte aussi 9h30, 9h30 à 10h30… */
 function hhmm(t) { var m = String(t || "").trim().match(/^(\d{1,2})\s*[:hH]\s*(\d{2})?$/); return m ? ("0" + m[1]).slice(-2) + ":" + (m[2] || "00") : ""; }
 function horaire(h) {
@@ -303,7 +307,18 @@ function dureeFr(n) {
   var h = Math.floor(n / 60), m = n % 60;
   return m ? h + " h " + ("0" + m).slice(-2) : h + (h > 1 ? " heures" : " heure");
 }
-function el(tag, classe, texte) { var e = document.createElement(tag); if (classe) e.className = classe; if (texte != null) e.textContent = texte; return e; }
+function el(tag, classe, texte) { var e = document.createElement(tag); if (classe) e.className = classe; if (texte != null) e.textContent = insecable(texte); return e; }
+/* Espaces insécables : « ? » « : » « ! » restent collés au mot, les petits mots restent avec le suivant,
+   et le dernier mot ne se retrouve jamais seul sur une ligne. */
+function insecable(t) {
+  t = String(t);
+  if (t.indexOf("\n") >= 0) return t.split("\n").map(insecable).join("\n");
+  t = t.replace(/ ([:;!?»)])/g, "\u00A0$1").replace(/([«(]) /g, "$1\u00A0");
+  t = t.replace(/(^|[\s\u00A0])(à|a|de|du|le|la|les|un|une|et|en|ou|ton|ta|tes|mon|ma|au|aux|pour|par|sur|avec|chez|l'|d'|✔|✖|🏠|🚗|✉️|👥|🔒|🔑|✏️|🗑) /gi, "$1$2\u00A0");
+  var m = t.match(/^([\s\S]*\S) (\S{1,12})$/);
+  if (m && m[1].split(" ").length >= 2) t = m[1] + "\u00A0" + m[2];
+  return t;
+}
 function stocker(k, v) { try { v == null ? localStorage.removeItem(k) : localStorage.setItem(k, v); } catch (e) {} }
 function lire(k) { try { return localStorage.getItem(k); } catch (e) { return null; } }
 function trier(l) { return l.slice().sort(function (a, b) { return (a.date + (a.heure || "99")).localeCompare(b.date + (b.heure || "99")); }); }
@@ -355,7 +370,7 @@ function enregistrer(demande) {
 
 var minuterieStatut;
 function statut(texte, genre, duree) {
-  var s = $("statut"); s.textContent = texte; s.className = "visible " + (genre || "");
+  var s = $("statut"); s.textContent = insecable(texte); s.className = "visible " + (genre || "");
   clearTimeout(minuterieStatut);
   if (genre) minuterieStatut = setTimeout(function () { s.className = ""; }, duree || 2500);
 }
