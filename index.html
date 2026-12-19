@@ -517,12 +517,14 @@
   #message.pm-fini .gros-bouton { max-width: 700px; }
   /* téléphone : un jour passé tient sur UNE ligne étroite (date barrée d'un trait + rendez-vous en abrégé) */
   @media (max-width: 600px), (max-height: 500px) {
-    .jour.passe { display: flex !important; flex-direction: row !important; align-items: center; margin-bottom: 5px; border-width: 2px; border-radius: 10px; min-height: 0; }
+    .jour.passe { display: flex !important; flex-direction: row !important; flex-wrap: wrap !important; align-items: center; margin-bottom: 5px; border-width: 2px; border-radius: 10px; min-height: 0; }
     .jour.passe .jour-tete { flex: 0 0 auto !important; width: auto !important; justify-content: flex-start !important; flex-wrap: nowrap !important;
       border: none !important; border-radius: 9px; padding: 6px 10px; gap: 0 5px; background: transparent; }
-    .jour.passe .jour-nom, .jour.passe .jour-num, .jour.passe .jour-mois { font-size: 14px !important; line-height: 1.2; }
-    .jour.passe .jour-tete::after { top: 50%; bottom: auto; height: 3px; left: 8px; right: 8px; margin-top: -1px; background: #3A3A3A; }
-    .jour.passe .liste { flex: 1 1 0 !important; min-width: 0; flex-direction: row !important; flex-wrap: wrap; justify-content: flex-end;
+    .jour.passe .jour-nom, .jour.passe .jour-num, .jour.passe .jour-mois { font-size: 15px !important; line-height: 1.2; color: #3E3A33 !important; }
+    .jour.passe .jour-tete > * { opacity: 0.85 !important; }
+    /* trait fin, un peu au-dessus du milieu des lettres : le jour reste lisible */
+    .jour.passe .jour-tete::after { top: 52%; bottom: auto; height: 1.5px; left: 8px; right: 8px; margin-top: -1px; background: #1A1A1A; }
+    .jour.passe .liste { flex: 1 1 auto !important; min-width: 0; flex-direction: row !important; flex-wrap: wrap; justify-content: flex-end;
       gap: 4px; padding: 4px 8px 4px 0; }
     .jour.passe .rien { display: none; }
     .jour.passe .rdv { width: auto !important; flex-direction: row !important; gap: 6px !important; padding: 2px 8px !important;
