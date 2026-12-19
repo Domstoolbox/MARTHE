@@ -1060,6 +1060,11 @@ function ouvrirMessage(c, idReponse) {
   /* la zone de texte à gauche, le bouton ENVOYER à droite */
   var corps = el("div", "pm-corps");
   var zone = el("textarea"); zone.placeholder = "Écris ton message ici…"; zone.style.borderColor = coul;
+  /* brouillon : le texte est gardé sur l'iPad à chaque lettre tapée, et retrouvé à la prochaine ouverture
+     pour la même personne (fenêtre fermée par erreur, iPad éteint, page rechargée…) */
+  var cleBrouillon = "marthe_brouillon_" + (idReponse ? "reponse_" + idReponse : c.id);
+  zone.value = lire(cleBrouillon) || "";
+  zone.addEventListener("input", function () { stocker(cleBrouillon, zone.value ? zone.value : null); });
   var bEnv = el("button", "pm-envoyer", "ENVOYER");
   corps.appendChild(zone); corps.appendChild(bEnv); m.appendChild(corps);
   var info = el("div", "pm-info", ""); m.appendChild(info);
@@ -1075,6 +1080,7 @@ function ouvrirMessage(c, idReponse) {
     appelScript(idReponse ? { action: "repondre", id: idReponse, texte: texte, jeton: jetonMail() }
                           : { action: "message", contact: c.id, texte: texte })
       .then(function () {
+        stocker(cleBrouillon, null);   /* message parti : on efface le brouillon */
         zone.blur();
         m.innerHTML = ""; m.className = "pm pm-fini";
         m.appendChild(el("div", "envoye", "✔ Ton message a bien été envoyé."));
@@ -1089,7 +1095,10 @@ function ouvrirMessage(c, idReponse) {
   });
   $("fen-message").classList.add("ouverte");
   caleAuDessusDuClavier();
-  setTimeout(function () { zone.focus(); }, 50);
+  setTimeout(function () {
+    zone.focus();
+    var n = zone.value.length; try { zone.setSelectionRange(n, n); } catch (e) {}   /* curseur à la fin du texte retrouvé */
+  }, 50);
 }
 
 /* La fenêtre du message occupe exactement la partie visible de l'écran : quand le clavier de l'iPad
