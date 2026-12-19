@@ -211,7 +211,7 @@
 
   /* ---------- La semaine ---------- */
   #semaine { flex: 1; min-height: 0; display: grid; grid-template-columns: repeat(7, minmax(0, 1fr)); gap: 0.6vw; padding: 0 1.4vw 1.4vh; }
-  .jour { background: #FFF; border-radius: 16px; border: 3px solid #E2DCCF; display: flex; flex-direction: column; min-height: 0; overflow: hidden; }
+  .jour { background: #FFF; border-radius: 16px; border: 3px solid #222; display: flex; flex-direction: column; min-height: 0; overflow: hidden; }
   .jour-tete { text-align: center; padding: 1vh 0.4vw; border-bottom: 3px solid #E2DCCF; background: #FBF9F4; }
   .jour-nom { font-size: clamp(14px, 1.7vw, 22px); font-weight: 800; letter-spacing: 0.04em; }
   .jour-num { font-size: clamp(30px, 4.2vw, 54px); font-weight: 800; line-height: 1.05; }
@@ -233,7 +233,7 @@
   .jour.auj { border: 5px solid #0D3B66; box-shadow: 0 6px 18px rgba(13,59,102,0.25); }
   .jour.auj .jour-tete { background: #0D3B66; color: #FFF; border-bottom-color: #0D3B66; }
   .jour.auj .jour-mois { color: #D6E4F2; }
-  .jour.passe { background: #EEEBE4; }
+  .jour.passe { background: #EEEBE4; border-color: #BDB6A8; }
   .jour.passe .liste { opacity: 0.45; }
   /* jour passé : la date est barrée d'une grande croix, comme sur un calendrier papier */
   .jour.passe .jour-tete { position: relative; }
