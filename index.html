@@ -444,7 +444,7 @@
     .urgences { gap: 6px; } .urgence .u-nom { font-size: 12px; } .urgence .u-num { font-size: 24px; }
     .tel-boite .sep { font-size: 15px; }
     .grille-tuiles { grid-template-columns: repeat(2, 1fr); gap: 10px; }
-    .tuile { font-size: 24px; min-height: 80px; border-radius: 18px; }
+    .tuile { font-size: 28px; min-height: 15vh; border-radius: 18px; }
     .message h2.titre-pour { font-size: 34px; }
     .message textarea { font-size: 20px; min-height: 140px; }
     .message .actions button { font-size: 22px; padding: 12px; }
@@ -548,6 +548,16 @@
   .tel-ligne { display: grid !important; grid-template-columns: minmax(0, 1fr) auto; align-items: center; column-gap: 12px; flex-wrap: nowrap !important; }
   .tel-ligne .t-nom { white-space: normal; text-wrap: balance; line-height: 1.1; overflow-wrap: normal; word-break: normal; min-width: 0; }
   .tel-ligne .t-num { white-space: nowrap; text-align: right; }
+  /* toutes les fenêtres occupent tout l'écran : l'agenda n'est plus visible derrière */
+  .voile { background: #FFF !important; padding: 0 !important; align-items: stretch !important; justify-content: stretch !important; }
+  .voile > .boite { width: 100% !important; max-width: none !important; height: 100% !important; max-height: none !important;
+    border: none !important; border-radius: 0 !important; justify-content: center;
+    padding: max(2vh, env(safe-area-inset-top)) max(6vw, env(safe-area-inset-right)) max(2vh, env(safe-area-inset-bottom)) max(6vw, env(safe-area-inset-left)) !important; }
+  .voile > .boite.formulaire { justify-content: flex-start; }
+  .voile > .boite > .gros-bouton, .voile > .boite > .rangee, .voile > .boite > .grille-tuiles,
+  .voile > .boite > .tel-ligne, .voile > .boite > .urgences, .voile > .boite > .mail-ligne, .voile > .boite > .mail-edit,
+  .voile > .boite > .medocs, .voile > .boite > .msg-jour, .voile > .boite > .quand, .voile > .boite > .lieu, .voile > .boite > .l-corps,
+  .voile > .boite > .l-photo { max-width: 1000px; margin-left: auto; margin-right: auto; }
 </style>
 </head>
 <body>
