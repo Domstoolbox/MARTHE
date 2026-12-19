@@ -33,7 +33,7 @@
   .details { text-wrap: pretty; }
 
   /* ---------- En-tête ---------- */
-  header { display: flex; align-items: center; justify-content: space-between; padding: 1.2vh 2vw 0.6vh; gap: 2vw; }
+  header { display: flex; align-items: center; justify-content: space-between; padding: 0.6vh 2vw 0.6vh; column-gap: 2vw; row-gap: 0.4vh; }
   .aujourdhui { font-size: clamp(19px, 2.5vw, 36px); font-weight: 700; white-space: nowrap; }
   .aujourdhui small { display: block; font-size: 0.5em; font-weight: 600; color: #6B6458; text-transform: uppercase; letter-spacing: 0.06em; }
   .droite { display: flex; align-items: center; gap: 1.5vw; }
@@ -42,7 +42,7 @@
   body.edition #roue { display: none; }
 
   header { flex-wrap: wrap; }
-  .boutons-haut { order: 3; flex-basis: 100%; display: flex; gap: 1vw; justify-content: center; align-items: stretch; min-width: 0; margin-top: 0.4vh; }
+  .boutons-haut { order: 3; flex-basis: 100%; display: flex; gap: 1vw; justify-content: center; align-items: stretch; min-width: 0; margin-top: 0; }
   .b-carre { flex: 1 1 0; min-width: 0; max-width: 240px; background: #0D3B66; color: #FFF; border-radius: 18px; padding: 0.6vh 0.8vw; text-decoration: none;
     display: flex; flex-direction: column; align-items: center; justify-content: center; font-weight: 900;
     font-size: clamp(13px, 1.45vw, 19px); white-space: nowrap; box-shadow: 0 4px 12px rgba(13,59,102,0.3); }
@@ -94,12 +94,13 @@
   #b-visio { background: #2E7D32; box-shadow: 0 4px 12px rgba(46,125,50,0.3); }
   .b-carre:active { transform: scale(0.96); }
   /* 4 couleurs franches, faciles à distinguer (pas d'orange à côté du rouge) */
+  /* couleurs faciles à nommer au téléphone : BLEU, VIOLET, ROSE, VERT */
   #b-message { background: #1565C0 !important; box-shadow: 0 4px 12px rgba(21,101,192,0.35); }
-  #b-mails { background: #6A1B9A !important; }
-  #b-tel { background: #263238 !important; box-shadow: 0 4px 12px rgba(0,0,0,0.3); }
-  #b-visio { background: #2E7D32 !important; }
+  #b-mails { background: #7B1FA2 !important; box-shadow: 0 4px 12px rgba(123,31,162,0.35); }
+  #b-tel { background: #E91E63 !important; box-shadow: 0 4px 12px rgba(233,30,99,0.35); }
+  #b-visio { background: #2E7D32 !important; box-shadow: 0 4px 12px rgba(46,125,50,0.35); }
   .b-carre { flex: 1 1 0 !important; max-width: none !important; min-height: clamp(52px, 8vh, 80px);
-    font-size: clamp(17px, 2.2vw, 30px) !important; font-weight: 900; letter-spacing: 0.01em; padding: 0.6vh 0.6vw !important; }
+    font-size: clamp(15px, 1.8vw, 24px) !important; font-weight: 900; letter-spacing: 0.01em; padding: 0.6vh 0.6vw !important; }
 
   /* ---------- Fenêtre message ---------- */
   .voile.haut { align-items: flex-start; padding-top: 3vh; }
@@ -344,7 +345,7 @@
     .ligne2 { flex-direction: column; }
     header { flex-wrap: wrap; }
     .boutons-haut { order: 3; flex-basis: 100%; max-width: none; margin-top: 0.8vh; }
-    .b-carre, #b-message { max-width: none !important; font-size: 2.7vw !important; }
+    .b-carre, #b-message { max-width: none !important; font-size: 2.3vw !important; }
   }
   .ct { display: none; }
 
@@ -364,7 +365,7 @@
     #roue { font-size: 24px; }
     .boutons-haut { order: 3; flex-basis: 100%; max-width: none; gap: 8px; margin-top: 4px; }
     .boutons-haut { display: grid; grid-template-columns: 1fr 1fr; gap: 8px; }
-    .b-carre, #b-message { max-width: none !important; font-size: 17px !important; padding: 8px 4px !important; border-radius: 14px; white-space: normal; text-align: center; line-height: 1.15; min-height: 58px; }
+    .b-carre, #b-message { max-width: none !important; font-size: 15px !important; padding: 8px 4px !important; border-radius: 14px; white-space: normal; text-align: center; line-height: 1.15; min-height: 58px; }
     .b-carre .gico { font-size: 28px; }
 
     #bandeau { margin: 0 8px 6px; padding: 8px; gap: 6px; font-size: 15px; }
