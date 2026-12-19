@@ -190,6 +190,7 @@
   .boite { background: #FFF; border-radius: 28px; border: 8px solid var(--coul, #1A1A1A);
     width: 100%; max-width: 900px; max-height: 100%; overflow-y: auto; -webkit-overflow-scrolling: touch;
     padding: 2.5vh 4vw; text-align: center; display: flex; flex-direction: column; align-items: center; gap: 1.2vh; }
+  .boite.sans-defil { overflow: hidden; }
   .boite .ico { font-size: min(12vw, 13vh, 140px); line-height: 1; }
   .boite .type { font-size: min(5vw, 6vh, 60px); font-weight: 900; color: var(--coul); line-height: 1.1; }
   .boite .type { white-space: nowrap; max-width: 100%; }
@@ -573,11 +574,17 @@ function ouvrirDetail(r) {
 
 /* Les fenêtres de Marthe ne doivent jamais défiler : on réduit tout le contenu jusqu'à ce qu'il tienne. */
 function tenirSansDefiler(boite) {
-  var enfants = Array.prototype.slice.call(boite.children);
-  function zoom(z) { enfants.forEach(function (c) { c.style.zoom = z; }); }
-  zoom(1);
-  for (var z = 1; boite.scrollHeight > boite.clientHeight + 1 && z > 0.4; z -= 0.04) zoom(z.toFixed(2));
-  boite.scrollTop = 0;
+  boite.classList.add("sans-defil");
+  function ajuster() {
+    var enfants = Array.prototype.slice.call(boite.children);
+    function zoom(z) { enfants.forEach(function (c) { c.style.zoom = z; }); }
+    zoom(1);
+    for (var z = 1; boite.scrollHeight > boite.clientHeight && z > 0.4; z -= 0.03) zoom(z.toFixed(2));
+    boite.scrollTop = 0;
+  }
+  ajuster();
+  setTimeout(ajuster, 150);   /* une seconde fois, quand polices et emojis sont affichés */
+  if (document.fonts && document.fonts.ready) document.fonts.ready.then(ajuster);
 }
 function retenirFenetres() {
   ["boite", "jour", "tel", "tuiles", "message"].forEach(function (id) {
@@ -922,7 +929,7 @@ function ouvrirJour(k) {
   var f = el("button", "gros-bouton", "FERMER"); f.addEventListener("click", fermerTout); b.appendChild(f);
   b.scrollTop = 0;
   $("fen-jour").classList.add("ouverte");
-  if (!edition) tenirSansDefiler(b);
+  if (!edition) tenirSansDefiler(b); else b.classList.remove("sans-defil");
 }
 
 function cocher(k, moment, pris) {
