@@ -746,7 +746,7 @@ function ouvrirForm(r, dateNeuve) {
 /* ===================== Envoyer un mail : choix de la personne ===================== */
 function ouvrirTuiles() {
   var t = $("tuiles"); t.innerHTML = "";
-  t.appendChild(el("h2", null, "À qui veux-tu écrire ?"));
+  t.appendChild(el("h2", null, "À qui veux-tu écrire un MAIL ?"));
   if (!contacts.length) t.appendChild(el("div", "vide", "Aucune personne pour l'instant."));
   var g = el("div", "grille-tuiles");
   contacts.forEach(function (c) {
