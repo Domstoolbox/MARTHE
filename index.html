@@ -146,6 +146,12 @@
   .medoc .m-etat { font-size: min(2.6vw, 3vh, 28px); font-weight: 800; color: #6B6458; }
   .medoc .m-case { font-size: min(6vw, 7vh, 64px); line-height: 1; }
   .medoc.pris { border-color: #2E7D32; background: #E8F5E9; }
+  .medoc.inactif { position: relative; background: #EEEBE4; border-color: #D6D0C4; cursor: default; }
+  .medoc.inactif > * { opacity: 0.45; }
+  .medoc.inactif::after { content: ""; position: absolute; top: 8px; left: 8px; right: 8px; bottom: 8px; pointer-events: none;
+    background:
+      linear-gradient(to top right, transparent calc(50% - 3px), #3A3A3A calc(50% - 3px), #3A3A3A calc(50% + 3px), transparent calc(50% + 3px)),
+      linear-gradient(to bottom right, transparent calc(50% - 3px), #3A3A3A calc(50% - 3px), #3A3A3A calc(50% + 3px), transparent calc(50% + 3px)); }
   .medoc.pris .m-etat { color: #1B5E20; }
   .medoc.lecture { cursor: default; }
   .medoc.lecture:not(.pris) { opacity: 0.6; }
@@ -1092,6 +1098,8 @@ $("b-contacts").addEventListener("click", ouvrirReglagesContacts);
 
 /* ===================== Fenêtre du jour : médicaments et message ===================== */
 var MOMENTS = [["matin", "MATIN"], ["midi", "MIDI"], ["soir", "SOIR"]];
+/* Moments où Marthe n'a PAS de médicament : la case est barrée et ne se coche pas */
+var SANS_MEDICAMENT = ["midi"];
 function ouvrirJour(k) {
   var d = lireDate(k), kAuj = cle(maintenant());
   var info = journees[k] || {};
@@ -1102,6 +1110,12 @@ function ouvrirJour(k) {
   if (k <= kAuj) {
     var g = el("div", "medocs");
     MOMENTS.forEach(function (m) {
+      if (SANS_MEDICAMENT.indexOf(m[0]) >= 0) {
+        var bx = el("div", "medoc inactif");
+        bx.appendChild(el("span", "m-nom", m[1]));
+        g.appendChild(bx);
+        return;
+      }
       var heure = info[m[0]], lecture = k !== kAuj;
       var bt = el("button", "medoc" + (heure ? " pris" : "") + (lecture ? " lecture" : ""));
       bt.appendChild(el("span", "m-case", heure ? "✅" : (lecture ? "✖" : "⬜")));
