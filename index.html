@@ -1305,6 +1305,7 @@ function ouvrirReglagesVisio() {
 $("b-reglvisio").addEventListener("click", ouvrirReglagesVisio);
 
 /* ===================== Mails reçus par Marthe ===================== */
+var erreurMails = "";
 function jetonMail() { return lire("marthe_jeton_mail") || ""; }
 function majBoutonMails() {
   var b = $("b-mails"), p = $("pastille");
@@ -1315,8 +1316,9 @@ function majBoutonMails() {
 function chargerMails() {
   if (!jetonMail()) { majBoutonMails(); return Promise.resolve(); }
   return appelScript({ action: "mails", jeton: jetonMail() })
-    .then(function (j) { mails = j.mails || []; stocker("marthe_mails", JSON.stringify(mails)); majBoutonMails(); })
+    .then(function (j) { erreurMails = ""; mails = j.mails || []; stocker("marthe_mails", JSON.stringify(mails)); majBoutonMails(); })
     .catch(function (e) {
+      erreurMails = messageErreur(e);
       if (e.message === "appareil non autorisé") { stocker("marthe_jeton_mail", null); mails = []; stocker("marthe_mails", null); }
       majBoutonMails();
     });
@@ -1330,7 +1332,8 @@ function quandFr(iso) {
 function ouvrirMails(sansRecharger) {
   var b = $("mails"); b.innerHTML = "";
   b.appendChild(el("h2", null, "📬 Tes mails"));
-  if (!mails.length) b.appendChild(el("div", "rien-jour", "Pas de mail pour l'instant."));
+  if (erreurMails) b.appendChild(el("div", "rate", "✖ Les mails n'ont pas pu être chargés (" + erreurMails + ")."));
+  else if (!mails.length) b.appendChild(el("div", "rien-jour", "Pas de mail pour l'instant."));
   mails.forEach(function (m) {
     var l = el("button", "mail-ligne" + (m.nonLu ? " non-lu" : ""));
     l.style.setProperty("--c", m.couleur || "#6A1B9A");
@@ -1490,8 +1493,25 @@ function ouvrirReglagesMails() {
           .catch(function (e) { statut("✖ " + messageErreur(e), "err", 6000); });
       });
     }
+    var bD = el("button", "b-annuler", "🔎 Diagnostic"); act.appendChild(bD);
     var bF = el("button", "b-annuler", "Fermer"); act.appendChild(bF); bF.addEventListener("click", fermerTout);
     f.appendChild(act);
+    var zoneD = el("div"); f.appendChild(zoneD);
+    bD.addEventListener("click", function () {
+      zoneD.innerHTML = ""; zoneD.appendChild(el("div", "aide", "Lecture de la boîte de Marthe…"));
+      appelScript({ action: "diagnosticMails", code: codeSaisi }).then(function (r) {
+        zoneD.innerHTML = "";
+        zoneD.appendChild(el("h2", null, "Derniers mails reçus par Marthe"));
+        if (!(r.diagnostic || []).length) zoneD.appendChild(el("p", null, "La boîte de réception est vide."));
+        (r.diagnostic || []).forEach(function (d) {
+          var l = el("div", "ligne-contact"); l.style.borderLeft = "10px solid " + (d.reconnu ? "#2E7D32" : "#C62828");
+          l.appendChild(el("div", null, (d.reconnu ? "✔ Affiché (" + d.reconnu + ")" : "✖ Caché : expéditeur absent de 👥 Contacts")));
+          var t = el("div", "aide"); t.textContent = d.date + " — " + d.de + " — " + (d.objet || "(sans objet)"); l.appendChild(t);
+          zoneD.appendChild(l);
+        });
+        zoneD.appendChild(el("p", "aide", "Pour afficher un mail caché, ajoutez exactement l'adresse de son expéditeur dans 👥 Contacts."));
+      }).catch(function (e) { zoneD.innerHTML = ""; zoneD.appendChild(el("p", "rate", "✖ " + messageErreur(e) + (e.message === "action inconnue" || e.message === "code incorrect" ? " — le script de la feuille n'est sans doute pas à jour (Nouvelle version)." : ""))); });
+    });
   }).catch(function (e) { f.lastChild.textContent = "✖ " + messageErreur(e); });
 }
 $("b-reglmails").addEventListener("click", ouvrirReglagesMails);
