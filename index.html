@@ -515,6 +515,23 @@
   #message.pm-fini { align-items: center; justify-content: center; gap: 4vh; padding: 4vh 8vw; }
   #message.pm-fini .envoye { font-size: clamp(28px, 5vw, 60px); font-weight: 900; color: #2E7D32; text-align: center; }
   #message.pm-fini .gros-bouton { max-width: 700px; }
+  /* téléphone : un jour passé tient sur UNE ligne étroite (date barrée d'un trait + rendez-vous en abrégé) */
+  @media (max-width: 600px), (max-height: 500px) {
+    .jour.passe { display: flex !important; flex-direction: row !important; align-items: center; margin-bottom: 5px; border-width: 2px; border-radius: 10px; min-height: 0; }
+    .jour.passe .jour-tete { flex: 0 0 auto !important; width: auto !important; justify-content: flex-start !important; flex-wrap: nowrap !important;
+      border: none !important; border-radius: 9px; padding: 6px 10px; gap: 0 5px; background: transparent; }
+    .jour.passe .jour-nom, .jour.passe .jour-num, .jour.passe .jour-mois { font-size: 14px !important; line-height: 1.2; }
+    .jour.passe .jour-tete::after { top: 50%; bottom: auto; height: 3px; left: 8px; right: 8px; margin-top: -1px; background: #3A3A3A; }
+    .jour.passe .liste { flex: 1 1 0 !important; min-width: 0; flex-direction: row !important; flex-wrap: wrap; justify-content: flex-end;
+      gap: 4px; padding: 4px 8px 4px 0; }
+    .jour.passe .rien { display: none; }
+    .jour.passe .rdv { width: auto !important; flex-direction: row !important; gap: 6px !important; padding: 2px 8px !important;
+      border-width: 2px !important; border-top-width: 2px !important; border-left-width: 2px !important; border-radius: 8px; }
+    .jour.passe .rdv > span { width: auto; height: auto !important; font-size: 13px !important; }
+    .jour.passe .rdv .c-duree, .jour.passe .rdv .c-lieu { display: none; }
+    body.edition .jour.passe .ajouter { display: none; }
+  }
+
   /* téléphone : zone de texte sur toute la largeur, petit bouton vert ENVOYER en bas à droite */
   @media (max-width: 600px) {
     #message.pm { gap: 8px; padding: 10px 12px 10px; }
