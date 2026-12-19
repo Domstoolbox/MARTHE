@@ -559,6 +559,21 @@
   .voile > .boite > .medocs, .voile > .boite > .msg-jour, .voile > .boite > .quand, .voile > .boite > .lieu, .voile > .boite > .l-corps,
   .voile > .boite > .l-photo { max-width: 1000px; margin-left: auto; margin-right: auto; }
   .jour.auj .rien { color: #D50000 !important; font-weight: 900; }
+  /* jour actuel : contour jaune orangé avec un « serpent » lumineux qui tourne et une lueur qui respire */
+  @property --ang { syntax: "<angle>"; inherits: false; initial-value: 0deg; }
+  .jour.auj {
+    border: 6px solid transparent !important;
+    background:
+      linear-gradient(#FFF, #FFF) padding-box,
+      conic-gradient(from var(--ang), #FFB300 0deg, #FF8F00 30deg, #FFF8E1 60deg, #FFB300 90deg,
+                     rgba(255,179,0,0.35) 150deg, rgba(255,179,0,0.35) 360deg) border-box !important;
+    animation: serpent 2.4s linear infinite, lueur 2.4s ease-in-out infinite;
+  }
+  @keyframes serpent { to { --ang: 360deg; } }
+  @keyframes lueur {
+    0%, 100% { box-shadow: 0 0 6px 1px rgba(255,160,0,0.35); }
+    50% { box-shadow: 0 0 22px 6px rgba(255,160,0,0.85); }
+  }
 </style>
 </head>
 <body>
