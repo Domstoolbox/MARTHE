@@ -41,7 +41,8 @@
   #roue { font-size: clamp(20px, 2.4vw, 30px); opacity: 0.35; padding: 6px; }
   body.edition #roue { display: none; }
 
-  .boutons-haut { flex: 1; display: flex; gap: 0.8vw; justify-content: center; align-items: stretch; min-width: 0; max-width: 720px; }
+  header { flex-wrap: wrap; }
+  .boutons-haut { order: 3; flex-basis: 100%; display: flex; gap: 1vw; justify-content: center; align-items: stretch; min-width: 0; margin-top: 0.4vh; }
   .b-carre { flex: 1 1 0; min-width: 0; max-width: 240px; background: #0D3B66; color: #FFF; border-radius: 18px; padding: 0.6vh 0.8vw; text-decoration: none;
     display: flex; flex-direction: column; align-items: center; justify-content: center; font-weight: 900;
     font-size: clamp(13px, 1.45vw, 19px); white-space: nowrap; box-shadow: 0 4px 12px rgba(13,59,102,0.3); }
@@ -92,7 +93,13 @@
   .b-repondre { background: #6A1B9A; color: #FFF; }
   #b-visio { background: #2E7D32; box-shadow: 0 4px 12px rgba(46,125,50,0.3); }
   .b-carre:active { transform: scale(0.96); }
-  #b-message { flex-grow: 1.4; max-width: 300px; }
+  /* 4 couleurs franches, faciles à distinguer (pas d'orange à côté du rouge) */
+  #b-message { background: #1565C0 !important; box-shadow: 0 4px 12px rgba(21,101,192,0.35); }
+  #b-mails { background: #6A1B9A !important; }
+  #b-tel { background: #263238 !important; box-shadow: 0 4px 12px rgba(0,0,0,0.3); }
+  #b-visio { background: #2E7D32 !important; }
+  .b-carre { flex: 1 1 0 !important; max-width: none !important; min-height: clamp(52px, 8vh, 80px);
+    font-size: clamp(17px, 2.2vw, 30px) !important; font-weight: 900; letter-spacing: 0.01em; padding: 0.6vh 0.6vw !important; }
 
   /* ---------- Fenêtre message ---------- */
   .voile.haut { align-items: flex-start; padding-top: 3vh; }
@@ -189,7 +196,10 @@
   nav button:active { background: #E8E2D6; }
   #centre { flex: 1; display: flex; align-items: center; justify-content: center;
     font-size: clamp(18px, 2.2vw, 28px); font-weight: 700; color: #4A453C; }
-  #retour { flex: 1; background: #D84315; border-color: #D84315; color: #FFF; }
+  #retour { flex: 1; background: #FFD600; border: 4px solid #1A1A1A !important; color: #1A1A1A; display: flex; flex-direction: column;
+    align-items: center; justify-content: center; line-height: 1.15; white-space: normal; padding: 0 1vw; }
+  #retour { font-size: clamp(17px, 2.1vw, 28px); font-weight: 900; letter-spacing: 0.02em; }
+  #centre { font-weight: 900 !important; color: #0D3B66 !important; letter-spacing: 0.03em; }
 
   /* ---------- La semaine ---------- */
   #semaine { flex: 1; min-height: 0; display: grid; grid-template-columns: repeat(7, minmax(0, 1fr)); gap: 0.6vw; padding: 0 1.4vw 1.4vh; }
@@ -197,9 +207,12 @@
   .jour-tete { text-align: center; padding: 1vh 0.4vw; border-bottom: 3px solid #E2DCCF; background: #FBF9F4; }
   .jour-nom { font-size: clamp(14px, 1.7vw, 22px); font-weight: 800; letter-spacing: 0.04em; }
   .jour-num { font-size: clamp(30px, 4.2vw, 54px); font-weight: 800; line-height: 1.05; }
-  .jour-mois { font-size: clamp(13px, 1.5vw, 19px); font-weight: 600; color: #6B6458; }
-  .badge-auj { display: inline-block; margin-top: 0.5vh; background: #FFF; color: #0D3B66;
+  .jour-mois { font-size: clamp(14px, 1.75vw, 23px); font-weight: 800; color: #3E3A33; letter-spacing: 0.02em; }
+  .badge-auj { display: inline-block; margin-top: 0.5vh; background: #D50000 !important; color: #FFF !important;
+    animation: clignote 1.3s ease-in-out infinite; font-size: clamp(12px, 1.3vw, 19px) !important; font-weight: 900 !important;
+    padding: 3px 6px !important; border: 2px solid #FFF; max-width: 100%; white-space: nowrap;
     font-size: clamp(11px, 1.2vw, 15px); font-weight: 800; padding: 2px 8px; border-radius: 8px; }
+  @keyframes clignote { 0%, 100% { opacity: 1; } 50% { opacity: 0.25; } }
   .jour.auj { border: 5px solid #0D3B66; box-shadow: 0 6px 18px rgba(13,59,102,0.25); }
   .jour.auj .jour-tete { background: #0D3B66; color: #FFF; border-bottom-color: #0D3B66; }
   .jour.auj .jour-mois { color: #D6E4F2; }
@@ -301,7 +314,7 @@
     .jour { flex-direction: row; }
     .jour-tete { width: 22vw; flex: none; border-bottom: none; border-right: 3px solid #E2DCCF; display: flex; flex-direction: column; justify-content: center; }
     .jour.auj .jour-tete { border-right-color: #0D3B66; }
-    .jour-nom { font-size: 2.7vw; } .jour-num { font-size: 4.6vw; line-height: 1; } .jour-mois { font-size: 2.2vw; }
+    .jour-nom { font-size: 2.7vw; } .jour-num { font-size: 4.6vw; line-height: 1; } .jour-mois { font-size: 2.4vw; }
     .jour-tete { padding: 0.5vh 0.4vw; display: block !important; }
     .jour-tete > div { display: block; }
     .jour-tete .jour-num, .jour-tete .jour-mois { display: inline; }
@@ -310,7 +323,7 @@
     .rdv .fin { font-size: 1.9vw; flex-basis: auto; }
     .rdv span { line-height: 1.1; }
     .liste { padding: 0.5vh 1vw; }
-    .badge-auj { font-size: 2vw; }
+    .badge-auj { font-size: 2.2vw !important; }
     .liste { flex-direction: row; overflow-x: auto; overflow-y: hidden; align-items: stretch; padding: 0.6vh 1vw; gap: 1.2vw; }
     .rien { align-self: center; padding: 0 2vw; font-size: 2.6vw; }
     .liste { overflow: hidden; }
@@ -322,7 +335,7 @@
     .ligne2 { flex-direction: column; }
     header { flex-wrap: wrap; }
     .boutons-haut { order: 3; flex-basis: 100%; max-width: none; margin-top: 0.8vh; }
-    .b-carre, #b-message { max-width: none; font-size: 2.4vw; } .b-carre .gico { font-size: 5vw; }
+    .b-carre, #b-message { max-width: none !important; font-size: 2.7vw !important; }
   }
   .ct { display: none; }
 
@@ -341,14 +354,16 @@
     .horloge { font-size: 28px; }
     #roue { font-size: 24px; }
     .boutons-haut { order: 3; flex-basis: 100%; max-width: none; gap: 8px; margin-top: 4px; }
-    .b-carre, #b-message { max-width: none; font-size: 13px; padding: 8px 4px; border-radius: 14px; white-space: normal; text-align: center; line-height: 1.15; }
+    .boutons-haut { display: grid; grid-template-columns: 1fr 1fr; gap: 8px; }
+    .b-carre, #b-message { max-width: none !important; font-size: 17px !important; padding: 8px 4px !important; border-radius: 14px; white-space: normal; text-align: center; line-height: 1.15; min-height: 58px; }
     .b-carre .gico { font-size: 28px; }
 
     #bandeau { margin: 0 8px 6px; padding: 8px; gap: 6px; font-size: 15px; }
     #bandeau .titre { flex-basis: 100%; }
     #bandeau button { font-size: 14px; padding: 7px 9px; }
 
-    nav { height: auto; padding: 6px 12px 10px; gap: 8px; }
+    nav { height: auto; padding: 6px 12px 10px; gap: 8px; flex-wrap: wrap; }
+    #retour { order: 3; flex-basis: 100%; padding: 10px; font-size: 18px; }
     nav button { font-size: 17px; padding: 10px 14px; border-radius: 12px; min-height: 48px; }
     #centre { font-size: 17px; }
 
@@ -356,8 +371,8 @@
     .jour { display: block; margin-bottom: 10px; border-radius: 14px; overflow: visible; }
     .jour-tete { width: auto; display: flex; flex-direction: row; flex-wrap: wrap; align-items: baseline; justify-content: flex-start; gap: 4px 10px;
       text-align: left; padding: 10px 14px; border-right: none !important; border-bottom: 3px solid #E2DCCF; border-radius: 11px 11px 0 0; }
-    .jour-nom { font-size: 18px; } .jour-num { font-size: 26px; line-height: 1; } .jour-mois { font-size: 18px; }
-    .badge-auj, .badge-msg { font-size: 13px; margin-top: 0; }
+    .jour-nom { font-size: 19px; } .jour-num { font-size: 28px; line-height: 1; } .jour-mois { font-size: 19px; }
+    .badge-auj { font-size: 15px !important; margin-top: 0; }
     .liste { display: flex; flex-direction: column; overflow: visible; padding: 10px; gap: 10px; }
     .rien { align-self: flex-start; padding: 0 4px; font-size: 16px; }
     .rdv { width: 100%; min-width: 0; flex: none; display: grid; grid-template-columns: auto 1fr; align-items: center;
@@ -433,10 +448,10 @@
 <header>
   <div class="aujourdhui"><small>Aujourd'hui, nous sommes</small><span id="dateJour"></span></div>
   <div class="boutons-haut">
-    <button id="b-message" class="b-carre"><span class="gico">✉️</span><span>ENVOYER UN MAIL</span></button>
-    <button id="b-tel" class="b-carre"><span class="gico">📞</span><span>NUMÉROS</span></button>
-    <button id="b-mails" class="b-carre" hidden><span class="gico">📬</span><span>MES MAILS</span><span id="pastille" class="pastille" hidden></span></button>
-    <a id="b-visio" class="b-carre" target="_blank" rel="noopener" hidden><span class="gico">📹</span><span id="visio-nom">APPELER</span></a>
+    <button id="b-message" class="b-carre"><span>ENVOYER UN MAIL</span></button>
+    <button id="b-mails" class="b-carre" hidden><span>LIRE MES MAILS</span><span id="pastille" class="pastille" hidden></span></button>
+    <button id="b-tel" class="b-carre"><span>NUMÉROS DE TÉLÉPHONE</span></button>
+    <a id="b-visio" class="b-carre" target="_blank" rel="noopener" hidden><span id="visio-nom">APPELER</span></a>
   </div>
   <div class="droite">
     <div class="horloge" id="horloge"></div>
@@ -456,8 +471,8 @@
 
 <nav>
   <button id="avant">◀ <span class="lg">Semaine d'avant</span><span class="ct">Avant</span></button>
-  <div id="centre">Cette semaine</div>
-  <button id="retour" hidden>↩ <span class="lg">Revenir à aujourd'hui</span><span class="ct">Aujourd'hui</span></button>
+  <div id="centre">CETTE SEMAINE</div>
+  <button id="retour" hidden>REVENIR À CETTE SEMAINE</button>
   <button id="apres"><span class="lg">Semaine d'après</span><span class="ct">Après</span> ▶</button>
 </nav>
 
@@ -653,9 +668,8 @@ function afficher() {
     var tete = el("div", "jour-tete");
     tete.appendChild(el("div", "jour-nom", JOURS[d.getDay()].toUpperCase()));
     tete.appendChild(el("div", "jour-num", d.getDate()));
-    tete.appendChild(el("div", "jour-mois", MOIS[d.getMonth()]));
+    tete.appendChild(el("div", "jour-mois", MOIS[d.getMonth()].toUpperCase()));
     if (k === kAuj) tete.appendChild(el("div", "badge-auj", "AUJOURD'HUI"));
-    if (journees[k] && journees[k].message) tete.appendChild(el("div", "badge-msg", "💌 Message"));
     tete.addEventListener("click", (function (date) { return function () { ouvrirJour(date); }; })(k));
     col.appendChild(tete);
 
@@ -1544,8 +1558,8 @@ function ouvrirReglagesMails() {
 $("b-reglmails").addEventListener("click", ouvrirReglagesMails);
 
 /* ===================== Navigation ===================== */
-$("avant").addEventListener("click", function () { decalage--; afficher(); });
-$("apres").addEventListener("click", function () { decalage++; afficher(); });
+$("avant").addEventListener("click", function () { decalage--; afficher(); relancer(); });
+$("apres").addEventListener("click", function () { decalage++; afficher(); relancer(); });
 $("retour").addEventListener("click", function () { decalage = 0; afficher(); });
 
 /* ===================== Horloge, minuit, retours automatiques ===================== */
@@ -1560,7 +1574,7 @@ function relancer() {
   minuterie = setTimeout(function () {
     if (edition) verrouiller();
     else { fermerTout(); if (decalage !== 0) { decalage = 0; afficher(); } }
-  }, (edition ? 10 : 3) * 60000);
+  }, (edition ? 10 * 60 : decalage !== 0 ? 60 : 3 * 60) * 1000);
 }
 ["touchstart", "click", "keydown"].forEach(function (ev) { document.addEventListener(ev, relancer, { passive: true }); });
 relancer();
