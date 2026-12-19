@@ -753,14 +753,44 @@ function appelScript(demande) {
 function recevoirEtat(j) {
   if (j.types) { appliquerTypes(j.types); stocker("marthe_types", JSON.stringify(j.types)); }
   if (j.contacts) { contacts = j.contacts; stocker("marthe_contacts", JSON.stringify(contacts)); }
-  if (j.journees) { journees = j.journees; stocker("marthe_journees", JSON.stringify(journees)); }
+  if (j.journees) { journees = j.journees; appliquerAttente(); stocker("marthe_journees", JSON.stringify(journees)); }
   if (j.telephones) { telephones = j.telephones; stocker("marthe_tels", JSON.stringify(telephones)); }
   if ("visio" in j) { visio = j.visio; stocker("marthe_visio", JSON.stringify(visio)); majVisio(); }
   if (j.rendezVous) recevoir(j.rendezVous); else afficher();
 }
+/* ===================== Sans internet : file d'attente =====================
+   Ce qui n'a pas pu partir (cases cochées, messages) est gardé dans l'iPad
+   et envoyé tout seul dès qu'internet revient. */
+function horsLigne(e) { return !navigator.onLine || /fetch|Load failed|NetworkError|network/i.test(e && e.message || ""); }
+function attente() { try { return JSON.parse(lire("marthe_attente") || "[]") || []; } catch (e) { return []; } }
+function mettreEnAttente(d) { var a = attente(); a.push(d); stocker("marthe_attente", JSON.stringify(a)); }
+var videEnCours = null;
+function viderAttente() {
+  if (videEnCours) return videEnCours;
+  videEnCours = (function suivant() {
+    var a = attente();
+    if (!a.length) return Promise.resolve();
+    return appelScript(a[0]).then(function () { retirerPremier(); return suivant(); }, function (e) {
+      if (horsLigne(e)) throw e;          /* toujours pas d'internet : on réessaiera plus tard */
+      retirerPremier(); return suivant(); /* refusé par le script (ex. jour passé) : on l'abandonne */
+    });
+  })().then(function () { videEnCours = null; }, function () { videEnCours = null; });
+  return videEnCours;
+}
+function retirerPremier() { var a = attente(); a.shift(); stocker("marthe_attente", JSON.stringify(a)); }
+/* les cases cochées pas encore envoyées restent visibles même quand l'agenda se recharge */
+function appliquerAttente() {
+  attente().forEach(function (d) {
+    if (d.action !== "prise") return;
+    var j = journees[d.date] = journees[d.date] || { matin: "", midi: "", soir: "", message: "" };
+    j[d.moment] = d.pris ? (d.heure || "00:00") : "";
+  });
+}
+window.addEventListener("online", function () { charger(); });
+
 function charger() {
   chargerMails();
-  return appelScript(null).then(recevoirEtat)
+  return viderAttente().then(function () { return appelScript(null); }).then(recevoirEtat)
     .catch(function () { /* pas d'internet : on garde ce qu'on a */ });
 }
 
@@ -1147,7 +1177,17 @@ function ouvrirMessage(c, idReponse) {
         var f = el("button", "gros-bouton", "FERMER"); f.addEventListener("click", fermerTout); m.appendChild(f);
         setTimeout(function () { if ($("fen-message").classList.contains("ouverte")) fermerTout(); }, 6000);
       })
-      .catch(function () {
+      .catch(function (e) {
+        if (horsLigne(e)) {   /* pas d'internet : le message partira tout seul plus tard */
+          mettreEnAttente(idReponse ? { action: "repondre", id: idReponse, texte: texte, jeton: jetonMail() }
+                                    : { action: "message", contact: c.id, texte: texte });
+          stocker(cleBrouillon, null); zone.blur();
+          m.innerHTML = ""; m.className = "pm pm-fini";
+          m.appendChild(el("div", "envoye", "✔ Ton message est prêt. Il partira tout seul dès qu'internet reviendra."));
+          var f2 = el("button", "gros-bouton", "FERMER"); f2.addEventListener("click", fermerTout); m.appendChild(f2);
+          setTimeout(function () { if ($("fen-message").classList.contains("ouverte")) fermerTout(); }, 8000);
+          return;
+        }
         bEnv.disabled = false; bEnv.classList.remove("envoi"); bEnv.textContent = "ENVOYER";
         bAnn.style.visibility = "visible";
         info.textContent = "✖ Le message n'est pas parti. Vérifie internet et réessaie.";
@@ -1304,18 +1344,14 @@ function ouvrirJour(k) {
 }
 
 function cocher(k, moment, pris) {
-  var avant = journees[k] ? JSON.parse(JSON.stringify(journees[k])) : null;
-  var n = maintenant();
+  var n = maintenant(), h = ("0" + n.getHours()).slice(-2) + ":" + ("0" + n.getMinutes()).slice(-2);
   journees[k] = journees[k] || { matin: "", midi: "", soir: "", message: "" };
-  journees[k][moment] = pris ? ("0" + n.getHours()).slice(-2) + ":" + ("0" + n.getMinutes()).slice(-2) : "";
-  ouvrirJour(k);
-  appelScript({ action: "prise", date: k, moment: moment, pris: pris })
-    .then(function (j) { if (j.journees) { journees = j.journees; stocker("marthe_journees", JSON.stringify(journees)); } })
-    .catch(function (e) {
-      if (avant) journees[k] = avant; else delete journees[k];
-      if ($("fen-jour").classList.contains("ouverte")) ouvrirJour(k);
-      statut("✖ Pas enregistré : " + messageErreur(e), "err", 6000);
-    });
+  journees[k][moment] = pris ? h : "";
+  stocker("marthe_journees", JSON.stringify(journees));
+  ouvrirJour(k); majRappel();
+  /* gardé dans l'iPad puis envoyé ; sans internet, il partira dès qu'internet revient */
+  mettreEnAttente({ action: "prise", date: k, moment: moment, pris: pris, heure: h });
+  viderAttente();
 }
 
 /* ===================== Numéros de téléphone ===================== */
@@ -1842,6 +1878,7 @@ try { donnees = JSON.parse(lire("marthe_cache") || "[]"); } catch (e) { donnees 
 try { contacts = JSON.parse(lire("marthe_contacts") || "[]"); } catch (e) { contacts = []; }
 try { appliquerTypes(JSON.parse(lire("marthe_types") || "[]")); } catch (e) {}
 try { journees = JSON.parse(lire("marthe_journees") || "{}") || {}; } catch (e) { journees = {}; }
+appliquerAttente();
 try { telephones = JSON.parse(lire("marthe_tels") || "[]"); } catch (e) { telephones = []; }
 try { visio = JSON.parse(lire("marthe_visio") || "null"); } catch (e) { visio = null; }
 majVisio();
@@ -1849,6 +1886,8 @@ try { mails = JSON.parse(lire("marthe_mails") || "[]") || []; } catch (e) { mail
 majBoutonMails();
 afficher();
 charger();
+/* la page elle-même est gardée dans l'iPad : l'agenda s'ouvre même sans internet */
+if ("serviceWorker" in navigator) navigator.serviceWorker.register("sw.js").catch(function () {});
 </script>
 </body>
 </html>
