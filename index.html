@@ -1071,6 +1071,7 @@ function ouvrirMessage(c, idReponse) {
     bEnv.disabled = true; info.textContent = "";
     bEnv.textContent = ""; bEnv.appendChild(el("span", null, "ENVOI")); bEnv.appendChild(el("span", null, "EN COURS"));
     bEnv.classList.add("envoi");
+    bAnn.style.visibility = "hidden";   /* pendant l'envoi, pas de bouton Annuler */
     appelScript(idReponse ? { action: "repondre", id: idReponse, texte: texte, jeton: jetonMail() }
                           : { action: "message", contact: c.id, texte: texte })
       .then(function () {
@@ -1082,6 +1083,7 @@ function ouvrirMessage(c, idReponse) {
       })
       .catch(function () {
         bEnv.disabled = false; bEnv.classList.remove("envoi"); bEnv.textContent = "ENVOYER";
+        bAnn.style.visibility = "visible";
         info.textContent = "✖ Le message n'est pas parti. Vérifie internet et réessaie.";
       });
   });
