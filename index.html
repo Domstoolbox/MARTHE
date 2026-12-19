@@ -494,6 +494,30 @@
     .rdv .c-duree { font-size: 16px; } .rdv .c-lieu { font-size: 17px; }
     .rdv .c-type, .rdv .c-heure { height: 28px; } .rdv .c-duree, .rdv .c-lieu { height: 20px; }
   }
+  /* =====================================================================
+     FENÊTRE « MESSAGE POUR … » : plein écran, calée au-dessus du clavier
+     ===================================================================== */
+  .voile.plein-msg { padding: 0; background: #FFF; align-items: stretch; justify-content: stretch; z-index: 40; bottom: auto; }
+  #message.pm { width: 100%; height: 100%; display: flex; flex-direction: column; gap: 10px;
+    padding: max(10px, env(safe-area-inset-top)) max(16px, env(safe-area-inset-right)) 12px max(16px, env(safe-area-inset-left)); }
+  .pm-haut { display: flex; align-items: center; gap: 14px; flex: none; }
+  .pm-titre { flex: 1; min-width: 0; font-size: clamp(20px, 2.6vw, 32px); font-weight: 900; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+  .pm-annuler { flex: none; background: #E2DCCF; border-radius: 14px; padding: 10px 22px; font-size: clamp(17px, 2vw, 24px); font-weight: 800; }
+  .pm-corps { flex: 1; min-height: 0; display: flex; gap: 14px; }
+  .pm-corps textarea { flex: 1; min-width: 0; height: 100%; resize: none; border: 4px solid; border-radius: 16px;
+    padding: 12px 14px; font-size: clamp(19px, 2.1vw, 26px); line-height: 1.35; -webkit-user-select: text; user-select: text; }
+  .pm-envoyer { flex: none; width: clamp(130px, 18vw, 240px); background: #2E7D32; color: #FFF; border-radius: 18px;
+    font-size: clamp(20px, 2.6vw, 34px); font-weight: 900; writing-mode: horizontal-tb; }
+  .pm-envoyer:disabled { opacity: 0.6; }
+  .pm-info { flex: none; color: #C62828; font-weight: 800; font-size: 18px; min-height: 0; }
+  .pm-info:empty { display: none; }
+  #message.pm-fini { align-items: center; justify-content: center; gap: 4vh; padding: 4vh 8vw; }
+  #message.pm-fini .envoye { font-size: clamp(28px, 5vw, 60px); font-weight: 900; color: #2E7D32; text-align: center; }
+  #message.pm-fini .gros-bouton { max-width: 700px; }
+  @media (max-width: 600px) {
+    .pm-envoyer { width: 96px; font-size: 18px; border-radius: 14px; }
+    .pm-annuler { padding: 8px 14px; }
+  }
 </style>
 </head>
 <body>
@@ -540,7 +564,7 @@
 <div class="voile" id="fen-lire"><div class="boite lire-boite" id="lire"></div></div>
 <div class="voile" id="fen-liste"><div class="boite formulaire" id="liste-form"></div></div>
 <div class="voile" id="fen-contacts"><div class="boite formulaire" id="contacts-form"></div></div>
-<div class="voile haut" id="fen-message"><div class="boite message" id="message"></div></div>
+<div class="voile plein-msg" id="fen-message"><div id="message"></div></div>
 <div id="statut"></div>
 
 <script>
@@ -836,7 +860,7 @@ function tenirSansDefiler(boite) {
   if (document.fonts && document.fonts.ready) document.fonts.ready.then(ajuster);
 }
 function retenirFenetres() {
-  ["boite", "jour", "tel", "tuiles", "message", "mails", "lire"].forEach(function (id) {
+  ["boite", "jour", "tel", "tuiles", "mails", "lire"].forEach(function (id) {
     if ($(id).parentNode.classList.contains("ouverte")) tenirSansDefiler($(id));
   });
 }
@@ -1024,20 +1048,21 @@ $("b-message").addEventListener("click", ouvrirTuiles);
 
 /* ===================== Envoyer un mail : le message ===================== */
 function ouvrirMessage(c, idReponse) {
-  var m = $("message"); m.innerHTML = "";
-  m.style.setProperty("--coul", c.couleur || "#0D3B66");
-  var h = el("h2", "titre-pour"); h.style.color = c.couleur || "#0D3B66";
-  m.style.borderColor = c.couleur || "#0D3B66";
-  h.appendChild(el("span", "pour", "MESSAGE POUR"));
-  h.appendChild(document.createTextNode(c.prenom.toUpperCase()));
-  m.appendChild(h);
-  var zone = el("textarea"); zone.placeholder = "Écris ton message ici…";
-  zone.style.borderColor = c.couleur || "#0D3B66";
-  m.appendChild(zone);
-  var info = el("div", "rate", ""); m.appendChild(info);
-  var act = el("div", "actions");
-  var bEnv = el("button", "b-ok", "ENVOYER"), bAnn = el("button", "b-annuler", "Annuler");
-  act.appendChild(bEnv); act.appendChild(bAnn); m.appendChild(act);
+  var coul = c.couleur || "#0D3B66";
+  var m = $("message"); m.innerHTML = ""; m.className = "pm";
+  /* ligne du haut : « MESSAGE POUR DOM » sur une seule ligne, et Annuler à droite */
+  var haut = el("div", "pm-haut");
+  var titre = el("div", "pm-titre"); titre.appendChild(document.createTextNode("MESSAGE POUR "));
+  var nom = el("span", null, c.prenom.toUpperCase()); nom.style.color = coul; titre.appendChild(nom);
+  var bAnn = el("button", "pm-annuler", "Annuler");
+  haut.appendChild(titre); haut.appendChild(bAnn); m.appendChild(haut);
+  /* la zone de texte à gauche, le bouton ENVOYER à droite */
+  var corps = el("div", "pm-corps");
+  var zone = el("textarea"); zone.placeholder = "Écris ton message ici…"; zone.style.borderColor = coul;
+  var bEnv = el("button", "pm-envoyer", "ENVOYER");
+  corps.appendChild(zone); corps.appendChild(bEnv); m.appendChild(corps);
+  var info = el("div", "pm-info", ""); m.appendChild(info);
+
   bAnn.addEventListener("click", fermerTout);
   bEnv.addEventListener("click", function () {
     var texte = zone.value.trim();
@@ -1046,10 +1071,10 @@ function ouvrirMessage(c, idReponse) {
     appelScript(idReponse ? { action: "repondre", id: idReponse, texte: texte, jeton: jetonMail() }
                           : { action: "message", contact: c.id, texte: texte })
       .then(function () {
-        m.innerHTML = "";
+        zone.blur();
+        m.innerHTML = ""; m.className = "pm pm-fini";
         m.appendChild(el("div", "envoye", "✔ Ton message a bien été envoyé."));
         var f = el("button", "gros-bouton", "FERMER"); f.addEventListener("click", fermerTout); m.appendChild(f);
-        tenirSansDefiler(m);
         setTimeout(function () { if ($("fen-message").classList.contains("ouverte")) fermerTout(); }, 6000);
       })
       .catch(function () {
@@ -1058,10 +1083,22 @@ function ouvrirMessage(c, idReponse) {
       });
   });
   $("fen-message").classList.add("ouverte");
-  var taille = parseFloat(getComputedStyle(h).fontSize);
-  while (h.scrollWidth > h.clientWidth && taille > 20) { taille -= 2; h.style.fontSize = taille + "px"; }
-  tenirSansDefiler(m);
+  caleAuDessusDuClavier();
   setTimeout(function () { zone.focus(); }, 50);
+}
+
+/* La fenêtre du message occupe exactement la partie visible de l'écran : quand le clavier de l'iPad
+   apparaît, elle se réduit au-dessus de lui (rien n'est caché sous le clavier). */
+function caleAuDessusDuClavier() {
+  var f = $("fen-message"), vv = window.visualViewport;
+  if (!f.classList.contains("ouverte")) return;
+  if (vv) { f.style.top = vv.offsetTop + "px"; f.style.height = vv.height + "px"; }
+  else { f.style.top = "0px"; f.style.height = window.innerHeight + "px"; }
+  window.scrollTo(0, 0);
+}
+if (window.visualViewport) {
+  window.visualViewport.addEventListener("resize", caleAuDessusDuClavier);
+  window.visualViewport.addEventListener("scroll", caleAuDessusDuClavier);
 }
 
 /* ===================== Réglage des contacts (mode modification) ===================== */
