@@ -1063,9 +1063,6 @@ function caleChat() {
 }
 if (window.visualViewport) { visualViewport.addEventListener("resize", caleChat); visualViewport.addEventListener("scroll", caleChat); }
 $("b-chat").addEventListener("click", ouvrirChat);
-/* nouveaux messages : toutes les 15 s, toutes les 3 s quand la discussion est ouverte */
-setInterval(function () { if (!document.hidden && !$("fen-chat").classList.contains("ouverte")) verifierChat(); }, 15000);
-setInterval(function () { if (!document.hidden && $("fen-chat").classList.contains("ouverte")) verifierChat(); }, 3000);
 
 /* point rouge discret : un appareil surveillé (ex. IPAD DE MARTHE) consulte l'agenda en ce moment */
 function majPresence(liste) {
@@ -1111,19 +1108,19 @@ function arreterBip() {
   if (sourceBip) { try { sourceBip.stop(); } catch (e) {} sourceBip = null; }
 }
 $("b-bip").addEventListener("click", couperBip);
-/* Horloge en « Worker » : contrairement aux minuteries de la page, Chrome ne la ralentit pas quand l'onglet est caché */
+/* Horloge en « Worker » (un tic toutes les 0,5 s) : contrairement aux minuteries de la page, Chrome ne la ralentit pas quand l'onglet est caché */
 var tic = (function () {
   var rappels = [];
   try {
-    var w = new Worker(URL.createObjectURL(new Blob(["setInterval(function(){postMessage(1)},1000)"], { type: "text/javascript" })));
+    var w = new Worker(URL.createObjectURL(new Blob(["setInterval(function(){postMessage(1)},500)"], { type: "text/javascript" })));
     w.onmessage = function () { rappels.forEach(function (f) { f(); }); };
-  } catch (e) { setInterval(function () { rappels.forEach(function (f) { f(); }); }, 1000); }
+  } catch (e) { setInterval(function () { rappels.forEach(function (f) { f(); }); }, 500); }
   return function (f) { rappels.push(f); };
 })();
 /* appareil qui bipe : présence vérifiée toutes les 5 s, même onglet caché */
 var secBip = 0, presenceEnCours = false;
 tic(function () {
-  if (!bipActif() || ++secBip < 5 || presenceEnCours) return;
+  if (!bipActif() || ++secBip < 10 || presenceEnCours) return;   /* 10 × 0,5 s = 5 s */
   secBip = 0; presenceEnCours = true;
   appelScript({ action: "presence" }).then(function (j) { presenceEnCours = false; majPresence(j.presence || []); },
                                            function () { presenceEnCours = false; });
@@ -1132,7 +1129,7 @@ tic(function () {
    et prévient tout de suite quand l'agenda est caché ou fermé */
 var secSignal = 0;
 function signalerPresence() { if (chat.estMarthe && !document.hidden) appelScript({ action: "presence" }).catch(function () {}); }
-tic(function () { if (++secSignal >= 8) { secSignal = 0; signalerPresence(); } });
+tic(function () { if (++secSignal >= 16) { secSignal = 0; if (chatEnCours) return; signalerPresence(); } });
 function signalerDepart() {
   if (!chat.estMarthe) return;
   try {
@@ -1141,6 +1138,16 @@ function signalerDepart() {
 }
 document.addEventListener("visibilitychange", function () { if (document.hidden) signalerDepart(); else { secSignal = 0; signalerPresence(); } });
 window.addEventListener("pagehide", signalerDepart);
+
+/* Discussion : nouveaux messages vérifiés toutes les 1,5 s quand elle est ouverte, toutes les 3 s sinon
+   (chez Marthe, cette vérification sert aussi de signal de présence) */
+var demiSec = 0;
+tic(function () {
+  if (document.hidden) return;
+  demiSec++;
+  var ouvert = $("fen-chat").classList.contains("ouverte");
+  if (demiSec % (ouvert ? 3 : 6) === 0) verifierChat();   /* 3 × 0,5 s = 1,5 s ; 6 × 0,5 s = 3 s */
+});
 
 /* ===================== Identité de cet appareil (historique des connexions) ===================== */
 function appareilId() {
