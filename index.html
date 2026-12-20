@@ -648,6 +648,17 @@
   .histo-jour { font-size: 22px; font-weight: 900; margin: 18px 0 8px; padding-bottom: 4px; border-bottom: 2px solid #E2DCCF; }
   .histo-heures { display: flex; flex-wrap: wrap; gap: 8px; }
   .histo-heure { background: #F4F1EA; border-radius: 10px; padding: 6px 12px; font-size: 18px; font-weight: 700; font-variant-numeric: tabular-nums; }
+  .ml-cadre { position: relative; width: 100%; flex: none; }
+  .ml-cadre .mail-ligne { padding-bottom: calc(1.2vh + 14px); }
+  .ml-poubelle { position: absolute; right: 10px; bottom: 6px; font-size: 20px; line-height: 1; padding: 4px 6px; opacity: 0.45; border-radius: 8px; }
+  .ml-poubelle:hover, .ml-poubelle:active { opacity: 1; background: #EEE; }
+  .ml-confirme { position: absolute; inset: 0; z-index: 20; background: rgba(255,255,255,0.92); display: flex; align-items: center; justify-content: center; }
+  .ml-confirme-boite { background: #FFF; border: 5px solid #1A1A1A; border-radius: 24px; padding: 4vh 4vw; text-align: center; max-width: 90%; box-shadow: 0 10px 30px rgba(0,0,0,0.3); }
+  .ml-confirme-q { font-size: min(3.6vw, 4.4vh, 40px); font-weight: 900; margin-bottom: 3vh; text-wrap: balance; }
+  .ml-confirme-r { display: flex; gap: 3vw; justify-content: center; }
+  .ml-confirme-r button { font-size: min(3vw, 3.8vh, 34px); font-weight: 900; padding: 2vh 4vw; border-radius: 18px; color: #FFF; }
+  .ml-oui { background: #C62828; } .ml-non { background: #2E7D32; }
+  @media (max-width: 600px), (max-height: 500px) { .ml-confirme-q { font-size: 22px; } .ml-confirme-r button { font-size: 20px; padding: 14px 18px; } }
 </style>
 </head>
 <body>
@@ -1768,12 +1779,10 @@ function ouvrirMails(sansRecharger) {
     l.appendChild(el("span", "ml-objet", (m.photos ? "📷 " + m.photos + (m.photos > 1 ? " photos" : " photo") + " — " : "") + (m.objet || "(sans objet)")));
     l.addEventListener("click", function () { ouvrirMail(m); });
     if (m.nonLu && !premierNonLu) premierNonLu = { ligne: l, mail: m };
-    if (edition) {
-      var rangee = el("div", "mail-edit"); rangee.appendChild(l);
-      var bm = el("button", "b-masquer", "Masquer");
-      bm.addEventListener("click", function () { masquerMail(m); });
-      rangee.appendChild(bm); liste.appendChild(rangee);
-    } else liste.appendChild(l);
+    var cadre = el("div", "ml-cadre"); cadre.appendChild(l);
+    var pb = el("button", "ml-poubelle", "🗑"); pb.setAttribute("aria-label", "Effacer ce message");
+    pb.addEventListener("click", function (e) { e.stopPropagation(); demanderCacher(m); });
+    cadre.appendChild(pb); liste.appendChild(cadre);
   });
   var f = boutonFermer(fermerTout); b.appendChild(f);
   fermerTout();
@@ -1813,6 +1822,24 @@ function chargerPhoto(id, n) {
   return photosCache[k];
 }
 
+/* poubelle : on demande d'abord, en grand, pour éviter une erreur de doigt */
+function demanderCacher(m) {
+  var b = $("mails"), v = el("div", "ml-confirme");
+  var c = el("div", "ml-confirme-boite");
+  c.appendChild(el("div", "ml-confirme-q", "Veux-tu effacer le message de " + (m.prenom || "").toUpperCase() + " ?"));
+  var r = el("div", "ml-confirme-r");
+  var oui = el("button", "ml-oui", "OUI, EFFACER"), non = el("button", "ml-non", "NON");
+  r.appendChild(oui); r.appendChild(non); c.appendChild(r); v.appendChild(c); b.appendChild(v);
+  non.addEventListener("click", function () { v.parentNode.removeChild(v); });
+  oui.addEventListener("click", function () {
+    mails = mails.filter(function (x) { return x.id !== m.id; });
+    stocker("marthe_mails", JSON.stringify(mails)); majBoutonMails();
+    ouvrirMails(true);
+    appelScript({ action: "cacherMail", id: m.id, code: codeSaisi }).catch(function () {
+      mettreEnAttente({ action: "cacherMail", id: m.id });
+    });
+  });
+}
 function masquerMail(m) {
   if (!confirm("Masquer ce mail dans l'agenda ?\n(Il n'est pas effacé dans Gmail.)")) return;
   appelScript({ action: "masquerMail", id: m.id, code: codeSaisi })
