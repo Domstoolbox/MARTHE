@@ -868,7 +868,7 @@ function recevoir(l) {
 var chat = { estMarthe: false, possible: false, dernier: lire("marthe_chat_dernier") || "", messages: [] };
 try { chat.messages = JSON.parse(lire("marthe_chat") || "[]") || []; } catch (e) {}
 function recevoirInfoChat(c) {
-  chat.estMarthe = !!c.estMarthe; chat.possible = !!c.possible;
+  chat.estMarthe = !!c.estMarthe; chat.possible = !!c.possible; chat.avec = c.avec || [];
   $("b-chat").hidden = !chat.possible || chat.estMarthe;
   if (c.dernier && c.dernier !== chat.dernier) verifierChat();
 }
@@ -898,7 +898,8 @@ function ouvrirChat() {
   memoVue("chat");
   $("b-chat").classList.remove("nouveau");
   var b = $("chat"); b.innerHTML = "";
-  b.appendChild(el("h2", null, chat.estMarthe ? "Discussion avec Dom" : "Discussion avec Marthe"));
+  b.appendChild(el("h2", null, chat.estMarthe ? "Discussion avec Dom"
+    : "Discussion avec " + (chat.avec && chat.avec.length ? chat.avec.join(", ") : "Marthe")));
   var fil = el("div", "chat-fil"); fil.id = "chat-fil"; b.appendChild(fil);
   var bas = el("div", "chat-bas");
   var zone = el("textarea", "chat-zone"); zone.id = "chat-zone"; zone.placeholder = chat.estMarthe ? "Écris ta réponse ici" : "Votre message";
