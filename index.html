@@ -569,14 +569,14 @@
     50% { box-shadow: 0 0 22px 6px rgba(255,160,0,0.85); }
   }
   /* rappel des médicaments : main qui clignote + bulle sous la date du jour */
-  #rappel { position: absolute; z-index: 5; display: flex; flex-direction: column; align-items: center; pointer-events: none; }
+  #rappel, .rappel-mail { position: absolute; z-index: 5; display: flex; flex-direction: column; align-items: center; pointer-events: none; }
   #rappel[hidden] { display: none; }
-  #rappel .r-main { font-size: 64px; line-height: 1; animation: pointe 1s ease-in-out infinite; filter: drop-shadow(0 3px 4px rgba(0,0,0,0.4)); }
-  #rappel .r-bulle { pointer-events: auto; cursor: pointer; margin-top: 4px; background: #FFF8E1; color: #000; border: 5px solid #FF8F00;
+  #rappel .r-main, .rappel-mail .r-main { font-size: 64px; line-height: 1; animation: pointe 1s ease-in-out infinite; filter: drop-shadow(0 3px 4px rgba(0,0,0,0.4)); }
+  #rappel .r-bulle, .rappel-mail .r-bulle { pointer-events: auto; cursor: pointer; margin-top: 4px; background: #FFF8E1; color: #000; border: 5px solid #FF8F00;
     border-radius: 22px; padding: 14px 20px; font-weight: 800; font-size: clamp(18px, 2vw, 28px); line-height: 1.25; text-align: center;
     text-wrap: balance; box-shadow: 0 8px 24px rgba(0,0,0,0.35); max-width: min(460px, 92vw); }
   @keyframes pointe { 0%, 100% { transform: translateY(0); } 50% { transform: translateY(14px); } }
-  @media (max-width: 600px), (max-height: 500px) { #rappel .r-main { font-size: 52px; } #rappel .r-bulle { font-size: 19px; } }
+  @media (max-width: 600px), (max-height: 500px) { #rappel .r-main, .rappel-mail .r-main { font-size: 52px; } #rappel .r-bulle, .rappel-mail .r-bulle { font-size: 19px; } }
   #b-message[hidden], .b-repondre[hidden] { display: none !important; }
   .app-ligne { display: grid; grid-template-columns: 1fr auto; gap: 8px 14px; align-items: center; padding: 12px; border: 3px solid #E2DCCF; border-radius: 14px; margin-bottom: 10px; }
   .app-ligne.moi { border-color: #0D3B66; }
@@ -1023,7 +1023,7 @@ function ouvrirDetail(r) {
 function tenirSansDefiler(boite) {
   boite.classList.add("sans-defil");
   function ajuster() {
-    var enfants = Array.prototype.slice.call(boite.children).filter(function (c) { return !c.classList.contains("b-fermer"); });
+    var enfants = Array.prototype.slice.call(boite.children).filter(function (c) { return !c.classList.contains("b-fermer") && !c.classList.contains("rappel-mail"); });
     function zoom(z) { enfants.forEach(function (c) { c.style.zoom = z; }); }
     zoom(1);
     for (var z = 1; boite.scrollHeight > boite.clientHeight && z > 0.4; z -= 0.03) zoom(z.toFixed(2));
@@ -1681,6 +1681,7 @@ function quandFr(iso) {
 function ouvrirMails(sansRecharger) {
   var b = $("mails"); b.innerHTML = "";
   b.appendChild(el("h2", null, "Boîte de réception"));
+  var premierNonLu = null;
   if (erreurMails) b.appendChild(el("div", "rate", "Les mails n'ont pas pu être chargés (" + erreurMails + ")."));
   else if (!mails.length) b.appendChild(el("div", "rien-jour", "Pas de mail pour l'instant."));
   mails.forEach(function (m) {
@@ -1693,6 +1694,7 @@ function ouvrirMails(sansRecharger) {
     l.appendChild(q);
     l.appendChild(el("span", "ml-objet", (m.photos ? "" + m.photos + (m.photos > 1 ? " photos" : " photo") + " — " : "") + (m.objet || "(sans objet)")));
     l.addEventListener("click", function () { ouvrirMail(m); });
+    if (m.nonLu && !premierNonLu) premierNonLu = { ligne: l, mail: m };
     if (edition) {
       var rangee = el("div", "mail-edit"); rangee.appendChild(l);
       var bm = el("button", "b-masquer", "Masquer");
@@ -1705,6 +1707,7 @@ function ouvrirMails(sansRecharger) {
   $("fen-mails").classList.add("ouverte");
   tenirSurUneLigne(b.querySelector("h2"));
   tenirSansDefiler(b);
+  if (premierNonLu) mainSurMail(b, premierNonLu.ligne, premierNonLu.mail);
   if (!sansRecharger) chargerMails().then(function () {
     if ($("fen-mails").classList.contains("ouverte")) ouvrirMails(true);   /* une seule mise à jour, sans boucle */
   });
@@ -1829,6 +1832,25 @@ function ajusterLecture(zone, corps) {
   if (document.fonts && document.fonts.ready) document.fonts.ready.then(ajuster);
 }
 $("b-mails").addEventListener("click", function () { ouvrirMails(false); });
+
+/* main + bulle « Clique ici pour lire le message » sous le plus récent mail non lu */
+function mainSurMail(boite, ligne, m) {
+  var r = el("div", "rappel-mail");
+  var main = el("div", "r-main", "👆"), bulle = el("div", "r-bulle", "Clique ici pour lire le message");
+  r.appendChild(main); r.appendChild(bulle); boite.appendChild(r);
+  bulle.addEventListener("click", function () { ouvrirMail(m); });
+  function placer() {
+    if (!r.isConnected) return;
+    var bb = boite.getBoundingClientRect(), l = ligne.getBoundingClientRect();
+    var dessus = l.bottom + r.offsetHeight > bb.bottom && l.top - r.offsetHeight > bb.top;
+    r.style.flexDirection = dessus ? "column-reverse" : "column";
+    main.textContent = dessus ? "👇" : "👆";
+    var x = l.left + l.width / 2 - bb.left - r.offsetWidth / 2;
+    r.style.left = Math.max(8, Math.min(x, bb.width - r.offsetWidth - 8)) + "px";
+    r.style.top = (dessus ? l.top - bb.top - r.offsetHeight + 6 : l.bottom - bb.top - 6) + "px";
+  }
+  placer(); setTimeout(placer, 200); setTimeout(placer, 600);
+}
 
 /* ===================== Réglage des mails ===================== */
 function ouvrirReglagesMails() {
