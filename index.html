@@ -629,6 +629,11 @@
     .voile > .boite.lire-boite > .l-haut { padding-right: 110px !important; }
   }
   .pastille:not([hidden]) { animation: clignote 1.2s ease-in-out infinite; }
+  /* le titre de chaque fenêtre est tout en haut, sur la même ligne que FERMER (iPad, PC) */
+  @media not all and (max-width: 600px), not all and (max-height: 500px) {
+    .voile > .boite:has(> .b-fermer) { justify-content: flex-start !important; }
+    .voile > .boite:has(> .b-fermer) > h2:first-child { margin-top: 0 !important; min-height: calc(var(--fw) * 2.1); display: flex; align-items: center; justify-content: center; }
+  }
 </style>
 </head>
 <body>
