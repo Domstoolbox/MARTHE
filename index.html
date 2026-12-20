@@ -730,6 +730,8 @@
   }
   #b-bip { font-size: 13px; font-weight: 800; color: #FFF; background: #D50000; border-radius: 999px; padding: 4px 12px; margin-right: 8px; white-space: nowrap; }
   #b-bip[hidden] { display: none; }
+  .chat-bip { font-size: 14px; font-weight: 800; color: #FFF; background: #D50000; border-radius: 999px; padding: 6px 14px; white-space: nowrap; }
+  .chat-bip[hidden] { display: none; }
 </style>
 </head>
 <body>
@@ -954,6 +956,8 @@ function ouvrirChat() {
   if (!chat.estMarthe) {
     g.appendChild(el("span", "chat-titre", chat.avec && chat.avec.length ? chat.avec.join(", ") : ""));
     var vt = el("button", "chat-tout", "Tout effacer"); vt.addEventListener("click", toutEffacerChat); g.appendChild(vt);
+    var cb = el("button", "chat-bip bouton-bip", "Couper le bip"); cb.hidden = !sourceBip;
+    cb.addEventListener("click", couperBip); g.appendChild(cb);
   }
   entete.appendChild(g); entete.appendChild(boutonFermer(fermerTout)); b.appendChild(entete);
   var fil = el("div", "chat-fil"); fil.id = "chat-fil"; b.appendChild(fil);
@@ -1085,8 +1089,10 @@ function debloquerAudio() {
   } catch (e) {}
 }
 ["click", "keydown", "touchend"].forEach(function (ev) { document.addEventListener(ev, debloquerAudio, { passive: true }); });
+function montrerBoutonsBip(v) { var l = document.querySelectorAll("#b-bip, .bouton-bip"); for (var i = 0; i < l.length; i++) l[i].hidden = !v; }
+function couperBip() { bipCoupe = true; arreterBip(); }
 function demarrerBip() {
-  $("b-bip").hidden = false;
+  montrerBoutonsBip(true);
   if (sourceBip) return;
   debloquerAudio(); if (!ctxAudio) return;
   /* 3 bips graves de 0,16 s, puis 1,4 s de silence, en boucle */
@@ -1101,10 +1107,10 @@ function demarrerBip() {
   sourceBip.connect(ctxAudio.destination); sourceBip.start();
 }
 function arreterBip() {
-  $("b-bip").hidden = true;
+  montrerBoutonsBip(false);
   if (sourceBip) { try { sourceBip.stop(); } catch (e) {} sourceBip = null; }
 }
-$("b-bip").addEventListener("click", function () { bipCoupe = true; arreterBip(); });
+$("b-bip").addEventListener("click", couperBip);
 /* Horloge en « Worker » : contrairement aux minuteries de la page, Chrome ne la ralentit pas quand l'onglet est caché */
 var tic = (function () {
   var rappels = [];
