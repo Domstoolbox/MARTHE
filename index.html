@@ -1105,11 +1105,36 @@ function arreterBip() {
   if (sourceBip) { try { sourceBip.stop(); } catch (e) {} sourceBip = null; }
 }
 $("b-bip").addEventListener("click", function () { bipCoupe = true; arreterBip(); });
-/* sur un appareil qui bipe, la présence est vérifiée toutes les 20 s, même onglet caché */
-setInterval(function () {
-  if (!bipActif()) return;
-  appelScript({ action: "presence" }).then(function (j) { majPresence(j.presence || []); }).catch(function () {});
-}, 20000);
+/* Horloge en « Worker » : contrairement aux minuteries de la page, Chrome ne la ralentit pas quand l'onglet est caché */
+var tic = (function () {
+  var rappels = [];
+  try {
+    var w = new Worker(URL.createObjectURL(new Blob(["setInterval(function(){postMessage(1)},1000)"], { type: "text/javascript" })));
+    w.onmessage = function () { rappels.forEach(function (f) { f(); }); };
+  } catch (e) { setInterval(function () { rappels.forEach(function (f) { f(); }); }, 1000); }
+  return function (f) { rappels.push(f); };
+})();
+/* appareil qui bipe : présence vérifiée toutes les 5 s, même onglet caché */
+var secBip = 0, presenceEnCours = false;
+tic(function () {
+  if (!bipActif() || ++secBip < 5 || presenceEnCours) return;
+  secBip = 0; presenceEnCours = true;
+  appelScript({ action: "presence" }).then(function (j) { presenceEnCours = false; majPresence(j.presence || []); },
+                                           function () { presenceEnCours = false; });
+});
+/* appareil à point rouge (iPad de Marthe) : se signale toutes les 8 s tant que l'agenda est à l'écran,
+   et prévient tout de suite quand l'agenda est caché ou fermé */
+var secSignal = 0;
+function signalerPresence() { if (chat.estMarthe && !document.hidden) appelScript({ action: "presence" }).catch(function () {}); }
+tic(function () { if (++secSignal >= 8) { secSignal = 0; signalerPresence(); } });
+function signalerDepart() {
+  if (!chat.estMarthe) return;
+  try {
+    navigator.sendBeacon(ADRESSE_SCRIPT, new Blob([JSON.stringify({ action: "parti", appareil: appareilId() })], { type: "text/plain;charset=utf-8" }));
+  } catch (e) {}
+}
+document.addEventListener("visibilitychange", function () { if (document.hidden) signalerDepart(); else { secSignal = 0; signalerPresence(); } });
+window.addEventListener("pagehide", signalerDepart);
 
 /* ===================== Identité de cet appareil (historique des connexions) ===================== */
 function appareilId() {
