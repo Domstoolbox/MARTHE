@@ -53,7 +53,7 @@
     border-radius: 999px; min-width: 34px; height: 34px; padding: 0 6px; font-size: 19px; font-weight: 900;
     display: flex; align-items: center; justify-content: center; }
   .boite.mails-boite, .boite.lire-boite { border-color: #6A1B9A; }
-  .mails-boite h2 { font-size: min(5vw, 6vh, 54px); font-weight: 900; color: #6A1B9A; }
+  .mails-boite h2 { font-size: min(5vw, 6vh, 56px); font-weight: 900; color: #1A1A1A; white-space: nowrap; }
   .mail-ligne { width: 100%; display: grid; grid-template-columns: auto 1fr; align-items: center; gap: 0.3vh 1.6vw; text-align: left;
     border-left: 14px solid var(--c); background: #FBF9F4; border-radius: 16px; padding: 1.2vh 1.6vw; }
   .mail-ligne .ml-qui { font-size: min(3.4vw, 4vh, 38px); font-weight: 900; color: var(--c); white-space: nowrap; }
@@ -111,7 +111,7 @@
     padding: 16px; border: 4px solid #0D3B66; border-radius: 18px; -webkit-user-select: text; user-select: text; resize: none; }
   .message .actions button { font-size: min(4vw, 4.5vh, 40px); padding: 2vh; border-radius: 20px; }
   .boite.tuiles-boite { border-color: #0D3B66; max-width: 1100px; }
-  .tuiles-boite h2 { font-size: min(5vw, 6vh, 56px); font-weight: 900; color: #0D3B66; }
+  .tuiles-boite h2 { font-size: min(5vw, 6vh, 56px); font-weight: 900; color: #1A1A1A; white-space: nowrap; }
   .grille-tuiles { width: 100%; display: grid; grid-template-columns: repeat(auto-fit, minmax(min(30vw, 300px), 1fr)); gap: 2vh 2vw; }
   .tuile { background: var(--c); color: #FFF; border-radius: 26px; min-height: 18vh; padding: 2vh 1vw;
     font-size: min(6vw, 7vh, 64px); font-weight: 900; letter-spacing: 0.02em; box-shadow: 0 6px 16px rgba(0,0,0,0.2);
@@ -1213,6 +1213,7 @@ function ouvrirTuiles() {
   t.appendChild(g);
   var f = boutonFermer(fermerTout); t.appendChild(f);
   $("fen-tuiles").classList.add("ouverte");
+  tenirSurUneLigne(t.querySelector("h2"));
   tenirSansDefiler(t);
   ajusterTuiles();
 }
@@ -1678,7 +1679,7 @@ function quandFr(iso) {
 }
 function ouvrirMails(sansRecharger) {
   var b = $("mails"); b.innerHTML = "";
-  b.appendChild(el("h2", null, "BOÎTE DE RÉCEPTION"));
+  b.appendChild(el("h2", null, "Boîte de réception"));
   if (erreurMails) b.appendChild(el("div", "rate", "✖ Les mails n'ont pas pu être chargés (" + erreurMails + ")."));
   else if (!mails.length) b.appendChild(el("div", "rien-jour", "Pas de mail pour l'instant."));
   mails.forEach(function (m) {
@@ -1701,6 +1702,7 @@ function ouvrirMails(sansRecharger) {
   var f = boutonFermer(fermerTout); b.appendChild(f);
   fermerTout();
   $("fen-mails").classList.add("ouverte");
+  tenirSurUneLigne(b.querySelector("h2"));
   tenirSansDefiler(b);
   if (!sansRecharger) chargerMails().then(function () {
     if ($("fen-mails").classList.contains("ouverte")) ouvrirMails(true);   /* une seule mise à jour, sans boucle */
