@@ -586,6 +586,18 @@
   .app-ligne .droit { display: flex; align-items: center; gap: 10px; font-size: 19px; font-weight: 700; cursor: pointer; white-space: nowrap; }
   .app-ligne .droit input { width: 34px; height: 34px; }
   .app-ligne .b-suppr { grid-column: 1 / -1; justify-self: start; }
+  /* lecture d'un mail : tout l'écran, texte réduit pour tenir ; sinon barre de défilement */
+  .voile > .boite.lire-boite { justify-content: flex-start; overflow: hidden; }
+  .lire-boite .l-tete { flex: none; width: 100%; text-align: center; }
+  .lire-boite .l-defil { flex: 1 1 auto; min-height: 0; width: 100%; max-width: 1000px; margin: 1vh auto 0; overflow-y: auto;
+    -webkit-overflow-scrolling: touch; display: flex; flex-direction: column; gap: 1.5vh; padding-right: 6px; }
+  .lire-boite .l-defil.defile { border-right: 3px solid #E2DCCF; }
+  .lire-boite .l-defil::-webkit-scrollbar { width: 14px; }
+  .lire-boite .l-defil::-webkit-scrollbar-thumb { background: #9C9488; border-radius: 7px; }
+  .lire-boite .l-defil::-webkit-scrollbar-track { background: #EEEBE4; border-radius: 7px; }
+  .lire-boite .l-defil .l-corps { flex: none; max-width: none; }
+  .lire-boite .l-defil .l-photo { flex: none; max-width: none; }
+  .lire-boite .gros-bouton { flex: none; max-width: 1000px; margin-left: auto; margin-right: auto; }
 </style>
 </head>
 <body>
@@ -993,9 +1005,10 @@ function tenirSansDefiler(boite) {
   if (document.fonts && document.fonts.ready) document.fonts.ready.then(ajuster);
 }
 function retenirFenetres() {
-  ["boite", "jour", "tel", "tuiles", "mails", "lire"].forEach(function (id) {
+  ["boite", "jour", "tel", "tuiles", "mails"].forEach(function (id) {
     if ($(id).parentNode.classList.contains("ouverte")) tenirSansDefiler($(id));
   });
+  if ($("fen-lire").classList.contains("ouverte")) ajusterLecture($("lire").querySelector(".l-defil"), $("lire").querySelector(".l-corps"));
 }
 window.addEventListener("resize", function () { setTimeout(retenirFenetres, 200); });
 
@@ -1643,7 +1656,7 @@ function ouvrirMails(sansRecharger) {
     q.appendChild(document.createTextNode(insecable(quandFr(m.date))));
     l.appendChild(q);
     l.appendChild(el("span", "ml-objet", (m.photos ? "📷 " + m.photos + (m.photos > 1 ? " photos" : " photo") + " — " : "") + (m.objet || "(sans objet)")));
-    l.addEventListener("click", function () { ouvrirMail(m, 0); });
+    l.addEventListener("click", function () { ouvrirMail(m); });
     if (edition) {
       var rangee = el("div", "mail-edit"); rangee.appendChild(l);
       var bm = el("button", "b-masquer", "🗑 Masquer");
@@ -1711,64 +1724,62 @@ function pages(texte, taille) {
   if (t || !res.length) res.push(t);
   return res;
 }
-function ouvrirMail(m, n) {
-  var tel = window.matchMedia("(max-width: 600px), (max-height: 500px)").matches;
-  var lesPages = m.corps || !m.photos ? pages(m.corps || "", tel ? 380 : 480) : [];
-  var nbTexte = lesPages.length;
-  for (var ph = 0; ph < (m.photos || 0); ph++) lesPages.push({ photo: ph });
-  n = Math.max(0, Math.min(n, lesPages.length - 1));
+function ouvrirMail(m) {
   var b = $("lire"); b.innerHTML = "";
   b.style.borderColor = m.couleur || "#6A1B9A";
+  var tete = el("div", "l-tete");
   var h = el("h2"); h.style.color = m.couleur || "#6A1B9A";
   h.appendChild(el("span", "pour", "MAIL DE"));
   h.appendChild(document.createTextNode((m.prenom || "").toUpperCase()));
-  b.appendChild(h);
-  b.appendChild(el("div", "l-quand", maj(quandFr(m.date))));
-  if (m.objet && !(lesPages[n] && typeof lesPages[n] === "object")) b.appendChild(el("div", "l-objet", m.objet));
-  var page = lesPages[n];
-  if (page && typeof page === "object") {
+  tete.appendChild(h);
+  tete.appendChild(el("div", "l-quand", maj(quandFr(m.date))));
+  if (m.objet) tete.appendChild(el("div", "l-objet", m.objet));
+  b.appendChild(tete);
+  var zone = el("div", "l-defil"); b.appendChild(zone);
+  var corps = null;
+  if (m.corps || !m.photos) { corps = el("div", "l-corps"); corps.textContent = insecable(m.corps || "(mail vide)"); zone.appendChild(corps); }
+  for (var ph = 0; ph < (m.photos || 0); ph++) (function (ph) {
     var cadre = el("div", "l-photo");
     cadre.appendChild(el("div", "l-attente", "📷 Chargement de la photo…"));
-    b.appendChild(cadre);
-    chargerPhoto(m.id, page.photo).then(function (url) {
+    zone.appendChild(cadre);
+    chargerPhoto(m.id, ph).then(function (url) {
       cadre.innerHTML = "";
-      var img = new Image(); img.alt = "Photo";
-      img.onload = function () { ajusterPhoto(b); tenirSansDefiler(b); };
-      img.src = url; cadre.appendChild(img);
+      var img = new Image(); img.alt = "Photo"; img.src = url; cadre.appendChild(img);
       cadre.appendChild(el("div", "l-loupe", "🔍 Touche la photo pour l'agrandir"));
       cadre.addEventListener("click", function () { pleinEcran(url); });
     }, function () { cadre.innerHTML = ""; cadre.appendChild(el("div", "l-attente", "✖ La photo n'a pas pu être affichée.")); });
-  } else {
-    var corps = el("div", "l-corps"); corps.textContent = insecable(page || "(mail vide)"); b.appendChild(corps);
-  }
-  if (lesPages.length > 1) {
-    b.appendChild(el("div", "l-pages", (n >= nbTexte ? "📷 Photo " + (n - nbTexte + 1) + " sur " + m.photos + " — " : "") + "Page " + (n + 1) + " sur " + lesPages.length));
-    var nav = el("div", "rangee");
-    var av = el("button", "b-page", "◀ Avant"), ap = el("button", "b-page", "Suite ▶");
-    av.disabled = n === 0; ap.disabled = n === lesPages.length - 1;
-    av.addEventListener("click", function () { ouvrirMail(m, n - 1); });
-    ap.addEventListener("click", function () { ouvrirMail(m, n + 1); });
-    nav.appendChild(av); nav.appendChild(ap); b.appendChild(nav);
-  }
-  var act = el("div", "rangee");
-  var rep = el("button", "b-repondre", "✉️ RÉPONDRE"), ret = el("button", "b-page", "◀ Mes mails");
-  rep.addEventListener("click", function () {
-    fermerTout();
-    ouvrirMessage({ id: m.contact, prenom: m.prenom, couleur: m.couleur }, m.id);
-  });
-  ret.addEventListener("click", function () { ouvrirMails(true); });
-  rep.hidden = !droitMail;
-  act.appendChild(rep); act.appendChild(ret); b.appendChild(act);
+  })(ph);
   var f = el("button", "gros-bouton", "FERMER"); f.addEventListener("click", fermerTout); b.appendChild(f);
 
   fermerTout();
   $("fen-lire").classList.add("ouverte");
-  ajusterPhoto(b);
-  tenirSansDefiler(b);
+  ajusterLecture(zone, corps);
   if (m.nonLu) {
     m.nonLu = false; stocker("marthe_mails", JSON.stringify(mails)); majBoutonMails();
     appelScript({ action: "lu", id: m.id, jeton: jetonMail() }).catch(function () {});
   }
+}
+/* le texte prend la plus grande taille qui tient dans l'écran (sans descendre sous un minimum lisible) ;
+   s'il ne tient toujours pas, la zone défile. Les photos remplissent la hauteur, l'une sous l'autre. */
+function ajusterLecture(zone, corps) {
+  function ajuster() {
+    if (!zone.isConnected) return;
+    var tel = window.matchMedia("(max-width: 600px), (max-height: 500px)").matches;
+    var haut = zone.clientHeight;
+    var photos = zone.querySelectorAll(".l-photo");
+    for (var i = 0; i < photos.length; i++) photos[i].style.height = Math.max(160, haut - (corps || i ? 0 : 0) - 4) + "px";
+    if (corps) {
+      var max = tel ? 26 : 40, min = tel ? 17 : 22, t = max;
+      corps.style.fontSize = t + "px";
+      while (t > min && corps.offsetHeight > haut) { t -= 1; corps.style.fontSize = t + "px"; }
+      if (!photos.length && corps.offsetHeight < haut) corps.style.minHeight = (haut - 2) + "px";
+    }
+    zone.classList.toggle("defile", zone.scrollHeight > zone.clientHeight + 2);
+    zone.scrollTop = 0;
+  }
+  ajuster();
+  setTimeout(ajuster, 150);
+  if (document.fonts && document.fonts.ready) document.fonts.ready.then(ajuster);
 }
 $("b-mails").addEventListener("click", function () { ouvrirMails(false); });
 
