@@ -1014,6 +1014,7 @@ function ajusterTextes() {
 
 /* ===================== Fenêtre en grand (lecture) ===================== */
 function ouvrirDetail(r) {
+  memoVue("detail", r);
   var t = typeDe(r.type);
   var d = lireDate(r.date), auj = maintenant();
   var boite = $("boite");
@@ -1073,6 +1074,43 @@ function fermerTout() {
   for (var i = 0; i < v.length; i++) v[i].classList.remove("ouverte");
 }
 $("fenetre").addEventListener("click", function (e) { if (e.target.id === "fenetre") fermerTout(); });
+
+/* ===================== Actualiser la page : on retrouve la même fenêtre et le mode modification =====================
+   La dernière fenêtre ouverte est notée ; au rechargement (bouton Actualiser), elle est rouverte telle quelle.
+   Gardé seulement dans cet onglet (sessionStorage), et le mode modification se reverrouille toujours après 10 min sans action. */
+var vueMemo = null;
+function memoVue(nom, arg) { vueMemo = { nom: nom, arg: arg === undefined ? null : arg }; }
+function sauverSession() {
+  try {
+    var ouverte = document.querySelector(".voile.ouverte");
+    sessionStorage.setItem("marthe_session", JSON.stringify({
+      vue: ouverte ? vueMemo : null, decalage: decalage, code: edition ? codeSaisi : "", t: Date.now()
+    }));
+  } catch (e) {}
+}
+window.addEventListener("pagehide", sauverSession);
+window.addEventListener("beforeunload", sauverSession);
+function restaurerSession() {
+  var s = null;
+  try { s = JSON.parse(sessionStorage.getItem("marthe_session") || "null"); sessionStorage.removeItem("marthe_session"); } catch (e) {}
+  if (!s || Date.now() - (s.t || 0) > 10 * 60000) return;
+  if (s.code) { codeSaisi = s.code; deverrouiller(); }
+  if (s.decalage) { decalage = s.decalage; afficher(); }
+  var v = s.vue; if (!v) return;
+  var a = v.arg;
+  var actions = {
+    detail: function () { var r = (donnees || []).filter(function (x) { return a && x.id === a.id; })[0] || a; if (r) ouvrirDetail(r); },
+    jour: function () { ouvrirJour(a); }, tuiles: ouvrirTuiles, tel: ouvrirTelephones,
+    message: function () { if (a && a.c) ouvrirMessage(a.c, a.idReponse || undefined); },
+    mails: function () { ouvrirMails(false); },
+    mail: function () { var m = mails.filter(function (x) { return a && x.id === a.id; })[0] || a; if (m) ouvrirMail(m); },
+    contacts: ouvrirReglagesContacts, types: ouvrirReglagesTypes, telsReglages: ouvrirReglagesTelephones,
+    visio: ouvrirReglagesVisio, reglMails: ouvrirReglagesMails, appareils: ouvrirAppareils,
+    historique: function () { if (a) ouvrirHistorique(a); }
+  };
+  var reglage = /^(contacts|types|telsReglages|visio|reglMails|appareils|historique)$/.test(v.nom);
+  if (actions[v.nom] && (!reglage || edition)) { try { actions[v.nom](); } catch (e) {} }
+}
 
 /* ===================== Roue dentée : code à 4 chiffres ===================== */
 var saisie = "";
@@ -1226,6 +1264,7 @@ function ouvrirForm(r, dateNeuve) {
 
 /* ===================== Envoyer un mail : choix de la personne ===================== */
 function ouvrirTuiles() {
+  memoVue("tuiles");
   var t = $("tuiles"); t.innerHTML = "";
   t.appendChild(el("h2", null, "À qui veux-tu écrire un MAIL ?"));
   if (!contacts.length) t.appendChild(el("div", "vide", "Aucune personne pour l'instant."));
@@ -1255,6 +1294,7 @@ $("b-message").addEventListener("click", ouvrirTuiles);
 
 /* ===================== Envoyer un mail : le message ===================== */
 function ouvrirMessage(c, idReponse) {
+  memoVue("message", { c: c, idReponse: idReponse || null });
   var coul = c.couleur || "#0D3B66";
   var m = $("message"); m.innerHTML = ""; m.className = "pm";
   /* ligne du haut : « MESSAGE POUR DOM » sur une seule ligne, et Annuler à droite */
@@ -1334,6 +1374,7 @@ if (window.visualViewport) {
 /* ===================== Réglage des contacts (mode modification) ===================== */
 var COULEURS = ["#0D3B66", "#1565C0", "#00838F", "#2E7D32", "#7CB342", "#F9A825", "#D35400", "#C62828", "#AD1457", "#6A1B9A", "#5D4037", "#455A64"];
 function ouvrirReglagesContacts() {
+  memoVue("contacts");
   var f = $("contacts-form"); f.innerHTML = "";
   f.appendChild(el("h2", null, "Contacts"));
   f.appendChild(el("div", "aide", "Chargement…"));
@@ -1404,6 +1445,7 @@ var MOMENTS = [["matin", "MATIN"], ["midi", "MIDI"], ["soir", "SOIR"]];
 /* Moments où Marthe n'a PAS de médicament : la case est barrée et ne se coche pas */
 var SANS_MEDICAMENT = ["midi"];
 function ouvrirJour(k) {
+  memoVue("jour", k);
   var d = lireDate(k), kAuj = cle(maintenant());
   var info = journees[k] || {};
   var b = $("jour"); b.innerHTML = "";
@@ -1479,6 +1521,7 @@ function numeroFr(n) {
   return String(n || "").trim();
 }
 function ouvrirTelephones() {
+  memoVue("tel");
   var b = $("tel"); b.innerHTML = "";
   b.appendChild(el("h2", null, "ANNUAIRE TÉLÉPHONIQUE"));
   telephones.forEach(function (t) {
@@ -1608,6 +1651,7 @@ function editeurListe(cfg, liste) {
 }
 
 function ouvrirReglagesTypes() {
+  memoVue("types");
   var liste = ORDRE_TYPES.map(function (k) { return { code: k, nom: TYPES[k].nom, icone: TYPES[k].ico, couleur: TYPES[k].coul }; });
   editeurListe({
     titre: "Types de rendez-vous",
@@ -1635,6 +1679,7 @@ function ouvrirReglagesTypes() {
 $("b-types").addEventListener("click", ouvrirReglagesTypes);
 
 function ouvrirReglagesTelephones() {
+  memoVue("telsReglages");
   editeurListe({
     titre: "Numéros de téléphone",
     aide: "Affichés dans l'ANNUAIRE TÉLÉPHONIQUE. Le SAMU (15), les pompiers (18) et le 112 sont toujours ajoutés en bas.",
@@ -1648,6 +1693,7 @@ $("b-tels").addEventListener("click", ouvrirReglagesTelephones);
 
 /* ===================== Réglage de l'appel vidéo ===================== */
 function ouvrirReglagesVisio() {
+  memoVue("visio");
   var f = $("liste-form"); f.innerHTML = "";
   f.appendChild(el("h2", null, "Appel vidéo"));
   f.appendChild(el("div", "aide", "Chargement…"));
@@ -1704,6 +1750,7 @@ function quandFr(iso) {
   return JOURS[d.getDay()] + " " + d.getDate() + " " + MOIS[d.getMonth()] + " à " + h;
 }
 function ouvrirMails(sansRecharger) {
+  memoVue("mails");
   var b = $("mails"); b.innerHTML = "";
   b.appendChild(el("h2", null, "Boîte de réception"));
   var premierNonLu = null;
@@ -1791,6 +1838,7 @@ function pages(texte, taille) {
   return res;
 }
 function ouvrirMail(m) {
+  memoVue("mail", m);
   var b = $("lire"); b.innerHTML = "";
   b.style.borderColor = m.couleur || "#6A1B9A";
   var haut = el("div", "l-haut");
@@ -1881,6 +1929,7 @@ function mainSurMail(boite, ligne, m) {
 
 /* ===================== Réglage des mails ===================== */
 function ouvrirReglagesMails() {
+  memoVue("reglMails");
   var f = $("liste-form"); f.innerHTML = "";
   f.appendChild(el("h2", null, "Mails de Marthe"));
   f.appendChild(el("div", "aide", "Chargement…"));
@@ -1926,6 +1975,7 @@ function dateHeureFr(iso) {
   return d.getDate() + " " + MOIS[d.getMonth()] + " " + d.getFullYear() + (p[1] ? " à " + heureFr(p[1].slice(0, 5)) : "");
 }
 function ouvrirAppareils() {
+  memoVue("appareils");
   var f = $("liste-form"); f.innerHTML = "";
   f.appendChild(el("h2", null, "Appareils"));
   f.appendChild(el("div", "aide", "Chargement…"));
@@ -1977,6 +2027,7 @@ $("b-appareils").addEventListener("click", ouvrirAppareils);
 
 /* Grande fenêtre : toutes les connexions d'un appareil, de la plus récente à la plus ancienne, groupées par jour */
 function ouvrirHistorique(a) {
+  memoVue("historique", a);
   var b = $("histo"); b.innerHTML = "";
   b.appendChild(el("h2", null, "Connexions : " + (a.nom || a.info || "Appareil")));
   var zone = el("div", "histo-zone"); zone.appendChild(el("div", "aide", "Chargement…")); b.appendChild(zone);
@@ -2123,6 +2174,7 @@ majBoutonMails();
 majDroitMail();
 afficher();
 charger();
+restaurerSession();
 /* la page elle-même est gardée dans l'iPad : l'agenda s'ouvre même sans internet */
 if ("serviceWorker" in navigator) navigator.serviceWorker.register("sw.js").catch(function () {});
 </script>
