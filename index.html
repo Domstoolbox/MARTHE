@@ -660,6 +660,16 @@
   .ml-oui { background: #C62828; } .ml-non { background: #2E7D32; }
   @media (max-width: 600px), (max-height: 500px) { .ml-confirme-q { font-size: 22px; } .ml-confirme-r button { font-size: 20px; padding: 14px 18px; } }
   .ml-bande { position: absolute; left: 0; top: 0; bottom: 0; width: 26px; background: transparent; border-radius: 16px 0 0 16px; }
+  .env-ligne { border: 2px solid #E2DCCF; border-left: 10px solid #1565C0; border-radius: 14px; padding: 12px 16px; margin-bottom: 12px; background: #FBF9F4; }
+  .env-tete { display: flex; justify-content: space-between; gap: 12px; flex-wrap: wrap; margin-bottom: 6px; }
+  .env-pour { font-size: 20px; font-weight: 900; }
+  .env-date { font-size: 16px; font-weight: 700; color: #6B6458; }
+  .env-texte { font-size: 18px; white-space: pre-wrap; overflow-wrap: anywhere; }
+  #presence { display: inline-block; width: 12px; height: 12px; border-radius: 50%; background: #D50000; margin-right: 10px; vertical-align: middle;
+    animation: clignote 1.2s ease-in-out infinite; flex: none; }
+  #presence[hidden] { display: none; }
+  .app-ligne .droit2 { grid-column: 1 / -1; font-size: 17px; white-space: normal; }
+  .app-ligne .droit input { flex: none; }
 </style>
 </head>
 <body>
@@ -673,6 +683,7 @@
     <a id="b-visio" class="b-carre" target="_blank" rel="noopener" hidden><span id="visio-nom">APPELER</span></a>
   </div>
   <div class="droite">
+    <span id="presence" hidden></span>
     <div class="horloge" id="horloge"></div>
     <button id="roue" aria-label="Réglages">⚙️</button>
   </div>
@@ -685,6 +696,7 @@
   <button id="b-tels">Téléphones</button>
   <button id="b-reglvisio">Visio</button>
   <button id="b-reglmails">Mails</button>
+  <button id="b-envoyes">Mails envoyés</button>
   <button id="b-appareils">Appareils</button>
   <button id="b-verrou">Déconnexion</button>
 </div>
@@ -825,6 +837,13 @@ function recevoir(l) {
   l.forEach(function (r) { var x = horaire(r.heure); r.heure = x.debut ? x.debut + (x.fin ? "-" + x.fin : "") : ""; });
   donnees = l; stocker("marthe_cache", JSON.stringify(l)); afficher(); }
 
+/* point rouge discret : un appareil surveillé (ex. IPAD DE MARTHE) consulte l'agenda en ce moment */
+function majPresence(liste) {
+  var p = $("presence");
+  p.hidden = !(liste && liste.length);
+  p.title = liste && liste.length ? liste.join(", ") + " consulte l'agenda" : "";
+}
+
 /* ===================== Identité de cet appareil (historique des connexions) ===================== */
 function appareilId() {
   var id = lire("marthe_appareil");
@@ -874,6 +893,7 @@ function recevoirEtat(j) {
   if (j.types) { appliquerTypes(j.types); stocker("marthe_types", JSON.stringify(j.types)); }
   if (j.contacts) { contacts = j.contacts; stocker("marthe_contacts", JSON.stringify(contacts)); }
   if ("envoiMail" in j) { droitMail = !!j.envoiMail; stocker("marthe_droit_mail", droitMail ? "oui" : "non"); majDroitMail(); }
+  if ("presence" in j) majPresence(j.presence);
   if (j.journees) { journees = j.journees; appliquerAttente(); stocker("marthe_journees", JSON.stringify(journees)); }
   if (j.telephones) { telephones = j.telephones; stocker("marthe_tels", JSON.stringify(telephones)); }
   if ("visio" in j) { visio = j.visio; stocker("marthe_visio", JSON.stringify(visio)); majVisio(); }
@@ -1118,9 +1138,9 @@ function restaurerSession() {
     mail: function () { var m = mails.filter(function (x) { return a && x.id === a.id; })[0] || a; if (m) ouvrirMail(m); },
     contacts: ouvrirReglagesContacts, types: ouvrirReglagesTypes, telsReglages: ouvrirReglagesTelephones,
     visio: ouvrirReglagesVisio, reglMails: ouvrirReglagesMails, appareils: ouvrirAppareils,
-    historique: function () { if (a) ouvrirHistorique(a); }
+    historique: function () { if (a) ouvrirHistorique(a); }, envoyes: function () { ouvrirEnvoyes(); }
   };
-  var reglage = /^(contacts|types|telsReglages|visio|reglMails|appareils|historique)$/.test(v.nom);
+  var reglage = /^(contacts|types|telsReglages|visio|reglMails|appareils|historique|envoyes)$/.test(v.nom);
   if (actions[v.nom] && (!reglage || edition)) { try { actions[v.nom](); } catch (e) {} }
 }
 
@@ -1749,7 +1769,7 @@ function majBoutonMails() {
 }
 function chargerMails() {
   return appelScript({ action: "mails", jeton: jetonMail() })
-    .then(function (j) { erreurMails = ""; mails = j.mails || []; stocker("marthe_mails", JSON.stringify(mails)); majBoutonMails(); })
+    .then(function (j) { if ("presence" in j) majPresence(j.presence); erreurMails = ""; mails = j.mails || []; stocker("marthe_mails", JSON.stringify(mails)); majBoutonMails(); })
     .catch(function (e) {
       erreurMails = messageErreur(e);
       majBoutonMails();
@@ -2031,13 +2051,15 @@ function ouvrirAppareils() {
       l.appendChild(nom);
       var lab = el("label", "droit"); var cb = el("input"); cb.type = "checkbox"; cb.checked = a.envoi_mail === "oui";
       lab.appendChild(cb); lab.appendChild(document.createTextNode("Envoyer des mails")); l.appendChild(lab);
+      var lab2 = el("label", "droit droit2"); var cb2 = el("input"); cb2.type = "checkbox"; cb2.checked = a.surveille === "oui";
+      lab2.appendChild(cb2); lab2.appendChild(document.createTextNode("Point rouge quand il consulte l'agenda")); l.appendChild(lab2);
       l.appendChild(el("p", "aide", (moi ? "CET APPAREIL\n" : "") + (a.info || "") + "\nDernière activité : " + dateHeureFr(a.derniere)
         + "\nPremière connexion : " + dateHeureFr(a.premiere) + " · " + (a.connexions || 0) + " connexion(s)"));
       var bh = el("button", "b-histo", "Voir toutes les connexions"); l.appendChild(bh);
       bh.addEventListener("click", function () { ouvrirHistorique(a); });
       var sup = el("button", "b-suppr", "Retirer de la liste"); l.appendChild(sup);
       function sauver() {
-        appelScript({ action: "enregistrerConnexion", code: codeSaisi, id: a.appareil, nom: nom.value.trim(), envoiMail: cb.checked })
+        appelScript({ action: "enregistrerConnexion", code: codeSaisi, id: a.appareil, nom: nom.value.trim(), envoiMail: cb.checked, surveille: cb2.checked })
           .then(function () {
             statut("Enregistré", "ok");
             if (moi) { droitMail = cb.checked; stocker("marthe_droit_mail", droitMail ? "oui" : "non"); majDroitMail(); }
@@ -2045,6 +2067,7 @@ function ouvrirAppareils() {
           .catch(function (e) { statut("Pas enregistré : " + messageErreur(e), "err", 6000); });
       }
       cb.addEventListener("change", sauver);
+      cb2.addEventListener("change", sauver);
       nom.addEventListener("change", sauver);
       sup.addEventListener("click", function () {
         if (!confirm("Retirer cet appareil de la liste ? S'il rouvre l'agenda, il réapparaîtra, sans le droit d'envoyer des mails.")) return;
@@ -2062,6 +2085,34 @@ function ouvrirAppareils() {
   });
 }
 $("b-appareils").addEventListener("click", ouvrirAppareils);
+
+/* Mails envoyés par Marthe depuis l'agenda (du plus récent au plus ancien) */
+function ouvrirEnvoyes() {
+  memoVue("envoyes");
+  var b = $("histo"); b.innerHTML = "";
+  b.appendChild(el("h2", null, "Mails envoyés par Marthe"));
+  var zone = el("div", "histo-zone"); zone.appendChild(el("div", "aide", "Chargement…")); b.appendChild(zone);
+  b.appendChild(boutonFermer(fermerTout));
+  fermerTout(); $("fen-histo").classList.add("ouverte");
+  appelScript({ action: "messagesEnvoyes", code: codeSaisi }).then(function (j) {
+    zone.innerHTML = "";
+    var l = j.messages || [];
+    zone.appendChild(el("p", "aide", l.length + " mail(s) envoyé(s) depuis l'agenda"));
+    if (!l.length) zone.appendChild(el("p", null, "Aucun mail envoyé pour l'instant."));
+    l.forEach(function (m) {
+      var c = el("div", "env-ligne");
+      var t = el("div", "env-tete");
+      t.appendChild(el("span", "env-pour", "Pour " + m.pour));
+      t.appendChild(el("span", "env-date", m.date));
+      c.appendChild(t);
+      c.appendChild(el("div", "env-texte", m.texte));
+      zone.appendChild(c);
+    });
+  }).catch(function (e) {
+    zone.innerHTML = ""; zone.appendChild(el("p", "rate", messageErreur(e) + (e.message === "action inconnue" ? " — le script de la feuille n'est pas à jour (Nouvelle version)." : "")));
+  });
+}
+$("b-envoyes").addEventListener("click", ouvrirEnvoyes);
 
 /* Grande fenêtre : toutes les connexions d'un appareil, de la plus récente à la plus ancienne, groupées par jour */
 function ouvrirHistorique(a) {
