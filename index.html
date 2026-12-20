@@ -1962,6 +1962,7 @@ $("retour").addEventListener("click", function () { decalage = 0; afficher(); })
 function majHorloge() { var n = maintenant(); $("horloge").textContent = n.getHours() + " h " + ("0" + n.getMinutes()).slice(-2); }
 setInterval(function () { if (cle(maintenant()) !== jourAffiche) afficher(); else majHorloge(); }, 20000);
 setInterval(charger, 5 * 60000);   /* les modifications faites ailleurs arrivent toutes seules */
+setInterval(function () { if (!document.hidden) chargerMails(); }, 60000);   /* nouveaux mails : vérifiés chaque minute */
 
 /* Sans toucher l'écran : 3 min → retour à cette semaine ; 10 min en mode modification → verrouillage */
 var minuterie;
