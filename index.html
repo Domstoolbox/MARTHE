@@ -588,12 +588,17 @@
   .app-ligne .b-suppr { grid-column: 1 / -1; justify-self: start; }
   /* lecture d'un mail : tout l'écran, texte réduit pour tenir ; sinon barre de défilement */
   .voile > .boite.lire-boite { justify-content: flex-start; overflow: hidden; }
-  .lire-boite .l-tete { flex: none; width: 100%; text-align: center; }
+  .voile > .boite.lire-boite { padding-left: max(2vw, env(safe-area-inset-left)) !important; padding-right: max(2vw, env(safe-area-inset-right)) !important; }
+  .lire-boite .l-haut { flex: none; width: 100%; display: flex; align-items: center; gap: 14px; }
+  .lire-boite .l-tete { flex: 1; min-width: 0; text-align: left; }
+  .lire-boite .l-fermer { flex: none; background: #1A1A1A; color: #FFF; border: none; border-radius: 14px; font-weight: 900;
+    font-size: min(2.4vw, 3vh, 26px); padding: 0.45em 1em; cursor: pointer; white-space: nowrap; }
   .lire-boite .l-ligne { font-size: min(3vw, 3.6vh, 33px); font-weight: 900; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
   @media (max-width: 600px), (max-height: 500px) {
     .lire-boite .l-ligne { font-size: 17px !important; white-space: normal; text-align: left; }
+    .lire-boite .l-fermer { font-size: 16px; padding: 10px 12px; }
     .lire-boite .l-ligne .l-bout { display: block; } .lire-boite .l-ligne .l-sep { display: none; } }
-  .lire-boite .l-defil { flex: 1 1 auto; min-height: 0; width: 100%; max-width: 1000px; margin: 1vh auto 0; overflow-y: auto;
+  .lire-boite .l-defil { flex: 1 1 auto; min-height: 0; width: 100%; margin: 1vh 0 0; overflow-y: auto;
     -webkit-overflow-scrolling: touch; display: flex; flex-direction: column; gap: 1.5vh; padding-right: 6px; }
   .lire-boite .l-defil.defile { border-right: 3px solid #E2DCCF; }
   .lire-boite .l-defil::-webkit-scrollbar { width: 14px; }
@@ -1731,16 +1736,19 @@ function pages(texte, taille) {
 function ouvrirMail(m) {
   var b = $("lire"); b.innerHTML = "";
   b.style.borderColor = m.couleur || "#6A1B9A";
+  var haut = el("div", "l-haut");
   var tete = el("div", "l-tete l-ligne");
   var p1 = el("span", "l-bout", "Expéditeur : ");
   var qui = el("span", "l-qui", (m.prenom || "").toUpperCase()); qui.style.color = m.couleur || "#6A1B9A"; p1.appendChild(qui);
   tete.appendChild(p1);
   if (m.objet) { tete.appendChild(el("span", "l-sep", " - ")); tete.appendChild(el("span", "l-bout", "Objet : " + m.objet)); }
   if (m.date) { tete.appendChild(el("span", "l-sep", " - ")); tete.appendChild(el("span", "l-bout", "Reçu : " + quandFr(m.date).toLowerCase())); }
-  b.appendChild(tete);
+  haut.appendChild(tete);
+  var f = el("button", "l-fermer", "✕ FERMER"); f.addEventListener("click", function () { ouvrirMails(true); }); haut.appendChild(f);
+  b.appendChild(haut);
   var zone = el("div", "l-defil"); b.appendChild(zone);
   var corps = null;
-  if (m.corps || !m.photos) { corps = el("div", "l-corps"); corps.textContent = insecable(m.corps || "(mail vide)"); zone.appendChild(corps); }
+  if (m.corps || !m.photos) { corps = el("div", "l-corps"); corps.textContent = insecable(deplier(m.corps || "(mail vide)")); zone.appendChild(corps); }
   for (var ph = 0; ph < (m.photos || 0); ph++) (function (ph) {
     var cadre = el("div", "l-photo");
     cadre.appendChild(el("div", "l-attente", "📷 Chargement de la photo…"));
@@ -1752,8 +1760,6 @@ function ouvrirMail(m) {
       cadre.addEventListener("click", function () { pleinEcran(url); });
     }, function () { cadre.innerHTML = ""; cadre.appendChild(el("div", "l-attente", "✖ La photo n'a pas pu être affichée.")); });
   })(ph);
-  var f = el("button", "gros-bouton", "FERMER"); f.addEventListener("click", function () { ouvrirMails(true); }); b.appendChild(f);
-
   fermerTout();
   $("fen-lire").classList.add("ouverte");
   if (!window.matchMedia("(max-width: 600px), (max-height: 500px)").matches) tenirSurUneLigne(tete);
@@ -1765,6 +1771,15 @@ function ouvrirMail(m) {
 }
 /* le texte prend la plus grande taille qui tient dans l'écran (sans descendre sous un minimum lisible) ;
    s'il ne tient toujours pas, la zone défile. Les photos remplissent la hauteur, l'une sous l'autre. */
+/* les mails texte sont coupés tous les ~70 caractères : on recolle ces lignes pour occuper toute la largeur */
+function deplier(t) {
+  var l = String(t).replace(/\r/g, "").split("\n"), r = "";
+  for (var i = 0; i < l.length; i++) {
+    r += l[i];
+    if (i < l.length - 1) r += (l[i].length >= 55 && l[i + 1].trim() && !/^\s*([-*•>]|\d+[.)°])/.test(l[i + 1])) ? " " : "\n";
+  }
+  return r;
+}
 function ajusterLecture(zone, corps) {
   function ajuster() {
     if (!zone.isConnected) return;
