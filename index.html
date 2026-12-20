@@ -1995,6 +1995,18 @@ function garderEcranAllume() {
 document.addEventListener("visibilitychange", function () { if (!document.hidden) garderEcranAllume(); });
 ["click", "touchend"].forEach(function (ev) { document.addEventListener(ev, garderEcranAllume, { passive: true }); });
 garderEcranAllume();
+/* Secours pour l'iPad : une petite vidéo noire, muette et invisible, qui tourne en boucle
+   empêche aussi la mise en veille (méthode qui marche sur toutes les versions d'iPadOS). */
+var videoVeille = document.createElement("video");
+videoVeille.src = "veille.mp4"; videoVeille.muted = true; videoVeille.loop = true;
+videoVeille.setAttribute("muted", ""); videoVeille.setAttribute("playsinline", ""); videoVeille.setAttribute("webkit-playsinline", "");
+videoVeille.style.cssText = "position:fixed;left:0;bottom:0;width:2px;height:2px;opacity:0.01;pointer-events:none;z-index:-1";
+document.body.appendChild(videoVeille);
+function lancerVideoVeille() { if (!document.hidden && videoVeille.paused) { var p = videoVeille.play(); if (p && p.catch) p.catch(function () {}); } }
+["click", "touchend"].forEach(function (ev) { document.addEventListener(ev, lancerVideoVeille, { passive: true }); });
+document.addEventListener("visibilitychange", lancerVideoVeille);
+setInterval(lancerVideoVeille, 30000);
+lancerVideoVeille();
 
 /* ===================== Rappel des médicaments ===================== */
 var HEURE_SOIR = 19;
