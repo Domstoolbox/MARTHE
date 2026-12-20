@@ -634,6 +634,7 @@
     .voile > .boite:has(> .b-fermer) { justify-content: flex-start !important; }
     .voile > .boite:has(> .b-fermer) > h2:first-child { margin-top: 0 !important; min-height: calc(var(--fw) * 2.1); display: flex; align-items: center; justify-content: center; }
   }
+  .ligne-contact .petit-b.b-sup { width: auto; padding: 0 14px; font-size: 17px; color: #C62828; border: 2px solid #C62828; background: #FDECEC; }
 </style>
 </head>
 <body>
@@ -1336,7 +1337,7 @@ function dessinerContacts(liste) {
     var iE = el("input"); iE.type = "email"; iE.value = c.email; iE.placeholder = "adresse e-mail";
     iE.setAttribute("autocapitalize", "off");
     iE.addEventListener("input", function () { c.email = iE.value.trim(); });
-    var bH = el("button", "petit-b", "▲"), bB = el("button", "petit-b", "▼"), bS = el("button", "petit-b", "Suppr.");
+    var bH = el("button", "petit-b", "▲"), bB = el("button", "petit-b", "▼"), bS = el("button", "petit-b b-sup", "Supprimer");
     bH.disabled = i === 0; bB.disabled = i === liste.length - 1;
     bH.addEventListener("click", function () { liste.splice(i - 1, 0, liste.splice(i, 1)[0]); dessinerContacts(liste); });
     bB.addEventListener("click", function () { liste.splice(i + 1, 0, liste.splice(i, 1)[0]); dessinerContacts(liste); });
@@ -1531,7 +1532,7 @@ function editeurListe(cfg, liste) {
       inp.addEventListener("input", function () { o[c.cle] = inp.value; if (cfg.apercu) majApercu(); });
       ligne.appendChild(inp);
     });
-    var bH = el("button", "petit-b", "▲"), bB = el("button", "petit-b", "▼"), bS = el("button", "petit-b", "Suppr.");
+    var bH = el("button", "petit-b", "▲"), bB = el("button", "petit-b", "▼"), bS = el("button", "petit-b b-sup", "Supprimer");
     bH.disabled = i === 0; bB.disabled = i === liste.length - 1;
     bH.addEventListener("click", function () { liste.splice(i - 1, 0, liste.splice(i, 1)[0]); editeurListe(cfg, liste); });
     bB.addEventListener("click", function () { liste.splice(i + 1, 0, liste.splice(i, 1)[0]); editeurListe(cfg, liste); });
