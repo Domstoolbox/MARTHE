@@ -659,6 +659,7 @@
   .ml-confirme-r button { font-size: min(3vw, 3.8vh, 34px); font-weight: 900; padding: 2vh 4vw; border-radius: 18px; color: #FFF; }
   .ml-oui { background: #C62828; } .ml-non { background: #2E7D32; }
   @media (max-width: 600px), (max-height: 500px) { .ml-confirme-q { font-size: 22px; } .ml-confirme-r button { font-size: 20px; padding: 14px 18px; } }
+  .ml-bande { position: absolute; left: 0; top: 0; bottom: 0; width: 26px; background: transparent; border-radius: 16px 0 0 16px; }
 </style>
 </head>
 <body>
@@ -1782,7 +1783,17 @@ function ouvrirMails(sansRecharger) {
     var cadre = el("div", "ml-cadre"); cadre.appendChild(l);
     var pb = el("button", "ml-poubelle", "🗑"); pb.setAttribute("aria-label", "Effacer ce message");
     pb.addEventListener("click", function (e) { e.stopPropagation(); demanderCacher(m); });
-    cadre.appendChild(pb); liste.appendChild(cadre);
+    cadre.appendChild(pb);
+    /* lien caché : toucher la bande de couleur remet le mail en « non lu » */
+    var bande = el("button", "ml-bande"); bande.setAttribute("aria-label", "Remettre en non lu");
+    bande.addEventListener("click", function (e) {
+      e.stopPropagation();
+      if (m.nonLu) return;
+      m.nonLu = true; stocker("marthe_mails", JSON.stringify(mails)); majBoutonMails(); ouvrirMails(true);
+      appelScript({ action: "nonLu", id: m.id }).catch(function () {});
+    });
+    cadre.appendChild(bande);
+    liste.appendChild(cadre);
   });
   var f = boutonFermer(fermerTout); b.appendChild(f);
   fermerTout();
