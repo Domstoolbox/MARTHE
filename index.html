@@ -992,10 +992,10 @@ function majDroitMail() {
 
 function appelScript(demande) {
   if (!ADRESSE_SCRIPT) return Promise.reject(new Error("adresse du script non renseignée"));
+  if (demande) demande.appareil = appareilId();   /* avant de préparer l'envoi, sinon l'appareil n'est pas transmis */
   var opt = demande
     ? { method: "POST", headers: { "Content-Type": "text/plain;charset=utf-8" }, body: JSON.stringify(demande) }
     : { cache: "no-store" };
-  if (demande) demande.appareil = appareilId();
   var url = ADRESSE_SCRIPT + (demande ? "" : (ADRESSE_SCRIPT.indexOf("?") < 0 ? "?" : "&") + "t=" + Date.now()
             + "&appareil=" + encodeURIComponent(appareilId()) + "&info=" + encodeURIComponent(infoAppareil()) + (ouverture ? "&debut=1" : ""));
   if (!demande) ouverture = false;
