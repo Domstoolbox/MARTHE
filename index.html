@@ -670,12 +670,36 @@
   #presence[hidden] { display: none; }
   .app-ligne .droit2 { grid-column: 1 / -1; font-size: 17px; white-space: normal; }
   .app-ligne .droit input { flex: none; }
+  /* discussion */
+  #b-chat { display: inline-block; width: 30px; height: 16px; border-radius: 6px; background: #1565C0; margin-left: 14px; vertical-align: middle; opacity: 0.55; }
+  #b-chat[hidden] { display: none; }
+  #b-chat.nouveau { opacity: 1; background: #D50000; animation: clignote 1s ease-in-out infinite; }
+  .voile > .boite.chat-boite { overflow: hidden; justify-content: flex-start !important; }
+  .chat-fil { flex: 1 1 auto; min-height: 0; width: 100%; max-width: 1000px; margin: 1vh auto; overflow-y: auto; -webkit-overflow-scrolling: touch;
+    display: flex; flex-direction: column; gap: 12px; padding: 4px; }
+  .chat-boite h2 { font-size: min(4vw, 5vh, 44px); font-weight: 900; color: #1A1A1A; white-space: nowrap; }
+  .chat-msg { text-align: left; max-width: 80%; border-radius: 20px; padding: 12px 18px; flex: none; }
+  .chat-msg.autre { align-self: flex-start; background: #FFF3D6; border: 3px solid #F9A825; }
+  .chat-msg.moi { align-self: flex-end; background: #E3F2FD; border: 3px solid #1565C0; }
+  .chat-qui { font-weight: 900; font-size: min(2.2vw, 2.8vh, 22px); color: #E65100; }
+  .chat-texte { font-size: min(3vw, 3.8vh, 34px); font-weight: 700; white-space: pre-wrap; overflow-wrap: anywhere; line-height: 1.3; }
+  .chat-quand { font-size: min(1.8vw, 2.2vh, 18px); color: #6B6458; margin-top: 4px; }
+  .chat-vide { color: #6B6458; font-size: 22px; text-align: center; margin-top: 4vh; }
+  .chat-bas { flex: none; width: 100%; max-width: 1000px; margin: 0 auto; display: flex; gap: 12px; align-items: stretch; }
+  .chat-zone { flex: 1; min-height: 3.2em; max-height: 22vh; font-size: min(3vw, 3.6vh, 30px); font-weight: 700; padding: 10px 14px; border: 3px solid #1A1A1A; border-radius: 16px; resize: none; }
+  .chat-envoyer { flex: none; background: #2E7D32; color: #FFF; font-weight: 900; font-size: min(2.6vw, 3.2vh, 28px); border-radius: 16px; padding: 0 1.2em; }
+  .chat-envoyer:disabled { background: #C62828; }
+  @media (max-width: 600px), (max-height: 500px) {
+    .chat-boite h2 { font-size: 22px; }
+    .chat-texte { font-size: 20px; } .chat-qui { font-size: 15px; } .chat-quand { font-size: 13px; }
+    .chat-zone { font-size: 18px; } .chat-envoyer { font-size: 17px; padding: 0 14px; }
+  }
 </style>
 </head>
 <body>
 
 <header>
-  <div class="aujourdhui"><small>Aujourd'hui, nous sommes le </small><span id="dateJour"></span></div>
+  <div class="aujourdhui"><small>Aujourd'hui, nous sommes le </small><span id="dateJour"></span><button id="b-chat" hidden aria-label="Discussion"></button></div>
   <div class="boutons-haut">
     <button id="b-message" class="b-carre"><span>ENVOYER UN MAIL</span></button>
     <button id="b-mails" class="b-carre" hidden><span>LIRE MES MAILS</span><span id="pastille" class="pastille" hidden></span></button>
@@ -719,6 +743,7 @@
 <div class="voile" id="fen-tel"><div class="boite tel-boite" id="tel"></div></div>
 <div class="voile" id="fen-mails"><div class="boite mails-boite" id="mails"></div></div>
 <div class="voile" id="fen-lire"><div class="boite lire-boite" id="lire"></div></div>
+<div class="voile" id="fen-chat"><div class="boite chat-boite" id="chat"></div></div>
 <div class="voile" id="fen-histo"><div class="boite formulaire histo-boite" id="histo"></div></div>
 <div class="voile" id="fen-liste"><div class="boite formulaire" id="liste-form"></div></div>
 <div class="voile" id="fen-contacts"><div class="boite formulaire" id="contacts-form"></div></div>
@@ -837,6 +862,93 @@ function recevoir(l) {
   l.forEach(function (r) { var x = horaire(r.heure); r.heure = x.debut ? x.debut + (x.fin ? "-" + x.fin : "") : ""; });
   donnees = l; stocker("marthe_cache", JSON.stringify(l)); afficher(); }
 
+/* ===================== Discussion (chat) entre Dom et Marthe =====================
+   Chez Dom : petit rectangle discret après la date → fenêtre de discussion.
+   Chez Marthe : la fenêtre s'ouvre toute seule dès qu'un message de Dom arrive. */
+var chat = { estMarthe: false, possible: false, dernier: lire("marthe_chat_dernier") || "", messages: [] };
+try { chat.messages = JSON.parse(lire("marthe_chat") || "[]") || []; } catch (e) {}
+function recevoirInfoChat(c) {
+  chat.estMarthe = !!c.estMarthe; chat.possible = !!c.possible;
+  $("b-chat").hidden = !chat.possible || chat.estMarthe;
+  if (c.dernier && c.dernier !== chat.dernier) verifierChat();
+}
+var chatEnCours = false;
+function verifierChat() {
+  if (chatEnCours || !chat.possible) return;
+  chatEnCours = true;
+  appelScript({ action: "chat", depuis: chat.dernier || "" }).then(function (j) {
+    chatEnCours = false;
+    var nouveaux = (j.messages || []).filter(function (m) { return !chat.messages.some(function (x) { return x.id === m.id; }); });
+    if (!chat.dernier) nouveaux.forEach(function (m) { m.vu = true; });   /* premier chargement : l'ancien n'est pas « nouveau » */
+    chat.messages = chat.messages.concat(nouveaux).slice(-100);
+    var premier = !chat.dernier;
+    chat.dernier = j.dernier || chat.dernier;
+    stocker("marthe_chat", JSON.stringify(chat.messages)); stocker("marthe_chat_dernier", chat.dernier);
+    var deLautre = nouveaux.filter(function (m) { return !m.deMoi; });
+    if (deLautre.length && !premier) relancer();   /* un message qui arrive compte comme une activité */
+    var ouvert = $("fen-chat").classList.contains("ouverte");
+    if (ouvert) dessinerChat();
+    else if (deLautre.length && !premier) {
+      if (chat.estMarthe) ouvrirChat();                 /* chez Marthe : s'ouvre tout seul */
+      else $("b-chat").classList.add("nouveau");          /* chez Dom : le rectangle clignote */
+    }
+  }, function () { chatEnCours = false; });
+}
+function ouvrirChat() {
+  memoVue("chat");
+  $("b-chat").classList.remove("nouveau");
+  var b = $("chat"); b.innerHTML = "";
+  b.appendChild(el("h2", null, chat.estMarthe ? "Discussion avec Dom" : "Discussion avec Marthe"));
+  var fil = el("div", "chat-fil"); fil.id = "chat-fil"; b.appendChild(fil);
+  var bas = el("div", "chat-bas");
+  var zone = el("textarea", "chat-zone"); zone.id = "chat-zone"; zone.placeholder = chat.estMarthe ? "Écris ta réponse ici" : "Votre message";
+  zone.value = lire("marthe_chat_brouillon") || "";
+  zone.addEventListener("input", function () { stocker("marthe_chat_brouillon", zone.value || null); });
+  var env = el("button", "chat-envoyer", "ENVOYER");
+  env.addEventListener("click", function () {
+    var t = zone.value.trim(); if (!t) { zone.focus(); return; }
+    env.disabled = true; env.textContent = "ENVOI…";
+    appelScript({ action: "chatEnvoyer", texte: t }).then(function (j) {
+      zone.value = ""; stocker("marthe_chat_brouillon", null);
+      chat.messages.push({ id: j.id, date: "", auteur: "", deMoi: true, texte: t, vu: true });
+      env.disabled = false; env.textContent = "ENVOYER"; dessinerChat(); verifierChat();
+    }, function (e) {
+      env.disabled = false; env.textContent = "ENVOYER";
+      statut("Le message n'est pas parti : " + messageErreur(e), "err", 6000);
+    });
+  });
+  bas.appendChild(zone); bas.appendChild(env); b.appendChild(bas);
+  b.appendChild(boutonFermer(fermerTout));
+  fermerTout(); $("fen-chat").classList.add("ouverte");
+  dessinerChat(); caleChat();
+}
+function dessinerChat() {
+  var fil = $("chat-fil"); if (!fil) return;
+  fil.innerHTML = "";
+  if (!chat.messages.length) fil.appendChild(el("div", "chat-vide", "Pas encore de message."));
+  chat.messages.forEach(function (m) {
+    var d = el("div", "chat-msg " + (m.deMoi ? "moi" : "autre"));
+    if (!m.deMoi) d.appendChild(el("div", "chat-qui", (m.auteur || "").toUpperCase()));
+    d.appendChild(el("div", "chat-texte", m.texte));
+    if (m.date) d.appendChild(el("div", "chat-quand", maj(quandFr(String(m.date).replace(" ", "T")))));
+    fil.appendChild(d);
+  });
+  fil.scrollTop = fil.scrollHeight;
+}
+/* la fenêtre reste au-dessus du clavier de l'iPad */
+function caleChat() {
+  var f = $("fen-chat"), vv = window.visualViewport;
+  if (!f.classList.contains("ouverte")) { f.style.top = ""; f.style.height = ""; return; }
+  if (vv) { f.style.top = vv.offsetTop + "px"; f.style.height = vv.height + "px"; }
+  else { f.style.top = "0px"; f.style.height = window.innerHeight + "px"; }
+  var fil = $("chat-fil"); if (fil) fil.scrollTop = fil.scrollHeight;
+}
+if (window.visualViewport) { visualViewport.addEventListener("resize", caleChat); visualViewport.addEventListener("scroll", caleChat); }
+$("b-chat").addEventListener("click", ouvrirChat);
+/* nouveaux messages : toutes les 15 s, toutes les 3 s quand la discussion est ouverte */
+setInterval(function () { if (!document.hidden && !$("fen-chat").classList.contains("ouverte")) verifierChat(); }, 15000);
+setInterval(function () { if (!document.hidden && $("fen-chat").classList.contains("ouverte")) verifierChat(); }, 3000);
+
 /* point rouge discret : un appareil surveillé (ex. IPAD DE MARTHE) consulte l'agenda en ce moment */
 function majPresence(liste) {
   var p = $("presence");
@@ -894,6 +1006,7 @@ function recevoirEtat(j) {
   if (j.contacts) { contacts = j.contacts; stocker("marthe_contacts", JSON.stringify(contacts)); }
   if ("envoiMail" in j) { droitMail = !!j.envoiMail; stocker("marthe_droit_mail", droitMail ? "oui" : "non"); majDroitMail(); }
   if ("presence" in j) majPresence(j.presence);
+  if (j.chat) recevoirInfoChat(j.chat);
   if (j.journees) { journees = j.journees; appliquerAttente(); stocker("marthe_journees", JSON.stringify(journees)); }
   if (j.telephones) { telephones = j.telephones; stocker("marthe_tels", JSON.stringify(telephones)); }
   if ("visio" in j) { visio = j.visio; stocker("marthe_visio", JSON.stringify(visio)); majVisio(); }
@@ -1138,7 +1251,7 @@ function restaurerSession() {
     mail: function () { var m = mails.filter(function (x) { return a && x.id === a.id; })[0] || a; if (m) ouvrirMail(m); },
     contacts: ouvrirReglagesContacts, types: ouvrirReglagesTypes, telsReglages: ouvrirReglagesTelephones,
     visio: ouvrirReglagesVisio, reglMails: ouvrirReglagesMails, appareils: ouvrirAppareils,
-    historique: function () { if (a) ouvrirHistorique(a); }, envoyes: function () { ouvrirEnvoyes(); }
+    historique: function () { if (a) ouvrirHistorique(a); }, chat: function () { ouvrirChat(); }, envoyes: function () { ouvrirEnvoyes(); }
   };
   var reglage = /^(contacts|types|telsReglages|visio|reglMails|appareils|historique|envoyes)$/.test(v.nom);
   if (actions[v.nom] && (!reglage || edition)) { try { actions[v.nom](); } catch (e) {} }
