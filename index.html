@@ -2312,8 +2312,13 @@ function relancer() {
 relancer();
 
 /* Quand l'iPad se rallume : tout se reverrouille, retour à aujourd'hui, et mise à jour */
+/* Absence courte (changement d'onglet, moins de 10 min) : on retrouve tout tel quel, mode modification compris */
+var cacheDepuis = 0;
 document.addEventListener("visibilitychange", function () {
-  if (!document.hidden) { if (edition) verrouiller(); decalage = 0; fermerTout(); afficher(); ouverture = true; charger(); }
+  if (document.hidden) { cacheDepuis = Date.now(); return; }
+  ouverture = true;
+  if (cacheDepuis && Date.now() - cacheDepuis < 10 * 60000) { relancer(); charger(); return; }
+  if (edition) verrouiller(); decalage = 0; fermerTout(); afficher(); charger();
 });
 window.addEventListener("resize", ajusterTextes);
 
