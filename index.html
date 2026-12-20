@@ -915,7 +915,9 @@ function ouvrirChat() {
       env.disabled = false; env.textContent = "ENVOYER"; dessinerChat(); verifierChat();
     }, function (e) {
       env.disabled = false; env.textContent = "ENVOYER";
-      statut("Le message n'est pas parti : " + messageErreur(e), "err", 6000);
+      statut(e.message === "cet appareil ne peut pas écrire"
+        ? "Cet appareil n'est pas autorisé : dans ⚙️ → Appareils, cochez « Envoyer des mails » pour lui."
+        : "Le message n'est pas parti : " + messageErreur(e), "err", 9000);
     });
   });
   bas.appendChild(zone); bas.appendChild(env); b.appendChild(bas);
