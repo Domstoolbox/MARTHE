@@ -997,7 +997,6 @@ function effacerBulle(m) {
   }, function (e) { statut("Pas effacé : " + messageErreur(e), "err", 6000); });
 }
 function toutEffacerChat() {
-  if (!confirm("Effacer toute la conversation, pour tout le monde ?")) return;
   appelScript({ action: "chatToutEffacer" }).then(function () {
     chat.messages = []; stocker("marthe_chat", "[]"); dessinerChat();
   }, function (e) { statut("Pas effacé : " + messageErreur(e), "err", 6000); });
