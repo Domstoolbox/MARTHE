@@ -642,6 +642,12 @@
   .mails-boite .liste-mails::-webkit-scrollbar-thumb { background: #9C9488; border-radius: 7px; }
   .mails-boite .liste-mails::-webkit-scrollbar-track { background: #EEEBE4; border-radius: 7px; }
   .voile > .boite.mails-boite { overflow: hidden; }
+  .app-ligne .b-histo { grid-column: 1 / -1; justify-self: start; background: #0D3B66; color: #FFF; border-radius: 12px; padding: 10px 16px; font-weight: 800; font-size: 17px; }
+  .voile > .boite.histo-boite { overflow: hidden; }
+  .histo-zone { flex: 1 1 auto; min-height: 0; overflow-y: auto; width: 100%; max-width: 1000px; margin: 0 auto; -webkit-overflow-scrolling: touch; }
+  .histo-jour { font-size: 22px; font-weight: 900; margin: 18px 0 8px; padding-bottom: 4px; border-bottom: 2px solid #E2DCCF; }
+  .histo-heures { display: flex; flex-wrap: wrap; gap: 8px; }
+  .histo-heure { background: #F4F1EA; border-radius: 10px; padding: 6px 12px; font-size: 18px; font-weight: 700; font-variant-numeric: tabular-nums; }
 </style>
 </head>
 <body>
@@ -689,6 +695,7 @@
 <div class="voile" id="fen-tel"><div class="boite tel-boite" id="tel"></div></div>
 <div class="voile" id="fen-mails"><div class="boite mails-boite" id="mails"></div></div>
 <div class="voile" id="fen-lire"><div class="boite lire-boite" id="lire"></div></div>
+<div class="voile" id="fen-histo"><div class="boite formulaire histo-boite" id="histo"></div></div>
 <div class="voile" id="fen-liste"><div class="boite formulaire" id="liste-form"></div></div>
 <div class="voile" id="fen-contacts"><div class="boite formulaire" id="contacts-form"></div></div>
 <div class="voile plein-msg" id="fen-message"><div id="message"></div></div>
@@ -825,6 +832,8 @@ function infoAppareil() {
   var raccourci = (window.navigator.standalone || (window.matchMedia && matchMedia("(display-mode: standalone)").matches)) ? " (icône écran d'accueil)" : "";
   return t + (nav ? " · " + nav : "") + raccourci;
 }
+/* « ouverture » : la prochaine lecture compte comme une connexion (ouverture de l'agenda ou réveil de l'appareil) */
+var ouverture = true;
 /* droit d'envoyer des mails, accordé à distance depuis ⚙️ → 📱 Appareils */
 var droitMail = lire("marthe_droit_mail") === "oui";
 function majDroitMail() {
@@ -842,7 +851,8 @@ function appelScript(demande) {
     : { cache: "no-store" };
   if (demande) demande.appareil = appareilId();
   var url = ADRESSE_SCRIPT + (demande ? "" : (ADRESSE_SCRIPT.indexOf("?") < 0 ? "?" : "&") + "t=" + Date.now()
-            + "&appareil=" + encodeURIComponent(appareilId()) + "&info=" + encodeURIComponent(infoAppareil()));
+            + "&appareil=" + encodeURIComponent(appareilId()) + "&info=" + encodeURIComponent(infoAppareil()) + (ouverture ? "&debut=1" : ""));
+  if (!demande) ouverture = false;
   return fetch(url, opt)
     .then(function (r) { if (!r.ok) throw new Error("erreur " + r.status); return r.json(); })
     .then(function (j) { if (!j.ok) throw new Error(j.erreur || "refusé"); return j; });
@@ -1933,8 +1943,10 @@ function ouvrirAppareils() {
       l.appendChild(nom);
       var lab = el("label", "droit"); var cb = el("input"); cb.type = "checkbox"; cb.checked = a.envoi_mail === "oui";
       lab.appendChild(cb); lab.appendChild(document.createTextNode("Envoyer des mails")); l.appendChild(lab);
-      l.appendChild(el("p", "aide", (moi ? "CET APPAREIL\n" : "") + (a.info || "") + "\nDernière connexion : " + dateHeureFr(a.derniere)
-        + "\nPremière : " + dateHeureFr(a.premiere) + " · " + (a.connexions || 0) + " connexion(s)"));
+      l.appendChild(el("p", "aide", (moi ? "CET APPAREIL\n" : "") + (a.info || "") + "\nDernière activité : " + dateHeureFr(a.derniere)
+        + "\nPremière connexion : " + dateHeureFr(a.premiere) + " · " + (a.connexions || 0) + " connexion(s)"));
+      var bh = el("button", "b-histo", "Voir toutes les connexions"); l.appendChild(bh);
+      bh.addEventListener("click", function () { ouvrirHistorique(a); });
       var sup = el("button", "b-suppr", "Retirer de la liste"); l.appendChild(sup);
       function sauver() {
         appelScript({ action: "enregistrerConnexion", code: codeSaisi, id: a.appareil, nom: nom.value.trim(), envoiMail: cb.checked })
@@ -1963,6 +1975,33 @@ function ouvrirAppareils() {
 }
 $("b-appareils").addEventListener("click", ouvrirAppareils);
 
+/* Grande fenêtre : toutes les connexions d'un appareil, de la plus récente à la plus ancienne, groupées par jour */
+function ouvrirHistorique(a) {
+  var b = $("histo"); b.innerHTML = "";
+  b.appendChild(el("h2", null, "Connexions : " + (a.nom || a.info || "Appareil")));
+  var zone = el("div", "histo-zone"); zone.appendChild(el("div", "aide", "Chargement…")); b.appendChild(zone);
+  b.appendChild(boutonFermer(ouvrirAppareils));
+  fermerTout(); $("fen-histo").classList.add("ouverte");
+  appelScript({ action: "historiqueConnexions", code: codeSaisi, id: a.appareil }).then(function (j) {
+    zone.innerHTML = "";
+    var h = j.historique || [];
+    zone.appendChild(el("p", "aide", h.length + " connexion(s) enregistrée(s)" + (a.info ? " · " + a.info : "")));
+    if (!h.length) zone.appendChild(el("p", null, "Aucune connexion enregistrée pour l'instant (l'historique commence avec la nouvelle version du script)."));
+    var jourCourant = "", bloc = null;
+    h.forEach(function (x) {
+      var p = String(x.date).split(" "), j0 = p[0];
+      if (j0 !== jourCourant) {
+        jourCourant = j0; var d = lireDate(j0);
+        zone.appendChild(el("h3", "histo-jour", maj(JOURS[d.getDay()]) + " " + d.getDate() + " " + MOIS[d.getMonth()] + " " + d.getFullYear()));
+        bloc = el("div", "histo-heures"); zone.appendChild(bloc);
+      }
+      bloc.appendChild(el("span", "histo-heure", heureFr(String(p[1] || "").slice(0, 5))));
+    });
+  }).catch(function (e) {
+    zone.innerHTML = ""; zone.appendChild(el("p", "rate", messageErreur(e) + (e.message === "action inconnue" ? " — le script de la feuille n'est pas à jour (Nouvelle version)." : "")));
+  });
+}
+
 /* ===================== Navigation ===================== */
 $("avant").addEventListener("click", function () { decalage--; afficher(); relancer(); });
 $("apres").addEventListener("click", function () { decalage++; afficher(); relancer(); });
@@ -1988,7 +2027,7 @@ relancer();
 
 /* Quand l'iPad se rallume : tout se reverrouille, retour à aujourd'hui, et mise à jour */
 document.addEventListener("visibilitychange", function () {
-  if (!document.hidden) { if (edition) verrouiller(); decalage = 0; fermerTout(); afficher(); charger(); }
+  if (!document.hidden) { if (edition) verrouiller(); decalage = 0; fermerTout(); afficher(); ouverture = true; charger(); }
 });
 window.addEventListener("resize", ajusterTextes);
 
