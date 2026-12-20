@@ -924,6 +924,10 @@ function verifierChat() {
   appelScript({ action: "chat", depuis: maxId ? String(maxId) : "", version: chat.dernier || "" }).then(function (j) {
     chatEnCours = false;
     if (j.info) appliquerInfoChat(j.info);   /* l'appareil sait toujours s'il est « Marthe », sans recharger l'agenda */
+    if (j.info && "ferme" in j.info) {
+      if (chat.ferme !== undefined && j.info.ferme !== chat.ferme && chat.estMarthe && $("fen-chat").classList.contains("ouverte")) fermerTout();
+      chat.ferme = j.info.ferme;
+    }
     (j.messages || []).forEach(function (m) {   /* la version du serveur (date, nom) remplace la copie locale */
       for (var i = 0; i < chat.messages.length; i++) if (chat.messages[i].id === m.id) { m.vu = true; chat.messages[i] = m; }
     });
@@ -959,7 +963,13 @@ function ouvrirChat() {
     var cb = el("button", "chat-bip bouton-bip", "Couper le bip"); cb.hidden = !sourceBip;
     cb.addEventListener("click", couperBip); g.appendChild(cb);
   }
-  entete.appendChild(g); entete.appendChild(boutonFermer(fermerTout)); b.appendChild(entete);
+  /* FERMER chez Dom ferme aussi la discussion sur l'iPad de Marthe */
+  entete.appendChild(g);
+  entete.appendChild(boutonFermer(function () {
+    if (!chat.estMarthe) appelScript({ action: "chatFermer" }).catch(function () {});
+    fermerTout();
+  }));
+  b.appendChild(entete);
   var fil = el("div", "chat-fil"); fil.id = "chat-fil"; b.appendChild(fil);
   var bas = el("div", "chat-bas");
   var colonne = el("div", "chat-col");
