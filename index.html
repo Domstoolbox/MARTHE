@@ -635,6 +635,13 @@
     .voile > .boite:has(> .b-fermer) > h2:first-child { margin-top: 0 !important; min-height: calc(var(--fw) * 2.1); display: flex; align-items: center; justify-content: center; }
   }
   .ligne-contact .petit-b.b-sup { width: auto; padding: 0 14px; font-size: 17px; color: #C62828; border: 2px solid #C62828; background: #FDECEC; }
+  .mails-boite .liste-mails { position: relative; flex: 1 1 auto; min-height: 0; width: 100%; max-width: 1000px; margin: 0 auto;
+    overflow-y: auto; -webkit-overflow-scrolling: touch; display: flex; flex-direction: column; gap: 1.2vh; padding: 2px 8px 140px 2px; }
+  .mails-boite .liste-mails > * { flex: none; }
+  .mails-boite .liste-mails::-webkit-scrollbar { width: 14px; }
+  .mails-boite .liste-mails::-webkit-scrollbar-thumb { background: #9C9488; border-radius: 7px; }
+  .mails-boite .liste-mails::-webkit-scrollbar-track { background: #EEEBE4; border-radius: 7px; }
+  .voile > .boite.mails-boite { overflow: hidden; }
 </style>
 </head>
 <body>
@@ -1042,7 +1049,7 @@ function tenirSansDefiler(boite) {
   if (document.fonts && document.fonts.ready) document.fonts.ready.then(ajuster);
 }
 function retenirFenetres() {
-  ["boite", "jour", "tel", "tuiles", "mails"].forEach(function (id) {
+  ["boite", "jour", "tel", "tuiles"].forEach(function (id) {
     if ($(id).parentNode.classList.contains("ouverte")) tenirSansDefiler($(id));
   });
   if ($("fen-lire").classList.contains("ouverte")) ajusterLecture($("lire").querySelector(".l-defil"), $("lire").querySelector(".l-corps"));
@@ -1692,6 +1699,7 @@ function ouvrirMails(sansRecharger) {
   var premierNonLu = null;
   if (erreurMails) b.appendChild(el("div", "rate", "Les mails n'ont pas pu être chargés (" + erreurMails + ")."));
   else if (!mails.length) b.appendChild(el("div", "rien-jour", "Pas de mail pour l'instant."));
+  var liste = el("div", "liste-mails"); b.appendChild(liste);   /* défile s'il y a beaucoup de mails */
   mails.forEach(function (m) {
     var l = el("button", "mail-ligne" + (m.nonLu ? " non-lu" : ""));
     l.style.setProperty("--c", m.couleur || "#6A1B9A");
@@ -1707,15 +1715,15 @@ function ouvrirMails(sansRecharger) {
       var rangee = el("div", "mail-edit"); rangee.appendChild(l);
       var bm = el("button", "b-masquer", "Masquer");
       bm.addEventListener("click", function () { masquerMail(m); });
-      rangee.appendChild(bm); b.appendChild(rangee);
-    } else b.appendChild(l);
+      rangee.appendChild(bm); liste.appendChild(rangee);
+    } else liste.appendChild(l);
   });
   var f = boutonFermer(fermerTout); b.appendChild(f);
   fermerTout();
   $("fen-mails").classList.add("ouverte");
   tenirSurUneLigne(b.querySelector("h2"));
-  tenirSansDefiler(b);
-  if (premierNonLu) mainSurMail(b, premierNonLu.ligne, premierNonLu.mail);
+  liste.classList.toggle("defile", liste.scrollHeight > liste.clientHeight + 2);
+  if (premierNonLu) mainSurMail(liste, premierNonLu.ligne, premierNonLu.mail);
   if (!sansRecharger) chargerMails().then(function () {
     if ($("fen-mails").classList.contains("ouverte")) ouvrirMails(true);   /* une seule mise à jour, sans boucle */
   });
@@ -1849,13 +1857,14 @@ function mainSurMail(boite, ligne, m) {
   bulle.addEventListener("click", function () { ouvrirMail(m); });
   function placer() {
     if (!r.isConnected) return;
-    var bb = boite.getBoundingClientRect(), l = ligne.getBoundingClientRect();
-    var dessus = l.bottom + r.offsetHeight > bb.bottom && l.top - r.offsetHeight > bb.top;
+    var bb = boite.getBoundingClientRect(), l = ligne.getBoundingClientRect(), st = boite.scrollTop || 0;
+    var bas = Math.max(bb.bottom, bb.top + boite.scrollHeight - st);
+    var dessus = l.bottom + r.offsetHeight > bas && l.top - r.offsetHeight > bb.top;
     r.style.flexDirection = dessus ? "column-reverse" : "column";
     main.textContent = dessus ? "👇" : "👆";
     var x = l.left + l.width / 2 - bb.left - r.offsetWidth / 2;
     r.style.left = Math.max(8, Math.min(x, bb.width - r.offsetWidth - 8)) + "px";
-    r.style.top = (dessus ? l.top - bb.top - r.offsetHeight + 6 : l.bottom - bb.top - 6) + "px";
+    r.style.top = (dessus ? l.top - bb.top + st - r.offsetHeight + 6 : l.bottom - bb.top + st - 6) + "px";
   }
   placer(); setTimeout(placer, 200); setTimeout(placer, 600);
 }
