@@ -613,6 +613,20 @@
   header .horloge { font-size: clamp(14px, 1.4vw, 20px) !important; font-weight: 800; }
   .aujourdhui { flex: 1 1 auto !important; }
   @media (max-width: 600px), (max-height: 500px) { .aujourdhui { font-size: 14px !important; white-space: normal; flex: 1 1 0 !important; } header .horloge { font-size: 14px !important; } header .droite { flex: none; } }
+  /* FERMER : même place et même aspect dans toutes les fenêtres */
+  .voile > .boite, #message { position: relative; --fw: min(2.4vw, 3vh, 26px); }
+  .b-fermer { position: absolute; z-index: 5; top: max(2vh, env(safe-area-inset-top)); right: max(2vw, env(safe-area-inset-right));
+    background: #1A1A1A; color: #FFF; border: none; border-radius: 14px; font-weight: 900; font-size: var(--fw);
+    padding: 0.45em 1em; cursor: pointer; white-space: nowrap; zoom: 1 !important; }
+  .voile > .boite:has(> .b-fermer) > :first-child { padding-left: calc(var(--fw) * 6.5); padding-right: calc(var(--fw) * 6.5); }
+  .voile > .boite.lire-boite > .l-haut { padding-left: 0 !important; min-height: calc(var(--fw) * 2.1); }
+  @media (max-width: 600px), (max-height: 500px) {
+    .voile > .boite, #message { --fw: 16px; }
+    .b-fermer { padding: 10px 14px; }
+    .voile > .boite:has(> .b-fermer):not(.lire-boite) { padding-top: calc(max(2vh, env(safe-area-inset-top)) + 52px) !important; }
+    .voile > .boite:has(> .b-fermer):not(.lire-boite) > :first-child { padding-left: 0; padding-right: 0; }
+    .voile > .boite.lire-boite > .l-haut { padding-right: 110px !important; }
+  }
 </style>
 </head>
 <body>
