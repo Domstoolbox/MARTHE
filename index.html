@@ -1889,7 +1889,7 @@ function ouvrirReglagesMails() {
         if (!(r.diagnostic || []).length) zoneD.appendChild(el("p", null, "La boîte de réception est vide."));
         (r.diagnostic || []).forEach(function (d) {
           var l = el("div", "ligne-contact"); l.style.borderLeft = "10px solid " + (d.reconnu ? "#2E7D32" : "#C62828");
-          l.appendChild(el("div", null, (d.reconnu ? "Affiché (" + d.reconnu + ")" : "Caché : expéditeur absent de Contacts")));
+          l.appendChild(el("div", null, (d.reconnu ? "Contact reconnu (" + d.reconnu + ")" + (d.dansAgenda === "non" ? " — mais ABSENT de la liste de l'agenda" : d.dansAgenda === "oui" ? " — affiché dans l'agenda" : "") : "Caché : expéditeur absent de Contacts")));
           var t = el("div", "aide"); t.textContent = d.date + " — " + d.de + " — " + (d.objet || "(sans objet)"); l.appendChild(t);
           zoneD.appendChild(l);
         });
