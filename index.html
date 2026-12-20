@@ -732,6 +732,7 @@
   #b-bip[hidden] { display: none; }
   .chat-bip { font-size: 14px; font-weight: 800; color: #FFF; background: #D50000; border-radius: 999px; padding: 6px 14px; white-space: nowrap; }
   .chat-bip[hidden] { display: none; }
+  #b-bip.coupe, .chat-bip.coupe { background: #FFF; color: #5E584C; border: 1.5px solid #B5AEA2; }
 </style>
 </head>
 <body>
@@ -960,7 +961,7 @@ function ouvrirChat() {
   if (!chat.estMarthe) {
     g.appendChild(el("span", "chat-titre", chat.avec && chat.avec.length ? chat.avec.join(", ") : ""));
     var vt = el("button", "chat-tout", "Tout effacer"); vt.addEventListener("click", toutEffacerChat); g.appendChild(vt);
-    var cb = el("button", "chat-bip bouton-bip", "Couper le bip"); cb.hidden = !sourceBip;
+    var cb = el("button", "chat-bip bouton-bip", "Couper le bip");
     cb.addEventListener("click", couperBip); g.appendChild(cb);
   }
   /* FERMER chez Dom ferme aussi la discussion sur l'iPad de Marthe */
@@ -1002,7 +1003,7 @@ function ouvrirChat() {
   });
   bas.appendChild(colonne); bas.appendChild(env); b.appendChild(bas);
   fermerTout(); $("fen-chat").classList.add("ouverte");
-  dessinerChat(); caleChat();
+  dessinerChat(); caleChat(); majBoutonsBip();
 }
 function dessinerChat() {
   var fil = $("chat-fil"); if (!fil) return;
@@ -1079,6 +1080,7 @@ function majPresence(liste) {
   var p = $("presence"), la = !!(liste && liste.length);
   p.hidden = !la;
   p.title = la ? liste.join(", ") + " consulte l'agenda" : "";
+  presenceActuelle = la;
   if (!la) bipCoupe = false;                        /* elle est partie : le prochain passage sonnera de nouveau */
   if (la && bipActif() && !bipCoupe) demarrerBip(); else arreterBip();
   document.title = la ? "● " + liste.join(", ") + " consulte l'agenda" : titreOrigine;
@@ -1096,11 +1098,24 @@ function debloquerAudio() {
   } catch (e) {}
 }
 ["click", "keydown", "touchend"].forEach(function (ev) { document.addEventListener(ev, debloquerAudio, { passive: true }); });
-function montrerBoutonsBip(v) { var l = document.querySelectorAll("#b-bip, .bouton-bip"); for (var i = 0; i < l.length; i++) l[i].hidden = !v; }
-function couperBip() { bipCoupe = true; arreterBip(); }
+/* bouton unique : « Couper le bip » pendant qu'il sonne, « Réactiver le bip » une fois coupé (tant qu'elle est là) */
+var presenceActuelle = false;
+function majBoutonsBip() {
+  var sonne = !!sourceBip, coupe = !sonne && presenceActuelle && bipActif() && bipCoupe;
+  var l = document.querySelectorAll("#b-bip, .bouton-bip");
+  for (var i = 0; i < l.length; i++) {
+    l[i].hidden = !(sonne || coupe);
+    l[i].textContent = sonne ? "Couper le bip" : "Réactiver le bip";
+    l[i].classList.toggle("coupe", coupe);
+  }
+}
+function montrerBoutonsBip() { majBoutonsBip(); }
+function couperBip() {
+  if (sourceBip) { bipCoupe = true; arreterBip(); }
+  else { bipCoupe = false; debloquerAudio(); demarrerBip(); }
+}
 function demarrerBip() {
-  montrerBoutonsBip(true);
-  if (sourceBip) return;
+  if (sourceBip) { majBoutonsBip(); return; }
   debloquerAudio(); if (!ctxAudio) return;
   /* 3 bips graves de 0,16 s, puis 1,4 s de silence, en boucle */
   var sr = ctxAudio.sampleRate, duree = 2.2, buf = ctxAudio.createBuffer(1, Math.round(sr * duree), sr), d = buf.getChannelData(0);
@@ -1112,10 +1127,11 @@ function demarrerBip() {
   });
   sourceBip = ctxAudio.createBufferSource(); sourceBip.buffer = buf; sourceBip.loop = true;
   sourceBip.connect(ctxAudio.destination); sourceBip.start();
+  majBoutonsBip();
 }
 function arreterBip() {
-  montrerBoutonsBip(false);
   if (sourceBip) { try { sourceBip.stop(); } catch (e) {} sourceBip = null; }
+  majBoutonsBip();
 }
 $("b-bip").addEventListener("click", couperBip);
 /* Horloge en « Worker » (un tic toutes les 0,5 s) : contrairement aux minuteries de la page, Chrome ne la ralentit pas quand l'onglet est caché */
