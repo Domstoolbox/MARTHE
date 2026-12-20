@@ -607,34 +607,18 @@
   .lire-boite .l-defil .l-corps { flex: none; max-width: none; }
   .lire-boite .l-defil .l-photo { flex: none; max-width: none; }
   .lire-boite .gros-bouton { flex: none; max-width: 1000px; margin-left: auto; margin-right: auto; }
-  /* ligne du haut : « AUJOURD'HUI, NOUS SOMMES LE » + date + heure, même taille, sur une seule ligne */
-  .aujourdhui { flex: 1 1 auto; min-width: 0; overflow: hidden; font-size: clamp(19px, 2.5vw, 36px) !important; }
+  /* ligne du haut : « AUJOURD'HUI, NOUS SOMMES LE » + date + heure, petite taille, sur une seule ligne */
+  .aujourdhui { flex: 0 1 auto; min-width: 0; font-size: clamp(14px, 1.4vw, 20px) !important; font-weight: 800; white-space: nowrap; }
   .aujourdhui small { display: inline !important; font-size: 1em !important; font-weight: 700; letter-spacing: 0.02em !important; }
-  .horloge { font-size: clamp(19px, 2.5vw, 36px) !important; }
-  @media (max-width: 600px), (max-height: 500px) {
-    .aujourdhui, .horloge { font-size: 20px !important; }
-    .aujourdhui { white-space: normal; }
-  }
-  /* FERMER : même place et même aspect dans toutes les fenêtres */
-  .voile > .boite, #message { position: relative; --fw: min(2.4vw, 3vh, 26px); }
-  .b-fermer { position: absolute; z-index: 5; top: max(2vh, env(safe-area-inset-top)); right: max(2vw, env(safe-area-inset-right));
-    background: #1A1A1A; color: #FFF; border: none; border-radius: 14px; font-weight: 900; font-size: var(--fw);
-    padding: 0.45em 1em; cursor: pointer; white-space: nowrap; zoom: 1 !important; }
-  .voile > .boite:has(> .b-fermer) > :first-child { padding-left: calc(var(--fw) * 6.5); padding-right: calc(var(--fw) * 6.5); }
-  .voile > .boite.lire-boite > .l-haut { padding-left: 0 !important; min-height: calc(var(--fw) * 2.1); }
-  @media (max-width: 600px), (max-height: 500px) {
-    .voile > .boite, #message { --fw: 16px; }
-    .b-fermer { padding: 10px 14px; }
-    .voile > .boite:has(> .b-fermer):not(.lire-boite) { padding-top: calc(max(2vh, env(safe-area-inset-top)) + 52px) !important; }
-    .voile > .boite:has(> .b-fermer):not(.lire-boite) > :first-child { padding-left: 0; padding-right: 0; }
-    .voile > .boite.lire-boite > .l-haut { padding-right: 110px !important; }
-  }
+  .aujourdhui .horloge { font-size: 1em !important; font-weight: 800; }
+  .aujourdhui .tiret { color: #6B6458; }
+  @media (max-width: 600px), (max-height: 500px) { .aujourdhui { font-size: 14px !important; white-space: normal; flex: 1; } }
 </style>
 </head>
 <body>
 
 <header>
-  <div class="aujourdhui"><small>Aujourd'hui, nous sommes le </small><span id="dateJour"></span></div>
+  <div class="aujourdhui"><small>Aujourd'hui, nous sommes le </small><span id="dateJour"></span><span class="tiret"> — </span><span class="horloge" id="horloge"></span></div>
   <div class="boutons-haut">
     <button id="b-message" class="b-carre"><span>ENVOYER UN MAIL</span></button>
     <button id="b-mails" class="b-carre" hidden><span>LIRE MES MAILS</span><span id="pastille" class="pastille" hidden></span></button>
@@ -642,7 +626,6 @@
     <a id="b-visio" class="b-carre" target="_blank" rel="noopener" hidden><span id="visio-nom">APPELER</span></a>
   </div>
   <div class="droite">
-    <div class="horloge" id="horloge"></div>
     <button id="roue" aria-label="Réglages">⚙️</button>
   </div>
 </header>
@@ -905,7 +888,6 @@ function afficher() {
   var auj = maintenant(), kAuj = cle(auj);
   jourAffiche = kAuj;
   $("dateJour").textContent = maj(JOURS[auj.getDay()]) + " " + auj.getDate() + " " + MOIS[auj.getMonth()] + " " + auj.getFullYear();
-  setTimeout(ajusterEntete, 0);
   majHorloge();
 
   var lundi = plusJours(lundiDe(auj), decalage * 7);
@@ -1951,17 +1933,7 @@ document.addEventListener("visibilitychange", function () {
   if (!document.hidden) { if (edition) verrouiller(); decalage = 0; fermerTout(); afficher(); charger(); }
 });
 window.addEventListener("resize", ajusterTextes);
-/* la date et l'heure rapetissent ensemble si la ligne du haut est trop longue (iPad, PC) */
-function ajusterEntete() {
-  var a = document.querySelector(".aujourdhui"), h = $("horloge");
-  a.style.removeProperty("font-size"); h.style.removeProperty("font-size");
-  if (window.matchMedia("(max-width: 600px), (max-height: 500px)").matches) return;
-  var t = parseFloat(getComputedStyle(a).fontSize);
-  while (a.scrollWidth > a.clientWidth && t > 12) {
-    t -= 0.5; a.style.setProperty("font-size", t + "px", "important"); h.style.setProperty("font-size", t + "px", "important");
-  }
-}
-window.addEventListener("resize", ajusterEntete);
+
 
 /* ===================== Écran toujours allumé (tant que l'agenda est affiché) ===================== */
 var verrouEcran = null;
