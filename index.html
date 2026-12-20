@@ -1568,18 +1568,16 @@ var erreurMails = "";
 function jetonMail() { return lire("marthe_jeton_mail") || ""; }
 function majBoutonMails() {
   var b = $("b-mails"), p = $("pastille");
-  b.hidden = !jetonMail();
+  b.hidden = false;
   var n = mails.filter(function (m) { return m.nonLu; }).length;
   p.hidden = !n; p.textContent = n;
   equilibrerTuiles();
 }
 function chargerMails() {
-  if (!jetonMail()) { majBoutonMails(); return Promise.resolve(); }
   return appelScript({ action: "mails", jeton: jetonMail() })
     .then(function (j) { erreurMails = ""; mails = j.mails || []; stocker("marthe_mails", JSON.stringify(mails)); majBoutonMails(); })
     .catch(function (e) {
       erreurMails = messageErreur(e);
-      if (e.message === "appareil non autorisé") { stocker("marthe_jeton_mail", null); mails = []; stocker("marthe_mails", null); }
       majBoutonMails();
     });
 }
@@ -1731,45 +1729,17 @@ function ouvrirMail(m, n) {
 }
 $("b-mails").addEventListener("click", function () { ouvrirMails(false); });
 
-/* ===================== Réglage : autoriser cet appareil à lire les mails ===================== */
+/* ===================== Réglage des mails ===================== */
 function ouvrirReglagesMails() {
   var f = $("liste-form"); f.innerHTML = "";
   f.appendChild(el("h2", null, "📬 Mails de Marthe"));
   f.appendChild(el("div", "aide", "Chargement…"));
   $("fen-liste").classList.add("ouverte");
-  appelScript({ action: "compterAppareils", code: codeSaisi }).then(function (j) {
+  Promise.resolve().then(function () {
     f.innerHTML = "";
     f.appendChild(el("h2", null, "📬 Mails de Marthe"));
-    f.appendChild(el("div", "aide", "Pour retirer un mail de l'agenda (sans l'effacer dans Gmail) : ouvrez 📬 MES MAILS en mode modification, puis « 🗑 Masquer ». Seuls les mails envoyés par les personnes de 👥 Contacts sont affichés. Pour protéger les mails, chaque appareil qui doit les voir (l'iPad de Marthe, votre téléphone…) doit être autorisé une fois, ici, sur cet appareil."));
-    f.appendChild(el("p", null, jetonMail() ? "✔ Cet appareil est autorisé : le bouton 📬 MES MAILS est affiché." : "Cet appareil n'est pas autorisé : le bouton 📬 MES MAILS est caché."));
-    f.appendChild(el("p", "aide", "Appareils autorisés en tout : " + (j.nombre || 0)));
+    f.appendChild(el("div", "aide", "Pour retirer un mail de l'agenda (sans l'effacer dans Gmail) : ouvrez LIRE MES MAILS en mode modification, puis « 🗑 Masquer ». Seuls les mails envoyés par les personnes de 👥 Contacts sont affichés."));
     var act = el("div", "actions");
-    if (!jetonMail()) {
-      var iN = el("input"); iN.type = "text"; iN.value = "iPad de Maman"; champ(f, "Nom de cet appareil", iN);
-      var bOk = el("button", "b-ok", "✔ Autoriser cet appareil"); act.appendChild(bOk);
-      bOk.addEventListener("click", function () {
-        bOk.disabled = true;
-        appelScript({ action: "autoriserAppareil", code: codeSaisi, nom: iN.value.trim() })
-          .then(function (r) { stocker("marthe_jeton_mail", r.jeton); statut("✔ Appareil autorisé", "ok"); fermerTout(); chargerMails(); })
-          .catch(function (e) { bOk.disabled = false; statut("✖ " + messageErreur(e), "err", 6000); });
-      });
-    } else {
-      var bR = el("button", "b-suppr", "Retirer l'autorisation de cet appareil"); act.appendChild(bR);
-      bR.addEventListener("click", function () {
-        appelScript({ action: "retirerAppareil", code: codeSaisi, jeton: jetonMail() }).catch(function () {});
-        stocker("marthe_jeton_mail", null); stocker("marthe_mails", null); mails = []; majBoutonMails();
-        statut("Autorisation retirée", "ok"); fermerTout();
-      });
-    }
-    if (j.nombre) {
-      var bT = el("button", "b-suppr", "Retirer TOUS les appareils"); act.appendChild(bT);
-      bT.addEventListener("click", function () {
-        if (!confirm("Plus aucun appareil ne pourra lire les mails. Continuer ?")) return;
-        appelScript({ action: "retirerTousAppareils", code: codeSaisi })
-          .then(function () { stocker("marthe_jeton_mail", null); stocker("marthe_mails", null); mails = []; majBoutonMails(); statut("Toutes les autorisations sont retirées", "ok"); fermerTout(); })
-          .catch(function (e) { statut("✖ " + messageErreur(e), "err", 6000); });
-      });
-    }
     var bRe = el("button", "b-annuler", "↩ Réafficher les mails masqués"); act.appendChild(bRe);
     bRe.addEventListener("click", function () {
       appelScript({ action: "reafficherMails", code: codeSaisi })
