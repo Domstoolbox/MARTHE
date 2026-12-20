@@ -710,6 +710,8 @@
   .chat-tete .chat-quand { margin-top: 0 !important; font-size: 12px; }
   .chat-effacer { margin-left: auto; font-size: 18px; line-height: 1; color: #9C9488; padding: 0 2px; }
   .chat-effacer:hover { color: #C62828; }
+  .chat-tout { position: absolute; z-index: 5; top: max(2vh, env(safe-area-inset-top)); left: max(2vw, env(safe-area-inset-left));
+    font-size: var(--fw); font-weight: 800; padding: 0.45em 1em; border-radius: 14px; background: #FDECEC; color: #C62828; border: 2px solid #C62828; }
 </style>
 </head>
 <body>
@@ -955,6 +957,9 @@ function ouvrirChat() {
   });
   bas.appendChild(colonne); bas.appendChild(env); b.appendChild(bas);
   b.appendChild(boutonFermer(fermerTout));
+  if (!chat.estMarthe) {   /* chez Dom : vider toute la discussion d'un coup */
+    var vt = el("button", "chat-tout", "Tout effacer"); vt.addEventListener("click", toutEffacerChat); b.appendChild(vt);
+  }
   fermerTout(); $("fen-chat").classList.add("ouverte");
   dessinerChat(); caleChat();
 }
@@ -986,10 +991,15 @@ function dateCourte(d) {
   return p[0] === cle(maintenant()) ? h : j[2] + "/" + j[1] + " " + h;
 }
 function effacerBulle(m) {
-  if (!confirm("Effacer complètement ce message, pour tout le monde ?\n\n« " + String(m.texte).slice(0, 80) + " »")) return;
   appelScript({ action: "chatEffacer", id: m.id }).then(function () {
     chat.messages = chat.messages.filter(function (x) { return x.id !== m.id; });
     stocker("marthe_chat", JSON.stringify(chat.messages)); dessinerChat();
+  }, function (e) { statut("Pas effacé : " + messageErreur(e), "err", 6000); });
+}
+function toutEffacerChat() {
+  if (!confirm("Effacer toute la conversation, pour tout le monde ?")) return;
+  appelScript({ action: "chatToutEffacer" }).then(function () {
+    chat.messages = []; stocker("marthe_chat", "[]"); dessinerChat();
   }, function (e) { statut("Pas effacé : " + messageErreur(e), "err", 6000); });
 }
 function majEcrit() {
