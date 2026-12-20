@@ -646,14 +646,14 @@
 </header>
 
 <div id="bandeau">
-  <span class="titre">✏️ MODIFICATION</span>
-  <button id="b-types">🏷️ Types</button>
-  <button id="b-contacts">👥 Contacts</button>
-  <button id="b-tels">📞 Téléphones</button>
-  <button id="b-reglvisio">📹 Visio</button>
-  <button id="b-reglmails">📬 Mails</button>
-  <button id="b-appareils">📱 Appareils</button>
-  <button id="b-verrou">🔒 Déconnexion</button>
+  <span class="titre">MODIFICATION</span>
+  <button id="b-types">Types</button>
+  <button id="b-contacts">Contacts</button>
+  <button id="b-tels">Téléphones</button>
+  <button id="b-reglvisio">Visio</button>
+  <button id="b-reglmails">Mails</button>
+  <button id="b-appareils">Appareils</button>
+  <button id="b-verrou">Déconnexion</button>
 </div>
 
 <nav>
@@ -885,8 +885,8 @@ function enregistrer(demande) {
   demande.code = codeSaisi;
   statut("Enregistrement…");
   return appelScript(demande)
-    .then(function (j) { recevoirEtat(j); statut("✔ Enregistré", "ok"); return j; })
-    .catch(function (e) { statut("✖ Pas enregistré : " + messageErreur(e), "err", 7000); throw e; });
+    .then(function (j) { recevoirEtat(j); statut("Enregistré", "ok"); return j; })
+    .catch(function (e) { statut("Pas enregistré : " + messageErreur(e), "err", 7000); throw e; });
 }
 
 var minuterieStatut;
@@ -1007,7 +1007,7 @@ function ouvrirDetail(r) {
   if (hd.fin) quand.appendChild(el("div", "quand-fin", "jusqu'à " + heureFr(hd.fin) + "  (" + dureeFr(dureeMin(r.heure)) + ")"));
   boite.appendChild(quand);
 
-  if (r.lieu) boite.appendChild(el("div", "lieu " + (estMaison(r) ? "maison" : "dehors"), estMaison(r) ? "🏠 À LA MAISON" : "🚗 " + r.lieu));
+  if (r.lieu) boite.appendChild(el("div", "lieu " + (estMaison(r) ? "maison" : "dehors"), estMaison(r) ? "À LA MAISON" : "" + r.lieu));
   if (r.details) boite.appendChild(el("div", "details", r.details));
 
   var f = boutonFermer(fermerTout);
@@ -1057,7 +1057,7 @@ function ouvrirCode() {
   var pts = el("div", "points"); for (var i = 0; i < 4; i++) pts.appendChild(el("span")); p.appendChild(pts);
   p.appendChild(el("div", "erreur", ""));
   var t = el("div", "touches");
-  ["1","2","3","4","5","6","7","8","9","Annuler","0","⌫"].forEach(function (k) {
+  ["1","2","3","4","5","6","7","8","9","Annuler","0","Effacer"].forEach(function (k) {
     var b = el("button", k.length > 1 ? "petit" : "", k);
     b.addEventListener("click", function () { touche(k); });
     t.appendChild(b);
@@ -1068,7 +1068,7 @@ function ouvrirCode() {
 function touche(k) {
   var p = $("pave");
   if (k === "Annuler") { fermerTout(); return; }
-  if (k === "⌫") saisie = saisie.slice(0, -1);
+  if (k === "Effacer") saisie = saisie.slice(0, -1);
   else if (saisie.length < 4) saisie += k;
   p.querySelector(".erreur").textContent = "";
   var pts = p.querySelectorAll(".points span");
@@ -1080,7 +1080,7 @@ function touche(k) {
       .then(function () { codeSaisi = essai; fermerTout(); deverrouiller(); })
       .catch(function (e) {
         for (var i = 0; i < 4; i++) pts[i].className = "";
-        p.querySelector(".erreur").textContent = e.message === "code incorrect" ? "Code incorrect" : "✖ " + messageErreur(e);
+        p.querySelector(".erreur").textContent = e.message === "code incorrect" ? "Code incorrect" : "" + messageErreur(e);
         p.classList.remove("secoue"); void p.offsetWidth; p.classList.add("secoue");
       });
   }
@@ -1137,7 +1137,7 @@ function ouvrirForm(r, dateNeuve) {
   var maison = neuf ? true : estMaison(r);
   var bloc = el("div"); bloc.appendChild(el("label", null, "Où"));
   var choix = el("div", "choix");
-  var bM = el("button", null, "🏠 À la maison"), bD = el("button", "dehors", "🚗 Il faut sortir");
+  var bM = el("button", null, "À la maison"), bD = el("button", "dehors", "Il faut sortir");
   choix.appendChild(bM); choix.appendChild(bD); bloc.appendChild(choix);
   var iLieu = el("textarea"); iLieu.placeholder = "Adresse (une ligne pour la rue, une ligne pour la ville)";
   iLieu.value = maison ? "" : (r.lieu || ""); iLieu.style.marginTop = "8px";
@@ -1159,10 +1159,10 @@ function ouvrirForm(r, dateNeuve) {
   }
 
   var act = el("div", "actions");
-  var bOk = el("button", "b-ok", "✔ Enregistrer");
+  var bOk = el("button", "b-ok", "Enregistrer");
   var bAnn = el("button", "b-annuler", "Annuler");
   act.appendChild(bOk); act.appendChild(bAnn);
-  if (!neuf) { var bSup = el("button", "b-suppr", "🗑 Supprimer"); act.appendChild(bSup); }
+  if (!neuf) { var bSup = el("button", "b-suppr", "Supprimer"); act.appendChild(bSup); }
   f.appendChild(act);
 
   bAnn.addEventListener("click", fermerTout);
@@ -1263,7 +1263,7 @@ function ouvrirMessage(c, idReponse) {
         stocker(cleBrouillon, null);   /* message parti : on efface le brouillon */
         zone.blur();
         m.innerHTML = ""; m.className = "pm pm-fini";
-        m.appendChild(el("div", "envoye", "✔ Ton message a bien été envoyé."));
+        m.appendChild(el("div", "envoye", "Ton message a bien été envoyé."));
         var f = boutonFermer(fermerTout); m.appendChild(f);
         setTimeout(function () { if ($("fen-message").classList.contains("ouverte")) fermerTout(); }, 6000);
       })
@@ -1273,14 +1273,14 @@ function ouvrirMessage(c, idReponse) {
                                     : { action: "message", contact: c.id, texte: texte });
           stocker(cleBrouillon, null); zone.blur();
           m.innerHTML = ""; m.className = "pm pm-fini";
-          m.appendChild(el("div", "envoye", "✔ Ton message est prêt. Il partira tout seul dès qu'internet reviendra."));
+          m.appendChild(el("div", "envoye", "Ton message est prêt. Il partira tout seul dès qu'internet reviendra."));
           var f2 = boutonFermer(fermerTout); m.appendChild(f2);
           setTimeout(function () { if ($("fen-message").classList.contains("ouverte")) fermerTout(); }, 8000);
           return;
         }
         bEnv.disabled = false; bEnv.classList.remove("envoi"); bEnv.textContent = "ENVOYER";
         bAnn.style.visibility = "visible";
-        info.textContent = "✖ Le message n'est pas parti. Vérifie internet et réessaie.";
+        info.textContent = "Le message n'est pas parti. Vérifie internet et réessaie.";
       });
   });
   $("fen-message").classList.add("ouverte");
@@ -1309,16 +1309,16 @@ if (window.visualViewport) {
 var COULEURS = ["#0D3B66", "#1565C0", "#00838F", "#2E7D32", "#7CB342", "#F9A825", "#D35400", "#C62828", "#AD1457", "#6A1B9A", "#5D4037", "#455A64"];
 function ouvrirReglagesContacts() {
   var f = $("contacts-form"); f.innerHTML = "";
-  f.appendChild(el("h2", null, "👥 Contacts"));
+  f.appendChild(el("h2", null, "Contacts"));
   f.appendChild(el("div", "aide", "Chargement…"));
   $("fen-contacts").classList.add("ouverte");
   appelScript({ action: "lireContacts", code: codeSaisi })
     .then(function (j) { dessinerContacts(j.contacts || []); })
-    .catch(function (e) { f.lastChild.textContent = "✖ " + messageErreur(e); });
+    .catch(function (e) { f.lastChild.textContent = "" + messageErreur(e); });
 }
 function dessinerContacts(liste) {
   var f = $("contacts-form"); f.innerHTML = "";
-  f.appendChild(el("h2", null, "👥 Contacts"));
+  f.appendChild(el("h2", null, "Contacts"));
   f.appendChild(el("div", "aide", "Une tuile par personne, dans cet ordre. Sans adresse e-mail, la tuile n'apparaît pas."));
   liste.forEach(function (c, i) {
     var ligne = el("div", "ligne-contact");
@@ -1328,7 +1328,7 @@ function dessinerContacts(liste) {
     var iE = el("input"); iE.type = "email"; iE.value = c.email; iE.placeholder = "adresse e-mail";
     iE.setAttribute("autocapitalize", "off");
     iE.addEventListener("input", function () { c.email = iE.value.trim(); });
-    var bH = el("button", "petit-b", "▲"), bB = el("button", "petit-b", "▼"), bS = el("button", "petit-b", "🗑");
+    var bH = el("button", "petit-b", "▲"), bB = el("button", "petit-b", "▼"), bS = el("button", "petit-b", "Suppr.");
     bH.disabled = i === 0; bB.disabled = i === liste.length - 1;
     bH.addEventListener("click", function () { liste.splice(i - 1, 0, liste.splice(i, 1)[0]); dessinerContacts(liste); });
     bB.addEventListener("click", function () { liste.splice(i + 1, 0, liste.splice(i, 1)[0]); dessinerContacts(liste); });
@@ -1354,7 +1354,7 @@ function dessinerContacts(liste) {
   f.appendChild(plus);
 
   var act = el("div", "actions");
-  var bOk = el("button", "b-ok", "✔ Enregistrer"), bAnn = el("button", "b-annuler", "Annuler");
+  var bOk = el("button", "b-ok", "Enregistrer"), bAnn = el("button", "b-annuler", "Annuler");
   act.appendChild(bOk); act.appendChild(bAnn); f.appendChild(act);
   bAnn.addEventListener("click", fermerTout);
   bOk.addEventListener("click", function () {
@@ -1366,9 +1366,9 @@ function dessinerContacts(liste) {
         contacts = (j.contacts || []).filter(function (c) { return c.email; })
           .map(function (c) { return { id: c.id, prenom: c.prenom, couleur: c.couleur }; });
         stocker("marthe_contacts", JSON.stringify(contacts));
-        statut("✔ Enregistré", "ok"); fermerTout();
+        statut("Enregistré", "ok"); fermerTout();
       })
-      .catch(function (e) { bOk.disabled = false; statut("✖ Pas enregistré : " + messageErreur(e), "err", 7000); });
+      .catch(function (e) { bOk.disabled = false; statut("Pas enregistré : " + messageErreur(e), "err", 7000); });
   });
 }
 $("b-contacts").addEventListener("click", ouvrirReglagesContacts);
@@ -1396,7 +1396,7 @@ function ouvrirJour(k) {
       var heure = info[m[0]], lecture = k !== kAuj;
       var bt = el("button", "medoc" + (heure ? " pris" : "") + (lecture ? " lecture" : ""));
       bt.appendChild(el("span", "m-case", heure ? "✅" : (lecture ? "✖" : "⬜")));
-      bt.appendChild(el("span", "m-nom", "💊 " + m[1]));
+      bt.appendChild(el("span", "m-nom", "" + m[1]));
       bt.appendChild(el("span", "m-etat", heure ? "pris à " + heureFr(heure) : (lecture ? "non coché" : "pas encore")));
       if (!lecture) bt.addEventListener("click", function () { cocher(k, m[0], !heure); });
       g.appendChild(bt);
@@ -1406,7 +1406,7 @@ function ouvrirJour(k) {
 
   if (info.message) {
     var mm = el("div", "msg-jour");
-    mm.appendChild(el("span", "m-titre", "💌 MESSAGE"));
+    mm.appendChild(el("span", "m-titre", "MESSAGE"));
     mm.appendChild(document.createTextNode(insecable(info.message)));
     b.appendChild(mm);
   } else if (k > kAuj && !edition) {
@@ -1415,10 +1415,10 @@ function ouvrirJour(k) {
 
   if (edition) {
     var ed = el("div", "edit-msg");
-    ed.appendChild(el("label", null, "✏️ Message affiché ce jour-là (vide = pas de message)"));
+    ed.appendChild(el("label", null, "Message affiché ce jour-là (vide = pas de message)"));
     var zone = el("textarea"); zone.value = info.message || ""; ed.appendChild(zone);
     var act = el("div", "actions");
-    var bOk = el("button", "b-ok", "✔ Enregistrer le message");
+    var bOk = el("button", "b-ok", "Enregistrer le message");
     act.appendChild(bOk); ed.appendChild(act); b.appendChild(ed);
     bOk.addEventListener("click", function () {
       bOk.disabled = true;
@@ -1445,7 +1445,7 @@ function cocher(k, moment, pris) {
 }
 
 /* ===================== Numéros de téléphone ===================== */
-var URGENCES = [["🚑 SAMU", "15"], ["🚒 POMPIERS", "18"], ["🆘 URGENCES", "112"]];
+var URGENCES = [["SAMU", "15"], ["POMPIERS", "18"], ["URGENCES", "112"]];
 function numeroFr(n) {
   var c = String(n || "").replace(/[^\d+]/g, "");
   if (/^0\d{9}$/.test(c)) return c.replace(/(\d{2})(?=\d)/g, "$1\u00A0");
@@ -1501,7 +1501,7 @@ function majVisio() {
 $("b-visio").addEventListener("click", function () {
   /* le lien s'ouvre (application Meet) et, en même temps, la personne est prévenue par e-mail */
   appelScript({ action: "visio" })
-    .then(function () { statut("✔ " + (visio && visio.nom ? maj(visio.nom.toLowerCase()) : "") + " est prévenu", "ok", 5000); })
+    .then(function () { statut("" + (visio && visio.nom ? maj(visio.nom.toLowerCase()) : "") + " est prévenu", "ok", 5000); })
     .catch(function () {});
 });
 
@@ -1523,7 +1523,7 @@ function editeurListe(cfg, liste) {
       inp.addEventListener("input", function () { o[c.cle] = inp.value; if (cfg.apercu) majApercu(); });
       ligne.appendChild(inp);
     });
-    var bH = el("button", "petit-b", "▲"), bB = el("button", "petit-b", "▼"), bS = el("button", "petit-b", "🗑");
+    var bH = el("button", "petit-b", "▲"), bB = el("button", "petit-b", "▼"), bS = el("button", "petit-b", "Suppr.");
     bH.disabled = i === 0; bB.disabled = i === liste.length - 1;
     bH.addEventListener("click", function () { liste.splice(i - 1, 0, liste.splice(i, 1)[0]); editeurListe(cfg, liste); });
     bB.addEventListener("click", function () { liste.splice(i + 1, 0, liste.splice(i, 1)[0]); editeurListe(cfg, liste); });
@@ -1569,7 +1569,7 @@ function editeurListe(cfg, liste) {
   });
   f.appendChild(plus);
   var act = el("div", "actions");
-  var bOk = el("button", "b-ok", "✔ Enregistrer"), bAnn = el("button", "b-annuler", "Annuler");
+  var bOk = el("button", "b-ok", "Enregistrer"), bAnn = el("button", "b-annuler", "Annuler");
   act.appendChild(bOk); act.appendChild(bAnn); f.appendChild(act);
   bAnn.addEventListener("click", fermerTout);
   bOk.addEventListener("click", function () {
@@ -1584,7 +1584,7 @@ function editeurListe(cfg, liste) {
 function ouvrirReglagesTypes() {
   var liste = ORDRE_TYPES.map(function (k) { return { code: k, nom: TYPES[k].nom, icone: TYPES[k].ico, couleur: TYPES[k].coul }; });
   editeurListe({
-    titre: "🏷️ Types de rendez-vous",
+    titre: "Types de rendez-vous",
     aide: "Choisissez « Aa » pour afficher l'intitulé en grand, sans icône. L'ordre est celui de la liste du formulaire.",
     champs: [{ cle: "nom", ph: "Intitulé (ex : RDV BANQUE)" }],
     icones: true, apercu: true,
@@ -1610,8 +1610,8 @@ $("b-types").addEventListener("click", ouvrirReglagesTypes);
 
 function ouvrirReglagesTelephones() {
   editeurListe({
-    titre: "📞 Numéros de téléphone",
-    aide: "Affichés en grand avec le bouton 📞. Le SAMU (15), les pompiers (18) et le 112 sont toujours ajoutés en bas.",
+    titre: "Numéros de téléphone",
+    aide: "Affichés dans l'ANNUAIRE TÉLÉPHONIQUE. Le SAMU (15), les pompiers (18) et le 112 sont toujours ajoutés en bas.",
     champs: [{ cle: "nom", ph: "Nom (ex : DOM, PHARMACIE…)" }, { cle: "numero", ph: "06 12 34 56 78", type: "tel" }],
     ajouter: "+ Ajouter un numéro",
     nouveau: function () { return { id: "T" + Date.now().toString(36), nom: "", numero: "" }; },
@@ -1623,13 +1623,13 @@ $("b-tels").addEventListener("click", ouvrirReglagesTelephones);
 /* ===================== Réglage de l'appel vidéo ===================== */
 function ouvrirReglagesVisio() {
   var f = $("liste-form"); f.innerHTML = "";
-  f.appendChild(el("h2", null, "📹 Appel vidéo"));
+  f.appendChild(el("h2", null, "Appel vidéo"));
   f.appendChild(el("div", "aide", "Chargement…"));
   $("fen-liste").classList.add("ouverte");
   appelScript({ action: "lireReglages", code: codeSaisi }).then(function (j) {
     var r = j.reglages || {};
     f.innerHTML = "";
-    f.appendChild(el("h2", null, "📹 Appel vidéo"));
+    f.appendChild(el("h2", null, "Appel vidéo"));
     f.appendChild(el("div", "aide", "Créez un lien Google Meet permanent (par exemple dans Google Agenda : un événement avec « Ajouter une visioconférence Google Meet »), puis collez-le ici. Le bouton vert apparaît en haut de l'agenda dès qu'un lien est renseigné."));
     var iL = el("input"); iL.type = "url"; iL.value = r.visio_lien || ""; iL.placeholder = "https://meet.google.com/abc-defg-hij"; iL.setAttribute("autocapitalize", "off");
     var iN = el("input"); iN.type = "text"; iN.value = r.visio_nom || ""; iN.placeholder = "DOM";
@@ -1638,7 +1638,7 @@ function ouvrirReglagesVisio() {
     champ(f, "Nom affiché sur le bouton (« APPELER DOM »)", iN);
     champ(f, "Adresse e-mail à prévenir quand Marthe appelle", iP);
     var act = el("div", "actions");
-    var bOk = el("button", "b-ok", "✔ Enregistrer"), bAnn = el("button", "b-annuler", "Annuler");
+    var bOk = el("button", "b-ok", "Enregistrer"), bAnn = el("button", "b-annuler", "Annuler");
     act.appendChild(bOk); act.appendChild(bAnn); f.appendChild(act);
     bAnn.addEventListener("click", fermerTout);
     bOk.addEventListener("click", function () {
@@ -1649,7 +1649,7 @@ function ouvrirReglagesVisio() {
       enregistrer({ action: "enregistrerReglages", reglages: { visio_lien: lien, visio_nom: iN.value.trim().toUpperCase(), visio_prevenir: iP.value.trim() } })
         .then(fermerTout, function () { bOk.disabled = false; });
     });
-  }).catch(function (e) { f.lastChild.textContent = "✖ " + messageErreur(e); });
+  }).catch(function (e) { f.lastChild.textContent = "" + messageErreur(e); });
 }
 $("b-reglvisio").addEventListener("click", ouvrirReglagesVisio);
 
@@ -1680,7 +1680,7 @@ function quandFr(iso) {
 function ouvrirMails(sansRecharger) {
   var b = $("mails"); b.innerHTML = "";
   b.appendChild(el("h2", null, "Boîte de réception"));
-  if (erreurMails) b.appendChild(el("div", "rate", "✖ Les mails n'ont pas pu être chargés (" + erreurMails + ")."));
+  if (erreurMails) b.appendChild(el("div", "rate", "Les mails n'ont pas pu être chargés (" + erreurMails + ")."));
   else if (!mails.length) b.appendChild(el("div", "rien-jour", "Pas de mail pour l'instant."));
   mails.forEach(function (m) {
     var l = el("button", "mail-ligne" + (m.nonLu ? " non-lu" : ""));
@@ -1690,11 +1690,11 @@ function ouvrirMails(sansRecharger) {
     if (m.nonLu) q.appendChild(el("span", "ml-nouveau", "● NOUVEAU  "));
     q.appendChild(document.createTextNode(insecable(quandFr(m.date))));
     l.appendChild(q);
-    l.appendChild(el("span", "ml-objet", (m.photos ? "📷 " + m.photos + (m.photos > 1 ? " photos" : " photo") + " — " : "") + (m.objet || "(sans objet)")));
+    l.appendChild(el("span", "ml-objet", (m.photos ? "" + m.photos + (m.photos > 1 ? " photos" : " photo") + " — " : "") + (m.objet || "(sans objet)")));
     l.addEventListener("click", function () { ouvrirMail(m); });
     if (edition) {
       var rangee = el("div", "mail-edit"); rangee.appendChild(l);
-      var bm = el("button", "b-masquer", "🗑 Masquer");
+      var bm = el("button", "b-masquer", "Masquer");
       bm.addEventListener("click", function () { masquerMail(m); });
       rangee.appendChild(bm); b.appendChild(rangee);
     } else b.appendChild(l);
@@ -1742,10 +1742,10 @@ function masquerMail(m) {
     .then(function () {
       mails = mails.filter(function (x) { return x.id !== m.id; });
       stocker("marthe_mails", JSON.stringify(mails)); majBoutonMails();
-      statut("✔ Mail masqué dans l'agenda", "ok");
+      statut("Mail masqué dans l'agenda", "ok");
       ouvrirMails(false);   /* recharge : le mail suivant prend la place */
     })
-    .catch(function (e) { statut("✖ " + messageErreur(e), "err", 6000); });
+    .catch(function (e) { statut("" + messageErreur(e), "err", 6000); });
 }
 
 /* Découpe un long texte en pages, aux limites de phrases ou de mots */
@@ -1778,14 +1778,14 @@ function ouvrirMail(m) {
   if (m.corps || !m.photos) { corps = el("div", "l-corps"); corps.textContent = insecable(deplier(m.corps || "(mail vide)")); zone.appendChild(corps); }
   for (var ph = 0; ph < (m.photos || 0); ph++) (function (ph) {
     var cadre = el("div", "l-photo");
-    cadre.appendChild(el("div", "l-attente", "📷 Chargement de la photo…"));
+    cadre.appendChild(el("div", "l-attente", "Chargement de la photo…"));
     zone.appendChild(cadre);
     chargerPhoto(m.id, ph).then(function (url) {
       cadre.innerHTML = "";
       var img = new Image(); img.alt = "Photo"; img.src = url; cadre.appendChild(img);
-      cadre.appendChild(el("div", "l-loupe", "🔍 Touche la photo pour l'agrandir"));
+      cadre.appendChild(el("div", "l-loupe", "Touche la photo pour l'agrandir"));
       cadre.addEventListener("click", function () { pleinEcran(url); });
-    }, function () { cadre.innerHTML = ""; cadre.appendChild(el("div", "l-attente", "✖ La photo n'a pas pu être affichée.")); });
+    }, function () { cadre.innerHTML = ""; cadre.appendChild(el("div", "l-attente", "La photo n'a pas pu être affichée.")); });
   })(ph);
   fermerTout();
   $("fen-lire").classList.add("ouverte");
@@ -1832,21 +1832,21 @@ $("b-mails").addEventListener("click", function () { ouvrirMails(false); });
 /* ===================== Réglage des mails ===================== */
 function ouvrirReglagesMails() {
   var f = $("liste-form"); f.innerHTML = "";
-  f.appendChild(el("h2", null, "📬 Mails de Marthe"));
+  f.appendChild(el("h2", null, "Mails de Marthe"));
   f.appendChild(el("div", "aide", "Chargement…"));
   $("fen-liste").classList.add("ouverte");
   Promise.resolve().then(function () {
     f.innerHTML = "";
-    f.appendChild(el("h2", null, "📬 Mails de Marthe"));
-    f.appendChild(el("div", "aide", "Pour retirer un mail de l'agenda (sans l'effacer dans Gmail) : ouvrez LIRE MES MAILS en mode modification, puis « 🗑 Masquer ». Seuls les mails envoyés par les personnes de 👥 Contacts sont affichés."));
+    f.appendChild(el("h2", null, "Mails de Marthe"));
+    f.appendChild(el("div", "aide", "Pour retirer un mail de l'agenda (sans l'effacer dans Gmail) : ouvrez LIRE MES MAILS en mode modification, puis « Masquer ». Seuls les mails envoyés par les personnes de Contacts sont affichés."));
     var act = el("div", "actions");
     var bRe = el("button", "b-annuler", "↩ Réafficher les mails masqués"); act.appendChild(bRe);
     bRe.addEventListener("click", function () {
       appelScript({ action: "reafficherMails", code: codeSaisi })
-        .then(function () { statut("✔ Tous les mails sont réaffichés", "ok"); chargerMails(); })
-        .catch(function (e) { statut("✖ " + messageErreur(e), "err", 6000); });
+        .then(function () { statut("Tous les mails sont réaffichés", "ok"); chargerMails(); })
+        .catch(function (e) { statut("" + messageErreur(e), "err", 6000); });
     });
-    var bD = el("button", "b-annuler", "🔎 Diagnostic"); act.appendChild(bD);
+    var bD = el("button", "b-annuler", "Diagnostic"); act.appendChild(bD);
     f.appendChild(boutonFermer(fermerTout));
     f.appendChild(act);
     var zoneD = el("div"); f.appendChild(zoneD);
@@ -1858,14 +1858,14 @@ function ouvrirReglagesMails() {
         if (!(r.diagnostic || []).length) zoneD.appendChild(el("p", null, "La boîte de réception est vide."));
         (r.diagnostic || []).forEach(function (d) {
           var l = el("div", "ligne-contact"); l.style.borderLeft = "10px solid " + (d.reconnu ? "#2E7D32" : "#C62828");
-          l.appendChild(el("div", null, (d.reconnu ? "✔ Affiché (" + d.reconnu + ")" : "✖ Caché : expéditeur absent de 👥 Contacts")));
+          l.appendChild(el("div", null, (d.reconnu ? "Affiché (" + d.reconnu + ")" : "Caché : expéditeur absent de Contacts")));
           var t = el("div", "aide"); t.textContent = d.date + " — " + d.de + " — " + (d.objet || "(sans objet)"); l.appendChild(t);
           zoneD.appendChild(l);
         });
-        zoneD.appendChild(el("p", "aide", "Pour afficher un mail caché, ajoutez exactement l'adresse de son expéditeur dans 👥 Contacts."));
-      }).catch(function (e) { zoneD.innerHTML = ""; zoneD.appendChild(el("p", "rate", "✖ " + messageErreur(e) + (e.message === "action inconnue" || e.message === "code incorrect" ? " — le script de la feuille n'est sans doute pas à jour (Nouvelle version)." : ""))); });
+        zoneD.appendChild(el("p", "aide", "Pour afficher un mail caché, ajoutez exactement l'adresse de son expéditeur dans Contacts."));
+      }).catch(function (e) { zoneD.innerHTML = ""; zoneD.appendChild(el("p", "rate", "" + messageErreur(e) + (e.message === "action inconnue" || e.message === "code incorrect" ? " — le script de la feuille n'est sans doute pas à jour (Nouvelle version)." : ""))); });
     });
-  }).catch(function (e) { f.lastChild.textContent = "✖ " + messageErreur(e); });
+  }).catch(function (e) { f.lastChild.textContent = "" + messageErreur(e); });
 }
 $("b-reglmails").addEventListener("click", ouvrirReglagesMails);
 
@@ -1877,12 +1877,12 @@ function dateHeureFr(iso) {
 }
 function ouvrirAppareils() {
   var f = $("liste-form"); f.innerHTML = "";
-  f.appendChild(el("h2", null, "📱 Appareils"));
+  f.appendChild(el("h2", null, "Appareils"));
   f.appendChild(el("div", "aide", "Chargement…"));
   $("fen-liste").classList.add("ouverte");
   appelScript({ action: "lireConnexions", code: codeSaisi }).then(function (j) {
     f.innerHTML = "";
-    f.appendChild(el("h2", null, "📱 Appareils"));
+    f.appendChild(el("h2", null, "Appareils"));
     f.appendChild(el("div", "aide", "Tous les appareils qui ont ouvert l'agenda, du plus récent au plus ancien. Cochez « Envoyer des mails » pour afficher le bouton ENVOYER UN MAIL (et RÉPONDRE) sur cet appareil. Le changement arrive sur l'appareil à sa prochaine mise à jour (au plus 5 minutes, ou tout de suite s'il rouvre l'agenda)."));
     var liste = j.connexions || [];
     if (!liste.length) f.appendChild(el("p", null, "Aucun appareil pour l'instant."));
@@ -1893,16 +1893,16 @@ function ouvrirAppareils() {
       l.appendChild(nom);
       var lab = el("label", "droit"); var cb = el("input"); cb.type = "checkbox"; cb.checked = a.envoi_mail === "oui";
       lab.appendChild(cb); lab.appendChild(document.createTextNode("Envoyer des mails")); l.appendChild(lab);
-      l.appendChild(el("p", "aide", (moi ? "👉 CET APPAREIL\n" : "") + (a.info || "") + "\nDernière connexion : " + dateHeureFr(a.derniere)
+      l.appendChild(el("p", "aide", (moi ? "CET APPAREIL\n" : "") + (a.info || "") + "\nDernière connexion : " + dateHeureFr(a.derniere)
         + "\nPremière : " + dateHeureFr(a.premiere) + " · " + (a.connexions || 0) + " connexion(s)"));
-      var sup = el("button", "b-suppr", "🗑 Retirer de la liste"); l.appendChild(sup);
+      var sup = el("button", "b-suppr", "Retirer de la liste"); l.appendChild(sup);
       function sauver() {
         appelScript({ action: "enregistrerConnexion", code: codeSaisi, id: a.appareil, nom: nom.value.trim(), envoiMail: cb.checked })
           .then(function () {
-            statut("✔ Enregistré", "ok");
+            statut("Enregistré", "ok");
             if (moi) { droitMail = cb.checked; stocker("marthe_droit_mail", droitMail ? "oui" : "non"); majDroitMail(); }
           })
-          .catch(function (e) { statut("✖ Pas enregistré : " + messageErreur(e), "err", 6000); });
+          .catch(function (e) { statut("Pas enregistré : " + messageErreur(e), "err", 6000); });
       }
       cb.addEventListener("change", sauver);
       nom.addEventListener("change", sauver);
@@ -1910,7 +1910,7 @@ function ouvrirAppareils() {
         if (!confirm("Retirer cet appareil de la liste ? S'il rouvre l'agenda, il réapparaîtra, sans le droit d'envoyer des mails.")) return;
         appelScript({ action: "supprimerConnexion", code: codeSaisi, id: a.appareil })
           .then(function () { if (moi) { droitMail = false; stocker("marthe_droit_mail", "non"); majDroitMail(); } ouvrirAppareils(); })
-          .catch(function (e) { statut("✖ " + messageErreur(e), "err", 6000); });
+          .catch(function (e) { statut("" + messageErreur(e), "err", 6000); });
       });
       f.appendChild(l);
     });
@@ -1918,7 +1918,7 @@ function ouvrirAppareils() {
     f.appendChild(boutonFermer(fermerTout));
     f.appendChild(act);
   }).catch(function (e) {
-    f.lastChild.textContent = "✖ " + messageErreur(e) + (e.message === "action inconnue" ? " — le script de la feuille n'est pas à jour (Nouvelle version)." : "");
+    f.lastChild.textContent = "" + messageErreur(e) + (e.message === "action inconnue" ? " — le script de la feuille n'est pas à jour (Nouvelle version)." : "");
   });
 }
 $("b-appareils").addEventListener("click", ouvrirAppareils);
