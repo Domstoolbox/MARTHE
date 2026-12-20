@@ -577,6 +577,15 @@
     text-wrap: balance; box-shadow: 0 8px 24px rgba(0,0,0,0.35); max-width: min(460px, 92vw); }
   @keyframes pointe { 0%, 100% { transform: translateY(0); opacity: 1; } 50% { transform: translateY(14px); opacity: 0.3; } }
   @media (max-width: 600px), (max-height: 500px) { #rappel .r-main { font-size: 52px; } #rappel .r-bulle { font-size: 19px; } }
+  #b-message[hidden], .b-repondre[hidden] { display: none !important; }
+  .app-ligne { display: grid; grid-template-columns: 1fr auto; gap: 8px 14px; align-items: center; padding: 12px; border: 3px solid #E2DCCF; border-radius: 14px; margin-bottom: 10px; }
+  .app-ligne.moi { border-color: #0D3B66; }
+  .app-ligne input[type=text] { font-size: 20px; font-weight: 700; width: 100%; grid-column: 1 / -1; }
+  .app-ligne .aide { white-space: pre-line; }
+  .app-ligne .aide { grid-column: 1 / -1; margin: 0; }
+  .app-ligne .droit { display: flex; align-items: center; gap: 10px; font-size: 19px; font-weight: 700; cursor: pointer; white-space: nowrap; }
+  .app-ligne .droit input { width: 34px; height: 34px; }
+  .app-ligne .b-suppr { grid-column: 1 / -1; justify-self: start; }
 </style>
 </head>
 <body>
@@ -602,6 +611,7 @@
   <button id="b-tels">📞 Téléphones</button>
   <button id="b-reglvisio">📹 Visio</button>
   <button id="b-reglmails">📬 Mails</button>
+  <button id="b-appareils">📱 Appareils</button>
   <button id="b-verrou">🔒 Déconnexion</button>
 </div>
 
@@ -739,12 +749,43 @@ function recevoir(l) {
   l.forEach(function (r) { var x = horaire(r.heure); r.heure = x.debut ? x.debut + (x.fin ? "-" + x.fin : "") : ""; });
   donnees = l; stocker("marthe_cache", JSON.stringify(l)); afficher(); }
 
+/* ===================== Identité de cet appareil (historique des connexions) ===================== */
+function appareilId() {
+  var id = lire("marthe_appareil");
+  if (!id) { id = "A" + Date.now().toString(36) + Math.random().toString(36).slice(2, 10); stocker("marthe_appareil", id); }
+  return id;
+}
+function infoAppareil() {
+  var u = navigator.userAgent, t = "Appareil";
+  if (/iPad/.test(u) || (/Macintosh/.test(u) && navigator.maxTouchPoints > 1)) t = "iPad";
+  else if (/iPhone/.test(u)) t = "iPhone";
+  else if (/Android/.test(u)) t = /Mobile/.test(u) ? "Téléphone Android" : "Tablette Android";
+  else if (/Windows/.test(u)) t = "Ordinateur Windows";
+  else if (/Macintosh/.test(u)) t = "Mac";
+  else if (/Linux/.test(u)) t = "Ordinateur Linux";
+  var nav = /EdgA?\//.test(u) ? "Edge" : /SamsungBrowser/.test(u) ? "Samsung Internet" : /Firefox|FxiOS/.test(u) ? "Firefox"
+          : /CriOS|Chrome/.test(u) ? "Chrome" : /Safari/.test(u) ? "Safari" : "";
+  var raccourci = (window.navigator.standalone || (window.matchMedia && matchMedia("(display-mode: standalone)").matches)) ? " (icône écran d'accueil)" : "";
+  return t + (nav ? " · " + nav : "") + raccourci;
+}
+/* droit d'envoyer des mails, accordé à distance depuis ⚙️ → 📱 Appareils */
+var droitMail = lire("marthe_droit_mail") === "oui";
+function majDroitMail() {
+  $("b-message").hidden = !droitMail;
+  var r = document.querySelectorAll(".b-repondre");
+  for (var i = 0; i < r.length; i++) r[i].hidden = !droitMail;
+  if (!droitMail && $("fen-message").classList.contains("ouverte")) fermerTout();
+  if (typeof equilibrerTuiles === "function") equilibrerTuiles();
+}
+
 function appelScript(demande) {
   if (!ADRESSE_SCRIPT) return Promise.reject(new Error("adresse du script non renseignée"));
   var opt = demande
     ? { method: "POST", headers: { "Content-Type": "text/plain;charset=utf-8" }, body: JSON.stringify(demande) }
     : { cache: "no-store" };
-  var url = ADRESSE_SCRIPT + (demande ? "" : (ADRESSE_SCRIPT.indexOf("?") < 0 ? "?" : "&") + "t=" + Date.now());
+  if (demande) demande.appareil = appareilId();
+  var url = ADRESSE_SCRIPT + (demande ? "" : (ADRESSE_SCRIPT.indexOf("?") < 0 ? "?" : "&") + "t=" + Date.now()
+            + "&appareil=" + encodeURIComponent(appareilId()) + "&info=" + encodeURIComponent(infoAppareil()));
   return fetch(url, opt)
     .then(function (r) { if (!r.ok) throw new Error("erreur " + r.status); return r.json(); })
     .then(function (j) { if (!j.ok) throw new Error(j.erreur || "refusé"); return j; });
@@ -753,6 +794,7 @@ function appelScript(demande) {
 function recevoirEtat(j) {
   if (j.types) { appliquerTypes(j.types); stocker("marthe_types", JSON.stringify(j.types)); }
   if (j.contacts) { contacts = j.contacts; stocker("marthe_contacts", JSON.stringify(contacts)); }
+  if ("envoiMail" in j) { droitMail = !!j.envoiMail; stocker("marthe_droit_mail", droitMail ? "oui" : "non"); majDroitMail(); }
   if (j.journees) { journees = j.journees; appliquerAttente(); stocker("marthe_journees", JSON.stringify(journees)); }
   if (j.telephones) { telephones = j.telephones; stocker("marthe_tels", JSON.stringify(telephones)); }
   if ("visio" in j) { visio = j.visio; stocker("marthe_visio", JSON.stringify(visio)); majVisio(); }
@@ -1715,6 +1757,7 @@ function ouvrirMail(m, n) {
     ouvrirMessage({ id: m.contact, prenom: m.prenom, couleur: m.couleur }, m.id);
   });
   ret.addEventListener("click", function () { ouvrirMails(true); });
+  rep.hidden = !droitMail;
   act.appendChild(rep); act.appendChild(ret); b.appendChild(act);
   var f = el("button", "gros-bouton", "FERMER"); f.addEventListener("click", fermerTout); b.appendChild(f);
 
@@ -1768,6 +1811,60 @@ function ouvrirReglagesMails() {
   }).catch(function (e) { f.lastChild.textContent = "✖ " + messageErreur(e); });
 }
 $("b-reglmails").addEventListener("click", ouvrirReglagesMails);
+
+/* ===================== Réglage : appareils (historique des connexions et droit d'envoyer des mails) ===================== */
+function dateHeureFr(iso) {
+  if (!iso) return "—";
+  var p = String(iso).split(" "), d = lireDate(p[0]);
+  return d.getDate() + " " + MOIS[d.getMonth()] + " " + d.getFullYear() + (p[1] ? " à " + heureFr(p[1].slice(0, 5)) : "");
+}
+function ouvrirAppareils() {
+  var f = $("liste-form"); f.innerHTML = "";
+  f.appendChild(el("h2", null, "📱 Appareils"));
+  f.appendChild(el("div", "aide", "Chargement…"));
+  $("fen-liste").classList.add("ouverte");
+  appelScript({ action: "lireConnexions", code: codeSaisi }).then(function (j) {
+    f.innerHTML = "";
+    f.appendChild(el("h2", null, "📱 Appareils"));
+    f.appendChild(el("div", "aide", "Tous les appareils qui ont ouvert l'agenda, du plus récent au plus ancien. Cochez « Envoyer des mails » pour afficher le bouton ENVOYER UN MAIL (et RÉPONDRE) sur cet appareil. Le changement arrive sur l'appareil à sa prochaine mise à jour (au plus 5 minutes, ou tout de suite s'il rouvre l'agenda)."));
+    var liste = j.connexions || [];
+    if (!liste.length) f.appendChild(el("p", null, "Aucun appareil pour l'instant."));
+    liste.forEach(function (a) {
+      var moi = a.appareil === appareilId();
+      var l = el("div", "app-ligne" + (moi ? " moi" : ""));
+      var nom = el("input"); nom.type = "text"; nom.value = a.nom || ""; nom.placeholder = "Donner un nom (ex. iPad de Maman)";
+      l.appendChild(nom);
+      var lab = el("label", "droit"); var cb = el("input"); cb.type = "checkbox"; cb.checked = a.envoi_mail === "oui";
+      lab.appendChild(cb); lab.appendChild(document.createTextNode("Envoyer des mails")); l.appendChild(lab);
+      l.appendChild(el("p", "aide", (moi ? "👉 CET APPAREIL\n" : "") + (a.info || "") + "\nDernière connexion : " + dateHeureFr(a.derniere)
+        + "\nPremière : " + dateHeureFr(a.premiere) + " · " + (a.connexions || 0) + " connexion(s)"));
+      var sup = el("button", "b-suppr", "🗑 Retirer de la liste"); l.appendChild(sup);
+      function sauver() {
+        appelScript({ action: "enregistrerConnexion", code: codeSaisi, id: a.appareil, nom: nom.value.trim(), envoiMail: cb.checked })
+          .then(function () {
+            statut("✔ Enregistré", "ok");
+            if (moi) { droitMail = cb.checked; stocker("marthe_droit_mail", droitMail ? "oui" : "non"); majDroitMail(); }
+          })
+          .catch(function (e) { statut("✖ Pas enregistré : " + messageErreur(e), "err", 6000); });
+      }
+      cb.addEventListener("change", sauver);
+      nom.addEventListener("change", sauver);
+      sup.addEventListener("click", function () {
+        if (!confirm("Retirer cet appareil de la liste ? S'il rouvre l'agenda, il réapparaîtra, sans le droit d'envoyer des mails.")) return;
+        appelScript({ action: "supprimerConnexion", code: codeSaisi, id: a.appareil })
+          .then(function () { if (moi) { droitMail = false; stocker("marthe_droit_mail", "non"); majDroitMail(); } ouvrirAppareils(); })
+          .catch(function (e) { statut("✖ " + messageErreur(e), "err", 6000); });
+      });
+      f.appendChild(l);
+    });
+    var act = el("div", "actions");
+    var bF = el("button", "b-annuler", "Fermer"); bF.addEventListener("click", fermerTout); act.appendChild(bF);
+    f.appendChild(act);
+  }).catch(function (e) {
+    f.lastChild.textContent = "✖ " + messageErreur(e) + (e.message === "action inconnue" ? " — le script de la feuille n'est pas à jour (Nouvelle version)." : "");
+  });
+}
+$("b-appareils").addEventListener("click", ouvrirAppareils);
 
 /* ===================== Navigation ===================== */
 $("avant").addEventListener("click", function () { decalage--; afficher(); relancer(); });
@@ -1854,6 +1951,7 @@ try { visio = JSON.parse(lire("marthe_visio") || "null"); } catch (e) { visio = 
 majVisio();
 try { mails = JSON.parse(lire("marthe_mails") || "[]") || []; } catch (e) { mails = []; }
 majBoutonMails();
+majDroitMail();
 afficher();
 charger();
 /* la page elle-même est gardée dans l'iPad : l'agenda s'ouvre même sans internet */
