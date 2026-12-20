@@ -1015,7 +1015,7 @@ function ouvrirDetail(r) {
   if (hd.fin) quand.appendChild(el("div", "quand-fin", "jusqu'à " + heureFr(hd.fin) + "  (" + dureeFr(dureeMin(r.heure)) + ")"));
   boite.appendChild(quand);
 
-  if (r.lieu) boite.appendChild(el("div", "lieu " + (estMaison(r) ? "maison" : "dehors"), estMaison(r) ? "À LA MAISON" : "" + r.lieu));
+  if (r.lieu) boite.appendChild(el("div", "lieu " + (estMaison(r) ? "maison" : "dehors"), estMaison(r) ? "🏠 À LA MAISON" : "🚗 " + r.lieu));
   if (r.details) boite.appendChild(el("div", "details", r.details));
 
   var f = boutonFermer(fermerTout);
@@ -1271,7 +1271,7 @@ function ouvrirMessage(c, idReponse) {
         stocker(cleBrouillon, null);   /* message parti : on efface le brouillon */
         zone.blur();
         m.innerHTML = ""; m.className = "pm pm-fini";
-        m.appendChild(el("div", "envoye", "Ton message a bien été envoyé."));
+        m.appendChild(el("div", "envoye", "✔ Ton message a bien été envoyé."));
         var f = boutonFermer(fermerTout); m.appendChild(f);
         setTimeout(function () { if ($("fen-message").classList.contains("ouverte")) fermerTout(); }, 6000);
       })
@@ -1281,7 +1281,7 @@ function ouvrirMessage(c, idReponse) {
                                     : { action: "message", contact: c.id, texte: texte });
           stocker(cleBrouillon, null); zone.blur();
           m.innerHTML = ""; m.className = "pm pm-fini";
-          m.appendChild(el("div", "envoye", "Ton message est prêt. Il partira tout seul dès qu'internet reviendra."));
+          m.appendChild(el("div", "envoye", "✔ Ton message est prêt. Il partira tout seul dès qu'internet reviendra."));
           var f2 = boutonFermer(fermerTout); m.appendChild(f2);
           setTimeout(function () { if ($("fen-message").classList.contains("ouverte")) fermerTout(); }, 8000);
           return;
@@ -1404,7 +1404,7 @@ function ouvrirJour(k) {
       var heure = info[m[0]], lecture = k !== kAuj;
       var bt = el("button", "medoc" + (heure ? " pris" : "") + (lecture ? " lecture" : ""));
       bt.appendChild(el("span", "m-case", heure ? "✅" : (lecture ? "✖" : "⬜")));
-      bt.appendChild(el("span", "m-nom", "" + m[1]));
+      bt.appendChild(el("span", "m-nom", "💊 " + m[1]));
       bt.appendChild(el("span", "m-etat", heure ? "pris à " + heureFr(heure) : (lecture ? "non coché" : "pas encore")));
       if (!lecture) bt.addEventListener("click", function () { cocher(k, m[0], !heure); });
       g.appendChild(bt);
@@ -1414,7 +1414,7 @@ function ouvrirJour(k) {
 
   if (info.message) {
     var mm = el("div", "msg-jour");
-    mm.appendChild(el("span", "m-titre", "MESSAGE"));
+    mm.appendChild(el("span", "m-titre", "💌 MESSAGE"));
     mm.appendChild(document.createTextNode(insecable(info.message)));
     b.appendChild(mm);
   } else if (k > kAuj && !edition) {
@@ -1453,7 +1453,7 @@ function cocher(k, moment, pris) {
 }
 
 /* ===================== Numéros de téléphone ===================== */
-var URGENCES = [["SAMU", "15"], ["POMPIERS", "18"], ["URGENCES", "112"]];
+var URGENCES = [["🚑 SAMU", "15"], ["🚒 POMPIERS", "18"], ["🆘 URGENCES", "112"]];
 function numeroFr(n) {
   var c = String(n || "").replace(/[^\d+]/g, "");
   if (/^0\d{9}$/.test(c)) return c.replace(/(\d{2})(?=\d)/g, "$1\u00A0");
@@ -1699,7 +1699,7 @@ function ouvrirMails(sansRecharger) {
     if (m.nonLu) q.appendChild(el("span", "ml-nouveau", "● NOUVEAU  "));
     q.appendChild(document.createTextNode(insecable(quandFr(m.date))));
     l.appendChild(q);
-    l.appendChild(el("span", "ml-objet", (m.photos ? "" + m.photos + (m.photos > 1 ? " photos" : " photo") + " — " : "") + (m.objet || "(sans objet)")));
+    l.appendChild(el("span", "ml-objet", (m.photos ? "📷 " + m.photos + (m.photos > 1 ? " photos" : " photo") + " — " : "") + (m.objet || "(sans objet)")));
     l.addEventListener("click", function () { ouvrirMail(m); });
     if (m.nonLu && !premierNonLu) premierNonLu = { ligne: l, mail: m };
     if (edition) {
@@ -1789,12 +1789,12 @@ function ouvrirMail(m) {
   if (m.corps || !m.photos) { corps = el("div", "l-corps"); corps.textContent = insecable(deplier(m.corps || "(mail vide)")); zone.appendChild(corps); }
   for (var ph = 0; ph < (m.photos || 0); ph++) (function (ph) {
     var cadre = el("div", "l-photo");
-    cadre.appendChild(el("div", "l-attente", "Chargement de la photo…"));
+    cadre.appendChild(el("div", "l-attente", "📷 Chargement de la photo…"));
     zone.appendChild(cadre);
     chargerPhoto(m.id, ph).then(function (url) {
       cadre.innerHTML = "";
       var img = new Image(); img.alt = "Photo"; img.src = url; cadre.appendChild(img);
-      cadre.appendChild(el("div", "l-loupe", "Touche la photo pour l'agrandir"));
+      cadre.appendChild(el("div", "l-loupe", "🔍 Touche la photo pour l'agrandir"));
       cadre.addEventListener("click", function () { pleinEcran(url); });
     }, function () { cadre.innerHTML = ""; cadre.appendChild(el("div", "l-attente", "La photo n'a pas pu être affichée.")); });
   })(ph);
