@@ -610,15 +610,15 @@
   /* ligne du haut : « AUJOURD'HUI, NOUS SOMMES LE » + date + heure, petite taille, sur une seule ligne */
   .aujourdhui { flex: 0 1 auto; min-width: 0; font-size: clamp(14px, 1.4vw, 20px) !important; font-weight: 800; white-space: nowrap; }
   .aujourdhui small { display: inline !important; font-size: 1em !important; font-weight: 700; letter-spacing: 0 !important; text-transform: none !important; }
-  .aujourdhui .horloge { font-size: 1em !important; font-weight: 800; }
-  .aujourdhui .tiret { color: #6B6458; }
-  @media (max-width: 600px), (max-height: 500px) { .aujourdhui { font-size: 14px !important; white-space: normal; flex: 1; } }
+  header .horloge { font-size: clamp(14px, 1.4vw, 20px) !important; font-weight: 800; }
+  .aujourdhui { flex: 1 1 auto !important; }
+  @media (max-width: 600px), (max-height: 500px) { .aujourdhui { font-size: 14px !important; white-space: normal; flex: 1 1 0 !important; } header .horloge { font-size: 14px !important; } header .droite { flex: none; } }
 </style>
 </head>
 <body>
 
 <header>
-  <div class="aujourdhui"><small>Aujourd'hui, nous sommes le </small><span id="dateJour"></span><span class="tiret"> — </span><span class="horloge" id="horloge"></span></div>
+  <div class="aujourdhui"><small>Aujourd'hui, nous sommes le </small><span id="dateJour"></span></div>
   <div class="boutons-haut">
     <button id="b-message" class="b-carre"><span>ENVOYER UN MAIL</span></button>
     <button id="b-mails" class="b-carre" hidden><span>LIRE MES MAILS</span><span id="pastille" class="pastille" hidden></span></button>
@@ -626,6 +626,7 @@
     <a id="b-visio" class="b-carre" target="_blank" rel="noopener" hidden><span id="visio-nom">APPELER</span></a>
   </div>
   <div class="droite">
+    <div class="horloge" id="horloge"></div>
     <button id="roue" aria-label="Réglages">⚙️</button>
   </div>
 </header>
