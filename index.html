@@ -570,7 +570,8 @@
   }
   /* rappel des médicaments : main qui clignote + bulle sous la date du jour */
   #rappel, .rappel-mail { position: absolute; z-index: 5; display: flex; flex-direction: column; align-items: center; pointer-events: none; }
-  #rappel[hidden] { display: none; }
+  #rappel[hidden], #rappel-mails[hidden] { display: none; }
+  #rappel-mails { z-index: 6; }
   #rappel .r-main, .rappel-mail .r-main { font-size: 64px; line-height: 1; animation: pointe 1s ease-in-out infinite; filter: drop-shadow(0 3px 4px rgba(0,0,0,0.4)); }
   #rappel .r-bulle, .rappel-mail .r-bulle { pointer-events: auto; cursor: pointer; margin-top: 4px; background: #FFF8E1; color: #000; border: 5px solid #FF8F00;
     border-radius: 22px; padding: 14px 20px; font-weight: 800; font-size: clamp(18px, 2vw, 28px); line-height: 1.25; text-align: center;
@@ -664,6 +665,7 @@
 </nav>
 
 <main id="semaine"></main>
+<div id="rappel-mails" class="rappel-mail" hidden><div class="r-main">👆</div><div class="r-bulle" id="rappel-mails-texte"></div></div>
 <div id="rappel" hidden><div class="r-main">👆</div><div class="r-bulle" id="rappel-texte"></div></div>
 
 <div class="voile" id="fenetre"><div class="boite" id="boite"></div></div>
@@ -2018,7 +2020,26 @@ function majRappel() {
   m.style.marginLeft = (b.left + b.width / 2 - x - l / 2) * 2 + "px";
 }
 $("rappel-texte").addEventListener("click", function () { ouvrirJour(cle(maintenant())); majRappel(); });
+/* main sous LIRE MES MAILS quand il y a des mails non lus */
+function majRappelMails() {
+  var r = $("rappel-mails"), bt = $("b-mails");
+  var n = mails.filter(function (m) { return m.nonLu; }).length;
+  var fenetre = document.querySelector(".voile.ouverte, .plein-ecran");
+  /* une seule consigne à la fois : le rappel des médicaments passe en premier */
+  if (!n || bt.hidden || fenetre || edition || !$("rappel").hidden) { r.hidden = true; return; }
+  var t = n > 1 ? "Clique ici pour lire tes " + n + " nouveaux messages" : "Clique ici pour lire ton nouveau message";
+  if ($("rappel-mails-texte").textContent !== t) $("rappel-mails-texte").textContent = t;
+  r.hidden = false;
+  var b = bt.getBoundingClientRect(), l = r.offsetWidth;
+  var x = Math.max(8, Math.min(b.left + b.width / 2 - l / 2, document.documentElement.clientWidth - l - 8));
+  r.style.left = (x + window.scrollX) + "px";
+  r.style.top = (b.bottom + window.scrollY - 6) + "px";
+  r.querySelector(".r-main").style.marginLeft = (b.left + b.width / 2 - x - l / 2) * 2 + "px";
+}
+$("rappel-mails-texte").addEventListener("click", function () { ouvrirMails(false); majRappelMails(); });
 setInterval(majRappel, 1000);
+setInterval(majRappelMails, 1000);
+window.addEventListener("resize", majRappelMails);
 window.addEventListener("resize", majRappel);
 
 /* ===================== Démarrage ===================== */
