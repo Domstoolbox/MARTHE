@@ -728,6 +728,8 @@
     .chat-zone { font-size: 16px; min-height: 46px; } .chat-envoyer { height: 46px; padding: 0 16px; font-size: 15px; }
     .chat-titre { display: none; }
   }
+  #b-bip { font-size: 13px; font-weight: 800; color: #FFF; background: #D50000; border-radius: 999px; padding: 4px 12px; margin-right: 8px; white-space: nowrap; }
+  #b-bip[hidden] { display: none; }
 </style>
 </head>
 <body>
@@ -741,6 +743,7 @@
     <a id="b-visio" class="b-carre" target="_blank" rel="noopener" hidden><span id="visio-nom">APPELER</span></a>
   </div>
   <div class="droite">
+    <button id="b-bip" hidden>Couper le bip</button>
     <span id="presence" hidden></span>
     <div class="horloge" id="horloge"></div>
     <button id="roue" aria-label="Réglages">⚙️</button>
@@ -1062,10 +1065,51 @@ setInterval(function () { if (!document.hidden && $("fen-chat").classList.contai
 
 /* point rouge discret : un appareil surveillé (ex. IPAD DE MARTHE) consulte l'agenda en ce moment */
 function majPresence(liste) {
-  var p = $("presence");
-  p.hidden = !(liste && liste.length);
-  p.title = liste && liste.length ? liste.join(", ") + " consulte l'agenda" : "";
+  var p = $("presence"), la = !!(liste && liste.length);
+  p.hidden = !la;
+  p.title = la ? liste.join(", ") + " consulte l'agenda" : "";
+  if (!la) bipCoupe = false;                        /* elle est partie : le prochain passage sonnera de nouveau */
+  if (la && bipActif() && !bipCoupe) demarrerBip(); else arreterBip();
+  document.title = la ? "● " + liste.join(", ") + " consulte l'agenda" : titreOrigine;
 }
+
+/* ===================== Bip sonore (sur les appareils où il est activé) =====================
+   bip-bip-bip grave en boucle tant que l'appareil surveillé consulte l'agenda, même si l'onglet est caché.
+   Un clic sur « Couper le bip » l'arrête jusqu'à la prochaine visite. */
+var titreOrigine = document.title, bipCoupe = false, ctxAudio = null, sourceBip = null;
+function bipActif() { return lire("marthe_bip") === "oui"; }
+function debloquerAudio() {
+  try {
+    if (!ctxAudio) ctxAudio = new (window.AudioContext || window.webkitAudioContext)();
+    if (ctxAudio.state === "suspended") ctxAudio.resume();
+  } catch (e) {}
+}
+["click", "keydown", "touchend"].forEach(function (ev) { document.addEventListener(ev, debloquerAudio, { passive: true }); });
+function demarrerBip() {
+  $("b-bip").hidden = false;
+  if (sourceBip) return;
+  debloquerAudio(); if (!ctxAudio) return;
+  /* 3 bips graves de 0,16 s, puis 1,4 s de silence, en boucle */
+  var sr = ctxAudio.sampleRate, duree = 2.2, buf = ctxAudio.createBuffer(1, Math.round(sr * duree), sr), d = buf.getChannelData(0);
+  [0, 0.28, 0.56].forEach(function (t0) {
+    for (var i = Math.round(t0 * sr), fin = Math.round((t0 + 0.16) * sr); i < fin; i++) {
+      var t = (i - t0 * sr) / sr, env = Math.min(1, t / 0.01, (0.16 - t) / 0.02);
+      d[i] = 0.45 * env * (Math.sin(2 * Math.PI * 330 * t) + 0.3 * Math.sin(2 * Math.PI * 660 * t));
+    }
+  });
+  sourceBip = ctxAudio.createBufferSource(); sourceBip.buffer = buf; sourceBip.loop = true;
+  sourceBip.connect(ctxAudio.destination); sourceBip.start();
+}
+function arreterBip() {
+  $("b-bip").hidden = true;
+  if (sourceBip) { try { sourceBip.stop(); } catch (e) {} sourceBip = null; }
+}
+$("b-bip").addEventListener("click", function () { bipCoupe = true; arreterBip(); });
+/* sur un appareil qui bipe, la présence est vérifiée toutes les 20 s, même onglet caché */
+setInterval(function () {
+  if (!bipActif()) return;
+  appelScript({ action: "presence" }).then(function (j) { majPresence(j.presence || []); }).catch(function () {});
+}, 20000);
 
 /* ===================== Identité de cet appareil (historique des connexions) ===================== */
 function appareilId() {
@@ -2277,6 +2321,16 @@ function ouvrirAppareils() {
       lab.appendChild(cb); lab.appendChild(document.createTextNode("Envoyer des mails")); l.appendChild(lab);
       var lab2 = el("label", "droit droit2"); var cb2 = el("input"); cb2.type = "checkbox"; cb2.checked = a.surveille === "oui";
       lab2.appendChild(cb2); lab2.appendChild(document.createTextNode("Point rouge quand il consulte l'agenda")); l.appendChild(lab2);
+      if (moi) {
+        var lab3 = el("label", "droit droit2"); var cb3 = el("input"); cb3.type = "checkbox"; cb3.checked = bipActif();
+        lab3.appendChild(cb3); lab3.appendChild(document.createTextNode("Bip sonore sur cet appareil quand un appareil à point rouge consulte l'agenda"));
+        l.appendChild(lab3);
+        cb3.addEventListener("change", function () {
+          stocker("marthe_bip", cb3.checked ? "oui" : null); debloquerAudio();
+          if (!cb3.checked) arreterBip();
+          statut(cb3.checked ? "Bip activé sur cet appareil" : "Bip désactivé sur cet appareil", "ok");
+        });
+      }
       l.appendChild(el("p", "aide", (moi ? "CET APPAREIL\n" : "") + (a.info || "") + "\nDernière activité : " + dateHeureFr(a.derniere)
         + "\nPremière connexion : " + dateHeureFr(a.premiere) + " · " + (a.connexions || 0) + " connexion(s)"));
       var bh = el("button", "b-histo", "Voir toutes les connexions"); l.appendChild(bh);
