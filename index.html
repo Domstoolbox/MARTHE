@@ -507,7 +507,7 @@
   .pm-corps textarea { flex: 1; min-width: 0; height: 100%; resize: none; border: 4px solid; border-radius: 16px;
     padding: 12px 14px; font-size: clamp(19px, 2.1vw, 26px); line-height: 1.35; -webkit-user-select: text; user-select: text; }
   .pm-envoyer { flex: none; width: clamp(120px, 15vw, 190px); height: clamp(120px, 15vw, 190px); align-self: flex-start; background: #2E7D32; color: #FFF; border-radius: 18px;
-    font-size: clamp(20px, 2.6vw, 34px); font-weight: 900; writing-mode: horizontal-tb; }
+    font-size: clamp(18px, 2.1vw, 27px); font-weight: 900; writing-mode: horizontal-tb; padding: 0 12px; }
   .pm-envoyer.envoi { background: #D50000; opacity: 1; animation: clignote 1s ease-in-out infinite;
     display: flex; flex-direction: column; align-items: center; justify-content: center; line-height: 1.15; }
   .pm-info { flex: none; color: #C62828; font-weight: 800; font-size: 18px; min-height: 0; }
@@ -1775,10 +1775,10 @@ function ouvrirMessage(c, idReponse) {
   curseur(); setTimeout(curseur, 50);
   montrerMainEnvoyer(m, bEnv);
 }
-/* main + bulle pendant 5 s : où cliquer pour envoyer */
+/* main + bulle pendant 12 s : où cliquer pour envoyer */
 function montrerMainEnvoyer(m, bEnv) {
   var r = el("div", "main-envoyer");
-  var main = el("div", "r-main", "👉"), bulle = el("div", "r-bulle", "Pour envoyer ton message il faudra cliquer là et le bouton deviendra rouge !");
+  var main = el("div", "r-main", "👉"), bulle = el("div", "r-bulle", "Pour envoyer ton message À LA FIN, il faudra cliquer là et le bouton deviendra rouge !");
   r.appendChild(bulle); r.appendChild(main); m.appendChild(r);
   function placer() {
     if (!r.isConnected) return;
@@ -1796,7 +1796,7 @@ function montrerMainEnvoyer(m, bEnv) {
   }
   placer();
   var t = setInterval(placer, 200);   /* suit le bouton quand le clavier apparaît */
-  setTimeout(function () { clearInterval(t); if (r.parentNode) r.parentNode.removeChild(r); }, 5000);
+  setTimeout(function () { clearInterval(t); if (r.parentNode) r.parentNode.removeChild(r); }, 12000);
 }
 
 /* La fenêtre du message occupe exactement la partie visible de l'écran : quand le clavier de l'iPad
