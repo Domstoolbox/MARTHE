@@ -779,6 +779,7 @@
     font-weight: 800; font-size: clamp(17px, 1.9vw, 24px); line-height: 1.25; text-align: center; text-wrap: balance; max-width: min(340px, 80vw);
     box-shadow: 0 8px 24px rgba(0,0,0,0.35); }
   @keyframes pointe-d { 0%, 100% { transform: translateX(0); } 50% { transform: translateX(12px); } }
+  .m-medoc { display: block; font-size: clamp(12px, 1.3vw, 17px); font-weight: 700; color: #5E584C; letter-spacing: 0.02em; margin-top: 2px; }
 </style>
 </head>
 <body>
@@ -1886,6 +1887,7 @@ $("b-contacts").addEventListener("click", ouvrirReglagesContacts);
 var MOMENTS = [["matin", "MATIN"], ["midi", "MIDI"], ["soir", "SOIR"]];
 /* Moments où Marthe n'a PAS de médicament : la case est barrée et ne se coche pas */
 var SANS_MEDICAMENT = ["midi"];
+var NOM_MEDICAMENT = "LACOSAMIDE 100 mg";   /* écrit en petit dans chaque case de médicament */
 function ouvrirJour(k) {
   memoVue("jour", k);
   var d = lireDate(k), kAuj = cle(maintenant());
@@ -1907,6 +1909,7 @@ function ouvrirJour(k) {
       var bt = el("button", "medoc" + (heure ? " pris" : "") + (lecture ? " lecture" : ""));
       bt.appendChild(el("span", "m-case", heure ? "✅" : (lecture ? "✖" : "⬜")));
       bt.appendChild(el("span", "m-nom", "💊 " + m[1]));
+      bt.appendChild(el("span", "m-medoc", NOM_MEDICAMENT));
       bt.appendChild(el("span", "m-etat", heure ? "pris à " + heureFr(heure) : (lecture ? "non coché" : "pas encore")));
       if (!lecture) bt.addEventListener("click", function () { cocher(k, m[0], !heure); });
       g.appendChild(bt);
