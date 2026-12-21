@@ -734,6 +734,14 @@
   .chat-bip[hidden] { display: none; }
   #b-bip.coupe, .chat-bip.coupe { background: #FFF; color: #5E584C; border: 1.5px solid #B5AEA2; }
   #bandeau #b-mainrdv.eteint { opacity: 0.6; text-decoration: line-through; }
+  /* annuaire : une carte nette par personne, bien séparée des autres */
+  .boite.tel-boite { gap: 1.6vh !important; }
+  .tel-espace { flex: none; height: calc(var(--fw) * 2.1); }
+  .tel-ligne { background: #FFF !important; border: 3px solid var(--c) !important; border-left-width: 16px !important;
+    box-shadow: 0 2px 6px rgba(0,0,0,0.08); padding: 1.6vh 2.2vw !important; }
+  .tel-ligne .t-nums { display: flex; flex-direction: column; align-items: flex-end; gap: 0.6vh; }
+  .tel-ligne .t-nums .t-num + .t-num { border-top: 1px dashed #D9D3C7; padding-top: 0.6vh; }
+  @media (max-width: 600px), (max-height: 500px) { .tel-espace { height: 0; } }
 </style>
 </head>
 <body>
@@ -1892,11 +1900,22 @@ function numeroFr(n) {
 function ouvrirTelephones() {
   memoVue("tel");
   var b = $("tel"); b.innerHTML = "";
-  b.appendChild(el("h2", null, "ANNUAIRE TÉLÉPHONIQUE"));
+  b.appendChild(el("div", "tel-espace"));   /* pas de titre : juste la place du bouton FERMER */
+  /* une carte par personne ; une même personne peut avoir deux numéros (ou être saisie deux fois : on regroupe) */
+  var personnes = [], parNom = {};
   telephones.forEach(function (t) {
-    var l = el("div", "tel-ligne"); l.style.setProperty("--c", t.couleur || "#0D3B66");
-    var tn = el("span", "t-nom"); tn.textContent = (t.nom || "").toUpperCase(); l.appendChild(tn);   /* coupure libre entre les mots */
-    var num = el("span", "t-num"); num.textContent = numeroFr(t.numero); l.appendChild(num);
+    var cleNom = String(t.nom || "").trim().toUpperCase();
+    var nums = String(t.numero || "").split(/\s*[\/|]\s*/).filter(function (x) { return x.trim(); });
+    if (cleNom && parNom[cleNom]) { parNom[cleNom].nums = parNom[cleNom].nums.concat(nums); return; }
+    var p = { nom: cleNom, couleur: t.couleur || "#0D3B66", nums: nums };
+    personnes.push(p); if (cleNom) parNom[cleNom] = p;
+  });
+  personnes.forEach(function (t) {
+    var l = el("div", "tel-ligne"); l.style.setProperty("--c", t.couleur);
+    var tn = el("span", "t-nom"); tn.textContent = t.nom.replace(/-/g, "\u2011"); l.appendChild(tn);   /* coupure entre les mots seulement, jamais au trait d'union */
+    var nb = el("span", "t-nums");
+    t.nums.forEach(function (n) { nb.appendChild(el("span", "t-num", numeroFr(n))); });
+    l.appendChild(nb);
     b.appendChild(l);
   });
   b.appendChild(el("div", "sep", "En cas d'urgence"));
@@ -2052,11 +2071,21 @@ function ouvrirReglagesTelephones() {
   editeurListe({
     titre: "Numéros de téléphone",
     aide: "Affichés dans l'ANNUAIRE TÉLÉPHONIQUE. Le SAMU (15), les pompiers (18) et le 112 sont toujours ajoutés en bas.",
-    champs: [{ cle: "nom", ph: "Nom (ex : DOM, PHARMACIE…)" }, { cle: "numero", ph: "06 12 34 56 78", type: "tel" }],
+    champs: [{ cle: "nom", ph: "Nom (ex : DOM, PHARMACIE…)" }, { cle: "numero", ph: "06 12 34 56 78", type: "tel" },
+             { cle: "numero2", ph: "2e numéro (facultatif)", type: "tel" }],
     ajouter: "+ Ajouter un numéro",
     nouveau: function () { return { id: "T" + Date.now().toString(36), nom: "", numero: "" }; },
-    demande: function (l) { return { action: "enregistrerTelephones", telephones: l }; }
-  }, telephones.map(function (t) { return { id: t.id, nom: t.nom, numero: t.numero, couleur: t.couleur }; }));
+    /* les deux numéros sont rangés ensemble dans la colonne « numero », séparés par « / » */
+    demande: function (l) {
+      return { action: "enregistrerTelephones", telephones: l.map(function (o) {
+        return { id: o.id, nom: o.nom, couleur: o.couleur,
+                 numero: [o.numero, o.numero2].map(function (x) { return String(x || "").trim(); }).filter(Boolean).join(" / ") };
+      }) };
+    }
+  }, telephones.map(function (t) {
+    var n = String(t.numero || "").split(/\s*[\/|]\s*/);
+    return { id: t.id, nom: t.nom, numero: n[0] || "", numero2: n.slice(1).join(" "), couleur: t.couleur };
+  }));
 }
 $("b-tels").addEventListener("click", ouvrirReglagesTelephones);
 
