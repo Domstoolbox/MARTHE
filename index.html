@@ -744,6 +744,19 @@
   @media (max-width: 600px), (max-height: 500px) { .tel-espace { height: 0; } }
   .md-objet, .md-texte { width: 100%; font-size: 20px; padding: 12px 14px; border: 2px solid #CFC8BB; border-radius: 12px; margin-bottom: 12px; }
   #liste-form .md-texte { min-height: 40vh !important; resize: vertical; }
+  /* annuaire : mise en page simple (flex), tailles × --k pour tenir dans l'écran */
+  .voile > .boite.tel-boite { overflow-y: auto !important; -webkit-overflow-scrolling: touch; justify-content: flex-start !important; --k: 1; }
+  .voile > .boite.tel-boite > * { zoom: 1 !important; }
+  .tel-boite .tel-ligne { display: flex !important; flex-wrap: nowrap !important; align-items: center; justify-content: space-between; gap: 2vw;
+    width: 100%; max-width: 1000px; margin-left: auto; margin-right: auto; flex: none; padding: calc(1.4vh * var(--k)) 2.2vw !important; }
+  .tel-boite .tel-ligne .t-nom { flex: 1 1 auto; min-width: 0; font-size: calc(min(4vw, 4.6vh, 44px) * var(--k)); }
+  .tel-boite .tel-ligne .t-nums { flex: none; }
+  .tel-boite .tel-ligne .t-num { font-size: calc(min(4.6vw, 5.2vh, 52px) * var(--k)); }
+  .tel-boite .urgences, .tel-boite .sep { flex: none; width: 100%; max-width: 1000px; margin-left: auto; margin-right: auto; }
+  .tel-boite .u-num { font-size: calc(min(4.6vw, 5.2vh, 52px) * var(--k)); }
+  @media (max-width: 600px), (max-height: 500px) {
+    .tel-boite .tel-ligne .t-nom { font-size: calc(19px * var(--k)); } .tel-boite .tel-ligne .t-num { font-size: calc(24px * var(--k)); }
+  }
 </style>
 </head>
 <body>
@@ -1440,7 +1453,8 @@ function tenirSansDefiler(boite) {
   if (document.fonts && document.fonts.ready) document.fonts.ready.then(ajuster);
 }
 function retenirFenetres() {
-  ["boite", "jour", "tel", "tuiles"].forEach(function (id) {
+  if ($("fen-tel").classList.contains("ouverte")) ajusterAnnuaire($("tel"));
+  ["boite", "jour", "tuiles"].forEach(function (id) {
     if ($(id).parentNode.classList.contains("ouverte")) tenirSansDefiler($(id));
   });
   if ($("fen-lire").classList.contains("ouverte")) ajusterLecture($("lire").querySelector(".l-defil"), $("lire").querySelector(".l-corps"));
@@ -1900,6 +1914,26 @@ function numeroFr(n) {
   if (/^\+33\d{9}$/.test(c)) return "+33\u00A0" + c.slice(3, 4) + "\u00A0" + c.slice(4).replace(/(\d{2})(?=\d)/g, "$1\u00A0");
   return String(n || "").trim();
 }
+/* Annuaire : pas de « zoom » (mal géré par Safari sur iPad) ; on réduit la taille des textes
+   jusqu'à ce que tout tienne, et au-delà d'un minimum lisible la liste défile */
+function ajusterAnnuaire(b) {
+  b.classList.remove("sans-defil");
+  function ajuster() {
+    if (!b.isConnected) return;
+    var k = 1;
+    b.style.setProperty("--k", k);
+    Array.prototype.forEach.call(b.querySelectorAll(".t-nom"), function (e) { e.style.fontSize = ""; });
+    while (b.scrollHeight > b.clientHeight + 1 && k > 0.6) { k -= 0.04; b.style.setProperty("--k", k.toFixed(2)); }
+    /* un mot trop long n'est jamais coupé : on réduit plutôt la taille de ce nom */
+    Array.prototype.forEach.call(b.querySelectorAll(".t-nom"), function (e) {
+      var t = parseFloat(getComputedStyle(e).fontSize);
+      while (e.scrollWidth > e.clientWidth + 1 && t > 11) { t -= 1; e.style.fontSize = t + "px"; }
+    });
+    b.scrollTop = 0;
+  }
+  ajuster(); setTimeout(ajuster, 150);
+  if (document.fonts && document.fonts.ready) document.fonts.ready.then(ajuster);
+}
 function ouvrirTelephones() {
   memoVue("tel");
   var b = $("tel"); b.innerHTML = "";
@@ -1932,12 +1966,7 @@ function ouvrirTelephones() {
   var f = boutonFermer(fermerTout); b.appendChild(f);
   b.scrollTop = 0;
   $("fen-tel").classList.add("ouverte");
-  /* un mot trop long n'est jamais coupé : on réduit plutôt la taille du nom */
-  Array.prototype.forEach.call(b.querySelectorAll(".t-nom"), function (e) {
-    var t = parseFloat(getComputedStyle(e).fontSize);
-    while (e.scrollWidth > e.clientWidth + 1 && t > 11) { t -= 1; e.style.fontSize = t + "px"; }
-  });
-  tenirSansDefiler(b);
+  ajusterAnnuaire(b);
 }
 $("b-tel").addEventListener("click", ouvrirTelephones);
 
