@@ -779,7 +779,9 @@
     font-weight: 800; font-size: clamp(17px, 1.9vw, 24px); line-height: 1.25; text-align: center; text-wrap: balance; max-width: min(340px, 80vw);
     box-shadow: 0 8px 24px rgba(0,0,0,0.35); }
   @keyframes pointe-d { 0%, 100% { transform: translateX(0); } 50% { transform: translateX(12px); } }
-  .m-medoc { display: block; font-size: clamp(12px, 1.3vw, 17px); font-weight: 700; color: #5E584C; letter-spacing: 0.02em; margin-top: 2px; }
+  .m-medoc { white-space: pre-line; display: block; font-size: clamp(12px, 1.3vw, 17px); font-weight: 700; color: #5E584C; letter-spacing: 0.02em; margin-top: 2px; }
+  .md-label { display: block; font-size: 18px; font-weight: 900; margin: 14px 0 4px; }
+  #liste-form .md-med { width: 100%; min-height: 70px !important; font-size: 19px; padding: 10px 12px; border: 2px solid #CFC8BB; border-radius: 12px; resize: vertical; }
 </style>
 </head>
 <body>
@@ -807,6 +809,7 @@
   <button id="b-tels">Téléphones</button>
   <button id="b-reglvisio">Visio</button>
   <button id="b-reglmails">Mails</button>
+  <button id="b-medocs">Médicaments</button>
   <button id="b-motdom">Message de DOM</button>
   <button id="b-mainrdv">Main RDV : oui</button>
   <button id="b-envoyes">Mails envoyés</button>
@@ -1275,6 +1278,10 @@ function recevoirEtat(j) {
   if ("envoiMail" in j) { droitMail = !!j.envoiMail; stocker("marthe_droit_mail", droitMail ? "oui" : "non"); majDroitMail(); }
   if ("presence" in j) majPresence(j.presence);
   if (j.chat) recevoirInfoChat(j.chat);
+  if (j.medicaments) {
+    MEDICAMENTS = j.medicaments; stocker("marthe_medicaments", JSON.stringify(MEDICAMENTS)); majSansMedicament();
+    if ($("fen-jour").classList.contains("ouverte") && vueMemo && vueMemo.nom === "jour") ouvrirJour(vueMemo.arg);
+  }
   if ("mainRdv" in j) { stocker("marthe_main_rdv", j.mainRdv ? "oui" : "non"); majBoutonMainRdv(); }
   if (j.journees) { journees = j.journees; appliquerAttente(); stocker("marthe_journees", JSON.stringify(journees)); }
   if (j.telephones) { telephones = j.telephones; stocker("marthe_tels", JSON.stringify(telephones)); }
@@ -1523,9 +1530,9 @@ function restaurerSession() {
     mail: function () { var m = mails.filter(function (x) { return a && x.id === a.id; })[0] || a; if (m) ouvrirMail(m); },
     contacts: ouvrirReglagesContacts, types: ouvrirReglagesTypes, telsReglages: ouvrirReglagesTelephones,
     visio: ouvrirReglagesVisio, reglMails: ouvrirReglagesMails, appareils: ouvrirAppareils,
-    historique: function () { if (a) ouvrirHistorique(a); }, chat: function () { ouvrirChat(); }, envoyes: function () { ouvrirEnvoyes(); }, motdom: function () { ouvrirMotDom(); }
+    historique: function () { if (a) ouvrirHistorique(a); }, chat: function () { ouvrirChat(); }, envoyes: function () { ouvrirEnvoyes(); }, motdom: function () { ouvrirMotDom(); }, medocs: function () { ouvrirReglagesMedocs(); }
   };
-  var reglage = /^(contacts|types|telsReglages|visio|reglMails|appareils|historique|envoyes|motdom)$/.test(v.nom);
+  var reglage = /^(contacts|types|telsReglages|visio|reglMails|appareils|historique|envoyes|motdom|medocs)$/.test(v.nom);
   if (actions[v.nom] && (!reglage || edition)) { try { actions[v.nom](); } catch (e) {} }
 }
 
@@ -1885,9 +1892,15 @@ $("b-contacts").addEventListener("click", ouvrirReglagesContacts);
 
 /* ===================== Fenêtre du jour : médicaments et message ===================== */
 var MOMENTS = [["matin", "MATIN"], ["midi", "MIDI"], ["soir", "SOIR"]];
-/* Moments où Marthe n'a PAS de médicament : la case est barrée et ne se coche pas */
-var SANS_MEDICAMENT = ["midi"];
-var NOM_MEDICAMENT = "LACOSAMIDE 100 mg";   /* écrit en petit dans chaque case de médicament */
+/* Médicaments de chaque moment, réglés dans ⚙️ → Médicaments (onglet REGLAGES).
+   Un moment sans médicament : la case est barrée et ne se coche pas. */
+var MEDICAMENTS = { matin: "LACOSAMIDE 100 mg", midi: "", soir: "LACOSAMIDE 100 mg" };
+try { var mc = JSON.parse(lire("marthe_medicaments") || "null"); if (mc) MEDICAMENTS = mc; } catch (e) {}
+var SANS_MEDICAMENT = [];
+function majSansMedicament() {
+  SANS_MEDICAMENT = MOMENTS.map(function (m) { return m[0]; }).filter(function (x) { return !String(MEDICAMENTS[x] || "").trim(); });
+}
+majSansMedicament();
 function ouvrirJour(k) {
   memoVue("jour", k);
   var d = lireDate(k), kAuj = cle(maintenant());
@@ -1909,7 +1922,7 @@ function ouvrirJour(k) {
       var bt = el("button", "medoc" + (heure ? " pris" : "") + (lecture ? " lecture" : ""));
       bt.appendChild(el("span", "m-case", heure ? "✅" : (lecture ? "✖" : "⬜")));
       bt.appendChild(el("span", "m-nom", "💊 " + m[1]));
-      bt.appendChild(el("span", "m-medoc", NOM_MEDICAMENT));
+      bt.appendChild(el("span", "m-medoc", String(MEDICAMENTS[m[0]] || "").trim()));
       bt.appendChild(el("span", "m-etat", heure ? "pris à " + heureFr(heure) : (lecture ? "non coché" : "pas encore")));
       if (!lecture) bt.addEventListener("click", function () { cocher(k, m[0], !heure); });
       g.appendChild(bt);
@@ -2622,6 +2635,35 @@ function ouvrirMotDom() {
 }
 $("b-motdom").addEventListener("click", ouvrirMotDom);
 
+/* Réglage des médicaments : ce qui est écrit dans chaque case (vide = pas de médicament à ce moment) */
+function ouvrirReglagesMedocs() {
+  memoVue("medocs");
+  var f = $("liste-form"); f.innerHTML = "";
+  f.appendChild(el("h2", null, "Médicaments"));
+  f.appendChild(el("div", "aide", "Écrivez les médicaments de chaque moment (un par ligne si plusieurs). Laissez vide s'il n'y a rien à prendre : la case sera barrée."));
+  var champs = {};
+  MOMENTS.forEach(function (m) {
+    var l = el("label", "md-label", m[1]); f.appendChild(l);
+    var t = el("textarea", "md-med"); t.value = MEDICAMENTS[m[0]] || ""; t.placeholder = "Rien à prendre (case barrée)";
+    f.appendChild(t); champs[m[0]] = t;
+  });
+  var act = el("div", "actions");
+  var bOk = el("button", "b-ok", "Enregistrer"), bAnn = el("button", "b-annuler", "Annuler");
+  act.appendChild(bOk); act.appendChild(bAnn); f.appendChild(act);
+  bAnn.addEventListener("click", fermerTout);
+  bOk.addEventListener("click", function () {
+    var nv = { matin: champs.matin.value.trim(), midi: champs.midi.value.trim(), soir: champs.soir.value.trim() };
+    bOk.disabled = true;
+    appelScript({ action: "enregistrerReglages", code: codeSaisi, reglages: { med_matin: nv.matin, med_midi: nv.midi, med_soir: nv.soir } })
+      .then(function () {
+        MEDICAMENTS = nv; stocker("marthe_medicaments", JSON.stringify(nv)); majSansMedicament();
+        statut("Médicaments enregistrés", "ok"); fermerTout(); majRappel();
+      }, function (e) { bOk.disabled = false; statut("Pas enregistré : " + messageErreur(e), "err", 6000); });
+  });
+  if (!$("fen-liste").classList.contains("ouverte")) { fermerTout(); $("fen-liste").classList.add("ouverte"); }
+}
+$("b-medocs").addEventListener("click", ouvrirReglagesMedocs);
+
 /* Grande fenêtre : toutes les connexions d'un appareil, de la plus récente à la plus ancienne, groupées par jour */
 function ouvrirHistorique(a) {
   memoVue("historique", a);
@@ -2728,6 +2770,8 @@ function texteRappel() {
     if (SANS_MEDICAMENT.indexOf("soir") < 0 && !info.soir) return "Clique ici pour indiquer que tu as bien pris tes médicaments du soir";
   } else if (SANS_MEDICAMENT.indexOf("matin") < 0 && !info.matin) {
     return "Clique ici pour indiquer que tu as bien pris tes médicaments";
+  } else if (n.getHours() >= 12 && SANS_MEDICAMENT.indexOf("midi") < 0 && !info.midi) {
+    return "Clique ici pour indiquer que tu as bien pris tes médicaments de midi";   /* seulement si un médicament est prévu à midi */
   }
   return "";
 }
