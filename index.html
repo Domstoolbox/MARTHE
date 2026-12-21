@@ -742,6 +742,8 @@
   .tel-ligne .t-nums { display: flex; flex-direction: column; align-items: flex-end; gap: 0.6vh; }
   .tel-ligne .t-nums .t-num + .t-num { border-top: 1px dashed #D9D3C7; padding-top: 0.6vh; }
   @media (max-width: 600px), (max-height: 500px) { .tel-espace { height: 0; } }
+  .md-objet, .md-texte { width: 100%; font-size: 20px; padding: 12px 14px; border: 2px solid #CFC8BB; border-radius: 12px; margin-bottom: 12px; }
+  #liste-form .md-texte { min-height: 40vh !important; resize: vertical; }
 </style>
 </head>
 <body>
@@ -769,6 +771,7 @@
   <button id="b-tels">Téléphones</button>
   <button id="b-reglvisio">Visio</button>
   <button id="b-reglmails">Mails</button>
+  <button id="b-motdom">Message de DOM</button>
   <button id="b-mainrdv">Main RDV : oui</button>
   <button id="b-envoyes">Mails envoyés</button>
   <button id="b-appareils">Appareils</button>
@@ -1483,9 +1486,9 @@ function restaurerSession() {
     mail: function () { var m = mails.filter(function (x) { return a && x.id === a.id; })[0] || a; if (m) ouvrirMail(m); },
     contacts: ouvrirReglagesContacts, types: ouvrirReglagesTypes, telsReglages: ouvrirReglagesTelephones,
     visio: ouvrirReglagesVisio, reglMails: ouvrirReglagesMails, appareils: ouvrirAppareils,
-    historique: function () { if (a) ouvrirHistorique(a); }, chat: function () { ouvrirChat(); }, envoyes: function () { ouvrirEnvoyes(); }
+    historique: function () { if (a) ouvrirHistorique(a); }, chat: function () { ouvrirChat(); }, envoyes: function () { ouvrirEnvoyes(); }, motdom: function () { ouvrirMotDom(); }
   };
-  var reglage = /^(contacts|types|telsReglages|visio|reglMails|appareils|historique|envoyes)$/.test(v.nom);
+  var reglage = /^(contacts|types|telsReglages|visio|reglMails|appareils|historique|envoyes|motdom)$/.test(v.nom);
   if (actions[v.nom] && (!reglage || edition)) { try { actions[v.nom](); } catch (e) {} }
 }
 
@@ -2489,6 +2492,37 @@ function ouvrirEnvoyes() {
   });
 }
 $("b-envoyes").addEventListener("click", ouvrirEnvoyes);
+
+/* Message écrit ici par Dom : il arrive dans la Boîte de réception de Marthe comme un mail de DOM */
+function ouvrirMotDom() {
+  memoVue("motdom");
+  var f = $("liste-form"); f.innerHTML = "";
+  f.appendChild(el("h2", null, "Message de DOM"));
+  f.appendChild(el("div", "aide", "Il apparaîtra dans la Boîte de réception de Marthe exactement comme un mail de DOM (sans passer par Gmail)."));
+  var obj = el("input", "md-objet"); obj.type = "text"; obj.placeholder = "Objet"; obj.value = lire("marthe_motdom_objet") || "";
+  var tx = el("textarea", "md-texte"); tx.placeholder = "Votre message"; tx.value = lire("marthe_motdom_texte") || "";
+  obj.addEventListener("input", function () { stocker("marthe_motdom_objet", obj.value || null); });
+  tx.addEventListener("input", function () { stocker("marthe_motdom_texte", tx.value || null); });
+  f.appendChild(obj); f.appendChild(tx);
+  var act = el("div", "actions");
+  var bOk = el("button", "b-ok", "Envoyer"), bAnn = el("button", "b-annuler", "Annuler");
+  act.appendChild(bOk); act.appendChild(bAnn); f.appendChild(act);
+  bAnn.addEventListener("click", fermerTout);
+  bOk.addEventListener("click", function () {
+    if (!tx.value.trim()) { tx.focus(); return; }
+    bOk.disabled = true; bOk.textContent = "Envoi…";
+    appelScript({ action: "motDom", code: codeSaisi, objet: obj.value, texte: tx.value }).then(function () {
+      stocker("marthe_motdom_objet", null); stocker("marthe_motdom_texte", null);
+      statut("Message envoyé à Marthe", "ok"); fermerTout(); chargerMails();
+    }, function (e) {
+      bOk.disabled = false; bOk.textContent = "Envoyer";
+      statut("Pas envoyé : " + messageErreur(e) + (e.message === "action inconnue" ? " — le script n'est pas à jour" : ""), "err", 7000);
+    });
+  });
+  if (!$("fen-liste").classList.contains("ouverte")) { fermerTout(); $("fen-liste").classList.add("ouverte"); }
+  setTimeout(function () { (obj.value ? tx : obj).focus(); }, 50);
+}
+$("b-motdom").addEventListener("click", ouvrirMotDom);
 
 /* Grande fenêtre : toutes les connexions d'un appareil, de la plus récente à la plus ancienne, groupées par jour */
 function ouvrirHistorique(a) {
