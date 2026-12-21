@@ -745,7 +745,7 @@
   .md-objet, .md-texte { width: 100%; font-size: 20px; padding: 12px 14px; border: 2px solid #CFC8BB; border-radius: 12px; margin-bottom: 12px; }
   #liste-form .md-texte { min-height: 40vh !important; resize: vertical; }
   /* annuaire : mise en page simple (flex), tailles × --k pour tenir dans l'écran */
-  .voile > .boite.tel-boite { overflow-y: auto !important; -webkit-overflow-scrolling: touch; justify-content: flex-start !important; --k: 1; }
+  .voile > .boite.tel-boite { overflow: hidden !important; -webkit-overflow-scrolling: touch; justify-content: flex-start !important; --k: 1; }
   .voile > .boite.tel-boite > * { zoom: 1 !important; }
   .tel-boite .tel-ligne { display: flex !important; flex-wrap: nowrap !important; align-items: center; justify-content: space-between; gap: 2vw;
     width: 100%; max-width: 1000px; margin-left: auto; margin-right: auto; flex: none; padding: calc(1.4vh * var(--k)) 2.2vw !important; }
@@ -756,6 +756,19 @@
   .tel-boite .u-num { font-size: calc(min(4.6vw, 5.2vh, 52px) * var(--k)); }
   @media (max-width: 600px), (max-height: 500px) {
     .tel-boite .tel-ligne .t-nom { font-size: calc(19px * var(--k)); } .tel-boite .tel-ligne .t-num { font-size: calc(24px * var(--k)); }
+  }
+  .tel-grille { flex: none; width: 100%; max-width: 1000px; margin: 0 auto; display: flex; flex-direction: column; gap: calc(1.6vh * var(--k)); }
+  .tel-grille.deux { max-width: none; display: grid; grid-template-columns: minmax(0, 1fr) minmax(0, 1fr); grid-auto-flow: column; column-gap: 5vw; row-gap: calc(1.4vh * var(--k)); position: relative; }
+  .tel-grille.deux .t-num { font-size: calc(min(3.4vw, 4.2vh, 42px) * var(--k)); }
+  .tel-grille.empile .tel-ligne { display: flex !important; flex-direction: column !important; align-items: flex-start; justify-content: flex-start !important; gap: 2px; }
+  .tel-grille.empile .t-nums { align-items: flex-start; }
+  .tel-grille.empile .tel-ligne .t-nom { flex: none; }
+  .tel-grille.deux::before { content: ""; position: absolute; left: 50%; top: 0; bottom: 0; border-left: 2px solid #CFC8BB; }
+  .tel-grille .tel-ligne { max-width: none !important; margin: 0 !important; min-width: 0; overflow: hidden; }
+  @media (max-width: 600px) {
+    .tel-grille.deux { column-gap: 14px; }
+    .tel-grille.deux .tel-ligne { padding: 6px 8px !important; border-left-width: 8px !important; }
+    .tel-grille.deux .t-num { font-size: calc(19px * var(--k)); }
   }
 </style>
 </head>
@@ -1920,15 +1933,31 @@ function ajusterAnnuaire(b) {
   b.classList.remove("sans-defil");
   function ajuster() {
     if (!b.isConnected) return;
-    var k = 1;
-    b.style.setProperty("--k", k);
+    var g = b.querySelector(".tel-grille"), n = g ? parseInt(g.getAttribute("data-n"), 10) : 0;
     Array.prototype.forEach.call(b.querySelectorAll(".t-nom"), function (e) { e.style.fontSize = ""; });
-    while (b.scrollHeight > b.clientHeight + 1 && k > 0.6) { k -= 0.04; b.style.setProperty("--k", k.toFixed(2)); }
-    /* un mot trop long n'est jamais coupé : on réduit plutôt la taille de ce nom */
-    Array.prototype.forEach.call(b.querySelectorAll(".t-nom"), function (e) {
+    function essayer(cols, kMin, empile) {
+      g.classList.toggle("deux", cols === 2);
+      g.classList.toggle("empile", !!empile);
+      g.style.gridTemplateRows = cols === 2 ? "repeat(" + Math.ceil(n / 2) + ", auto)" : "";
+      var k = 1; b.style.setProperty("--k", k);
+      function deborde() {
+        if (b.scrollHeight > b.clientHeight + 1) return true;
+        return Array.prototype.some.call(g.querySelectorAll(".tel-ligne, .t-nom"), function (l) { return l.scrollWidth > l.clientWidth + 1; });
+      }
+      while (deborde() && k > kMin) { k -= 0.03; b.style.setProperty("--k", k.toFixed(2)); }
+      return !deborde();
+    }
+    /* une colonne si ça tient sans trop réduire, sinon deux colonnes séparées par un trait ; jamais de défilement */
+    /* 1 colonne ; sinon 2 colonnes (nom à gauche du numéro) ; sinon 2 colonnes avec le nom au-dessus du numéro */
+    if (g && !essayer(1, 0.8) && n > 1 && !essayer(2, 0.7, false)) essayer(2, 0.35, true);
+    /* un mot trop long n'est jamais coupé : on réduit la taille des noms — la même pour tous, pour rester harmonieux */
+    var noms = b.querySelectorAll(".t-nom"), mini = Infinity;
+    Array.prototype.forEach.call(noms, function (e) {
       var t = parseFloat(getComputedStyle(e).fontSize);
       while (e.scrollWidth > e.clientWidth + 1 && t > 11) { t -= 1; e.style.fontSize = t + "px"; }
+      mini = Math.min(mini, t);
     });
+    if (isFinite(mini)) Array.prototype.forEach.call(noms, function (e) { e.style.fontSize = mini + "px"; });
     b.scrollTop = 0;
   }
   ajuster(); setTimeout(ajuster, 150);
@@ -1947,13 +1976,15 @@ function ouvrirTelephones() {
     var p = { nom: cleNom, couleur: t.couleur || "#0D3B66", nums: nums };
     personnes.push(p); if (cleNom) parNom[cleNom] = p;
   });
+  var grille = el("div", "tel-grille"); b.appendChild(grille);
+  grille.setAttribute("data-n", personnes.length);
   personnes.forEach(function (t) {
     var l = el("div", "tel-ligne"); l.style.setProperty("--c", t.couleur);
     var tn = el("span", "t-nom"); tn.textContent = t.nom.replace(/-/g, "\u2011"); l.appendChild(tn);   /* coupure entre les mots seulement, jamais au trait d'union */
     var nb = el("span", "t-nums");
     t.nums.forEach(function (n) { nb.appendChild(el("span", "t-num", numeroFr(n))); });
     l.appendChild(nb);
-    b.appendChild(l);
+    grille.appendChild(l);
   });
   b.appendChild(el("div", "sep", "En cas d'urgence"));
   var ug = el("div", "urgences");
