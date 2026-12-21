@@ -506,7 +506,7 @@
   .pm-corps { flex: 1; min-height: 0; display: flex; gap: 14px; }
   .pm-corps textarea { flex: 1; min-width: 0; height: 100%; resize: none; border: 4px solid; border-radius: 16px;
     padding: 12px 14px; font-size: clamp(19px, 2.1vw, 26px); line-height: 1.35; -webkit-user-select: text; user-select: text; }
-  .pm-envoyer { flex: none; width: clamp(130px, 18vw, 240px); background: #2E7D32; color: #FFF; border-radius: 18px;
+  .pm-envoyer { flex: none; width: clamp(120px, 15vw, 190px); height: clamp(120px, 15vw, 190px); align-self: flex-start; background: #2E7D32; color: #FFF; border-radius: 18px;
     font-size: clamp(20px, 2.6vw, 34px); font-weight: 900; writing-mode: horizontal-tb; }
   .pm-envoyer.envoi { background: #D50000; opacity: 1; animation: clignote 1s ease-in-out infinite;
     display: flex; flex-direction: column; align-items: center; justify-content: center; line-height: 1.15; }
@@ -770,6 +770,15 @@
     .tel-grille.deux .tel-ligne { padding: 6px 8px !important; border-left-width: 8px !important; }
     .tel-grille.deux .t-num { font-size: calc(19px * var(--k)); }
   }
+  #message.pm { position: relative; }
+  .main-envoyer { position: absolute; z-index: 10; display: flex; align-items: center; gap: 4px; pointer-events: none; }
+  .main-envoyer.dessus { flex-direction: column; align-items: flex-end; }
+  .main-envoyer .r-main { font-size: 56px; line-height: 1; animation: pointe-d 1s ease-in-out infinite; filter: drop-shadow(0 3px 4px rgba(0,0,0,0.4)); }
+  .main-envoyer.dessus .r-main { animation-name: pointe; }
+  .main-envoyer .r-bulle { background: #FFF8E1; color: #000; border: 5px solid #FF8F00; border-radius: 22px; padding: 12px 18px;
+    font-weight: 800; font-size: clamp(17px, 1.9vw, 24px); line-height: 1.25; text-align: center; text-wrap: balance; max-width: min(340px, 80vw);
+    box-shadow: 0 8px 24px rgba(0,0,0,0.35); }
+  @keyframes pointe-d { 0%, 100% { transform: translateX(0); } 50% { transform: translateX(12px); } }
 </style>
 </head>
 <body>
@@ -1758,10 +1767,36 @@ function ouvrirMessage(c, idReponse) {
   });
   $("fen-message").classList.add("ouverte");
   caleAuDessusDuClavier();
-  setTimeout(function () {
+  /* clavier ouvert tout de suite : sur iPad, il faut donner le curseur pendant le toucher qui a ouvert la fenêtre */
+  function curseur() {
     zone.focus();
     var n = zone.value.length; try { zone.setSelectionRange(n, n); } catch (e) {}   /* curseur à la fin du texte retrouvé */
-  }, 50);
+  }
+  curseur(); setTimeout(curseur, 50);
+  montrerMainEnvoyer(m, bEnv);
+}
+/* main + bulle pendant 5 s : où cliquer pour envoyer */
+function montrerMainEnvoyer(m, bEnv) {
+  var r = el("div", "main-envoyer");
+  var main = el("div", "r-main", "👉"), bulle = el("div", "r-bulle", "Pour envoyer ton message il faudra cliquer là et le bouton deviendra rouge !");
+  r.appendChild(bulle); r.appendChild(main); m.appendChild(r);
+  function placer() {
+    if (!r.isConnected) return;
+    var mb = m.getBoundingClientRect(), b = bEnv.getBoundingClientRect();
+    var aGauche = b.left - mb.left > 360;
+    r.classList.toggle("dessus", !aGauche);
+    main.textContent = aGauche ? "👉" : "👇";
+    if (aGauche) {
+      r.style.left = Math.max(8, b.left - mb.left - r.offsetWidth - 6) + "px";
+      r.style.top = Math.max(8, b.top - mb.top + b.height / 2 - r.offsetHeight / 2) + "px";
+    } else {
+      r.style.left = Math.max(8, b.right - mb.left - r.offsetWidth) + "px";
+      r.style.top = Math.max(8, b.top - mb.top - r.offsetHeight - 4) + "px";
+    }
+  }
+  placer();
+  var t = setInterval(placer, 200);   /* suit le bouton quand le clavier apparaît */
+  setTimeout(function () { clearInterval(t); if (r.parentNode) r.parentNode.removeChild(r); }, 5000);
 }
 
 /* La fenêtre du message occupe exactement la partie visible de l'écran : quand le clavier de l'iPad
