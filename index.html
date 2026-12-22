@@ -789,7 +789,7 @@
   #an-zone { flex: 1 1 auto; min-height: 0; display: flex; align-items: center; justify-content: center; overflow: hidden; margin-bottom: 2vh; }
   #an-texte { font-weight: 800; line-height: 1.2; text-align: center; white-space: pre-line; text-wrap: balance;
     overflow-wrap: normal; word-break: normal; hyphens: manual; max-width: 100%; }
-  #an-roue { position: absolute; top: max(10px, env(safe-area-inset-top)); right: max(12px, env(safe-area-inset-right)); font-size: 26px; opacity: 0.6; background: none; }
+  #an-roue { position: absolute; z-index: 3; top: max(10px, env(safe-area-inset-top)); right: max(12px, env(safe-area-inset-right)); font-size: 26px; opacity: 0.6; background: none; }
   #an-couleurs { position: absolute; top: max(52px, calc(env(safe-area-inset-top) + 42px)); right: max(12px, env(safe-area-inset-right)); display: flex; gap: 8px;
     background: rgba(255,255,255,0.15); padding: 8px; border-radius: 14px; z-index: 2; }
   #an-couleurs[hidden] { display: none; }
@@ -802,16 +802,25 @@
     font-size: clamp(16px, 1.8vw, 22px); text-align: center; max-width: 340px; white-space: nowrap; animation: clignote 1.2s ease-in-out infinite; }
   #an-aide .r-main { font-size: 52px; line-height: 1; animation: pointe-d 1s ease-in-out infinite, clignote 1.2s ease-in-out infinite; }
   .an-etat { font-weight: 800; font-size: 17px; }
-  /* bandeau de la date : toute la largeur, sans arrondi, roue dentée à l'intérieur à droite */
-  #an-bandeau { flex: none; position: relative; display: flex; align-items: center; justify-content: center;
-    margin: calc(-1 * max(14px, env(safe-area-inset-top))) calc(-1 * max(4vw, env(safe-area-inset-right))) 2vh calc(-1 * max(4vw, env(safe-area-inset-left)));
-    padding: calc(max(14px, env(safe-area-inset-top)) + 1.2vh) 64px 1.4vh; border-radius: 0; color: #FFF; text-align: center;
-    font-size: clamp(16px, 2.4vw, 30px); font-weight: 600; white-space: nowrap; box-shadow: 0 2px 10px rgba(0,0,0,0.25); }
-  #an-bandeau-t { min-width: 0; overflow: hidden; }
-  #an-bandeau #an-roue { position: absolute; top: auto; right: max(14px, env(safe-area-inset-right)); bottom: 1.1vh; font-size: 26px; opacity: 0.75; }
-  #an-bandeau b { font-weight: 900; }
-  @media (max-width: 600px) { #an-bandeau { white-space: normal; text-wrap: balance; font-size: 17px; } #an-aide .r-bulle { font-size: 13px; padding: 8px 10px; border-width: 4px; } #an-aide .r-main { font-size: 40px; } }
-  #annonce { padding-top: max(14px, env(safe-area-inset-top)) !important; }
+  @media (max-width: 600px) { #an-aide .r-bulle { font-size: 13px; padding: 8px 10px; border-width: 4px; } #an-aide .r-main { font-size: 40px; } }
+  #annonce { padding-top: max(18px, env(safe-area-inset-top)) !important; }
+  /* éphéméride à gauche du message (paysage) ou au-dessus (portrait) */
+  #an-milieu { flex: 1 1 auto; min-height: 0; display: flex; gap: 3vw; align-items: center; }
+  #an-milieu #an-zone { flex: 1 1 auto; min-width: 0; height: 100%; margin-bottom: 0; }
+  #an-ephem { flex: none; align-self: flex-start; width: clamp(120px, 17vw, 210px); background: #FFF; border-radius: 16px; overflow: hidden;
+    text-align: center; color: #1A1A1A; box-shadow: 0 10px 28px rgba(0,0,0,0.45); position: relative; }
+  #an-ephem::before, #an-ephem::after { content: ""; position: absolute; top: 6px; width: 12px; height: 12px; border-radius: 50%;
+    background: rgba(0,0,0,0.28); box-shadow: inset 0 2px 2px rgba(0,0,0,0.35); }
+  #an-ephem::before { left: 22%; } #an-ephem::after { right: 22%; }
+  .ep-mois { background: #D32F2F; color: #FFF; font-weight: 900; letter-spacing: 0.08em; font-size: clamp(15px, 2.1vw, 26px); padding: 22px 6px 8px; }
+  .ep-jour { font-weight: 900; font-size: clamp(64px, 9.5vw, 120px); line-height: 1; padding-top: 6px; font-variant-numeric: tabular-nums; }
+  .ep-nom { font-weight: 800; font-size: clamp(16px, 2.2vw, 28px); color: #5E584C; padding: 2px 6px 14px; }
+  @media (orientation: portrait) {
+    #an-milieu { flex-direction: column; align-items: stretch; gap: 2.5vh; }
+    #an-ephem { width: clamp(110px, 26vw, 200px); }
+    .ep-mois { font-size: clamp(14px, 3.4vw, 24px); } .ep-jour { font-size: clamp(56px, 14vw, 110px); } .ep-nom { font-size: clamp(15px, 3.6vw, 26px); }
+    #an-milieu #an-zone { height: auto; flex: 1 1 auto; min-height: 0; }
+  }
 </style>
 </head>
 <body>
@@ -868,8 +877,11 @@
 <div class="voile" id="fen-lire"><div class="boite lire-boite" id="lire"></div></div>
 <div id="annonce" hidden>
   <div id="an-couleurs" hidden></div>
-  <div id="an-bandeau"><span id="an-bandeau-t">Aujourd'hui, nous sommes <span style="white-space:nowrap">le <b id="an-date"></b></span></span><button id="an-roue" aria-label="Changer la couleur">⚙️</button></div>
-  <div id="an-zone"><div id="an-texte"></div></div>
+  <button id="an-roue" aria-label="Changer la couleur">⚙️</button>
+  <div id="an-milieu">
+    <div id="an-ephem"><div class="ep-mois" id="ep-mois"></div><div class="ep-jour" id="ep-jour"></div><div class="ep-nom" id="ep-nom"></div></div>
+    <div id="an-zone"><div id="an-texte"></div></div>
+  </div>
   <div id="an-bas"><div id="an-aide"><div class="r-bulle">Clique ici<br>si tu as lu ce&nbsp;message</div><div class="r-main">👉</div></div><button id="an-ok">OK !</button></div>
 </div>
 <div class="voile" id="fen-chat"><div class="boite chat-boite" id="chat"></div></div>
@@ -2709,10 +2721,7 @@ var annonce = null;
 try { annonce = JSON.parse(lire("marthe_annonce") || "null"); } catch (e) {}
 var FONDS_ANNONCE = ["#000000", "#0D3B66", "#1B5E20", "#4A148C", "#7B1F1F", "#37474F"];
 /* fond choisi + bandeau de la date dans une teinte plus claire de la même couleur */
-function appliquerFondAnnonce(coul) {
-  $("annonce").style.background = coul;
-  $("an-bandeau").style.background = teinte(coul, coul === "#000000" ? 0.22 : 0.3);
-}
+function appliquerFondAnnonce(coul) { $("annonce").style.background = coul; }
 function annonceAMontrer() {
   if (!annonce || !annonce.texte || annonce.lu) return false;
   return lire("marthe_annonce_ok") !== annonce.id;   /* déjà validée sur cet appareil */
@@ -2730,8 +2739,11 @@ function majAnnonce() {
   $("an-texte").textContent = String(annonce.texte).replace(/(\d) +(h|min|mn|€|%|ans?|kg|km)(?![\wà-ü])/gi, "$1\u00A0$2")
     .replace(/ ([:;!?»])/g, "\u00A0$1").replace(/« /g, "«\u00A0");
   appliquerFondAnnonce(lire("marthe_annonce_fond") || "#000000");
+  /* page d'éphéméride : bande rouge du mois, gros numéro, jour de la semaine */
   var auj = maintenant();
-  $("an-date").textContent = maj(JOURS[auj.getDay()]) + " " + auj.getDate() + " " + MOIS[auj.getMonth()] + " " + auj.getFullYear();
+  $("ep-mois").textContent = MOIS[auj.getMonth()].toUpperCase();
+  $("ep-jour").textContent = auj.getDate();
+  $("ep-nom").textContent = JOURS[auj.getDay()].toLowerCase();
   e.hidden = false;
   if (neuf) ajusterAnnonce();
 }
@@ -2739,7 +2751,6 @@ function majAnnonce() {
 function ajusterAnnonce() {
   var z = $("an-zone"), t = $("an-texte");
   var bas = 8, haut = 400;
-  if (!window.matchMedia("(max-width: 600px)").matches) tenirSurUneLigne($("an-bandeau-t"));
   while (haut - bas > 1) {
     var m = Math.floor((bas + haut) / 2);
     t.style.fontSize = m + "px";
