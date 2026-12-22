@@ -1,7 +1,7 @@
 /* Garde une copie de l'agenda dans l'appareil pour qu'il s'ouvre même sans internet.
    Avec internet : on prend toujours la version en ligne (et on met la copie à jour). */
-var CACHE = "marthe-v3";
-var FICHIERS = ["./", "index.html", "icone.png", "veille.mp4", "renne.png"];
+var CACHE = "marthe-v4";
+var FICHIERS = ["./", "index.html", "icone.png", "veille.mp4"];
 self.addEventListener("install", function (e) {
   e.waitUntil(caches.open(CACHE).then(function (c) { return c.addAll(FICHIERS); }).then(function () { return self.skipWaiting(); }));
 });

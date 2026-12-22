@@ -850,18 +850,41 @@
   #annonce.noel #an-ephem .ep-mois { background: #1B5E20; }
   #annonce.noel #an-milieu { margin-top: 26px; }
   #annonce.noel #an-ok { background: #1B5E20; border-color: #FFD54F; }
-  /* colonne de gauche : éphéméride (+ renne de Noël) */
+  /* colonne de gauche : éphéméride (+ illustration de Noël) */
   #an-gauche { flex: none; align-self: stretch; display: flex; flex-direction: column; align-items: center; gap: 2vh; min-height: 0; }
   #an-gauche #an-ephem { align-self: auto; }
-  #an-renne { display: none; }
-  #annonce.noel #an-renne { display: block; flex: 1 1 auto; min-height: 0; max-height: 52vh; width: auto; max-width: 30vw; object-fit: contain;
-    object-position: bottom; filter: drop-shadow(0 8px 18px rgba(0,0,0,0.45)); animation: coucou 3.5s ease-in-out infinite; transform-origin: 70% 100%; }
-  @keyframes coucou { 0%, 100% { transform: rotate(0deg); } 50% { transform: rotate(-3deg); } }
+  /* illustration de Noël animée (une différente chaque jour) */
+  #an-illu { display: none; }
+  #annonce.noel #an-illu { display: flex; align-items: flex-end; justify-content: center; flex: 1 1 auto; min-height: 0; width: 100%; max-height: 52vh; }
+  #an-illu svg { height: 100%; max-height: 52vh; width: auto; max-width: 28vw; overflow: visible; filter: drop-shadow(0 8px 16px rgba(0,0,0,0.4)); }
   @media (orientation: portrait) {
     #an-gauche { flex-direction: row; align-items: flex-end; justify-content: space-between; align-self: stretch; }
-    #annonce.noel #an-renne { max-height: 24vh; max-width: 45vw; flex: none; height: 24vh; }
+    #annonce.noel #an-illu { flex: none; width: auto; height: 24vh; }
+    #an-illu svg { max-height: 24vh; max-width: 40vw; }
   }
-  @media (max-width: 600px) { #annonce.noel #an-renne { height: 18vh; max-height: 18vh; } }
+  @media (max-width: 600px) { #annonce.noel #an-illu { height: 19vh; } #an-illu svg { max-height: 19vh; } }
+  /* animations des illustrations */
+  .a-salut { transform-box: fill-box; transform-origin: 0% 100%; animation: salut 1.4s ease-in-out infinite alternate; }
+  @keyframes salut { from { transform: rotate(-25deg); } to { transform: rotate(15deg); } }
+  .a-cligne { transform-box: fill-box; transform-origin: center; animation: cligne 4s infinite; }
+  @keyframes cligne { 0%, 92%, 100% { transform: scaleY(1); } 95% { transform: scaleY(0.1); } }
+  .a-brille { animation: brille 1.6s ease-in-out infinite; }
+  .a-brille.d1 { animation-delay: 0.4s; } .a-brille.d2 { animation-delay: 0.8s; } .a-brille.d3 { animation-delay: 1.2s; }
+  @keyframes brille { 0%, 100% { opacity: 0.35; } 50% { opacity: 1; } }
+  .a-etoile { transform-box: fill-box; transform-origin: center; animation: etoile 2.4s ease-in-out infinite; }
+  @keyframes etoile { 0%, 100% { transform: scale(1) rotate(0deg); filter: drop-shadow(0 0 4px #FFD54F); } 50% { transform: scale(1.15) rotate(8deg); filter: drop-shadow(0 0 14px #FFD54F); } }
+  .a-saut { transform-box: fill-box; transform-origin: 50% 100%; animation: saut 1.8s ease-in-out infinite; }
+  @keyframes saut { 0%, 60%, 100% { transform: translateY(0) scaleY(1); } 70% { transform: translateY(0) scaleY(0.92); } 82% { transform: translateY(-18px) scaleY(1.04); } }
+  .a-couvercle { transform-box: fill-box; transform-origin: 0% 100%; animation: couvercle 1.8s ease-in-out infinite; }
+  @keyframes couvercle { 0%, 70%, 100% { transform: rotate(0deg) translateY(0); } 85% { transform: rotate(-14deg) translateY(-10px); } }
+  .a-flamme { transform-box: fill-box; transform-origin: 50% 100%; animation: flamme 0.35s ease-in-out infinite alternate; }
+  @keyframes flamme { from { transform: scale(1, 1) skewX(-3deg); } to { transform: scale(0.92, 1.08) skewX(4deg); } }
+  .a-halo { animation: halo 1.2s ease-in-out infinite alternate; }
+  @keyframes halo { from { opacity: 0.35; } to { opacity: 0.7; } }
+  .a-pendule { transform-box: view-box; transform-origin: 50% 0%; animation: pendule 2.6s ease-in-out infinite alternate; }
+  @keyframes pendule { from { transform: rotate(-12deg); } to { transform: rotate(12deg); } }
+  .a-traineau { animation: traineau 9s linear infinite; }
+  @keyframes traineau { from { transform: translate(-260px, 40px); } to { transform: translate(260px, -30px); } }
 </style>
 </head>
 <body>
@@ -925,7 +948,7 @@
   <div id="an-milieu">
     <div id="an-gauche">
       <div id="an-ephem"><div class="ep-mois" id="ep-mois"></div><div class="ep-jour" id="ep-jour"></div><div class="ep-nom" id="ep-nom"></div></div>
-      <img id="an-renne" src="renne.png" alt="" aria-hidden="true">
+      <div id="an-illu" aria-hidden="true"></div>
     </div>
     <div id="an-zone"><div id="an-texte"></div></div>
   </div>
@@ -2789,7 +2812,7 @@ function majAnnonce() {
     .replace(/ ([:;!?»])/g, "\u00A0$1").replace(/« /g, "«\u00A0");
   var noel = annonce.theme === "noel";
   e.classList.toggle("noel", noel);
-  if (noel) { e.style.background = ""; lancerNeige(); } else { arreterNeige(); appliquerFondAnnonce(lire("marthe_annonce_fond") || "#000000"); }
+  if (noel) { e.style.background = ""; lancerNeige(); $("an-illu").innerHTML = illustrationDuJour(); } else { arreterNeige(); appliquerFondAnnonce(lire("marthe_annonce_fond") || "#000000"); }
   /* page d'éphéméride : bande rouge du mois, gros numéro, jour de la semaine */
   var auj = maintenant();
   $("ep-mois").textContent = MOIS[auj.getMonth()].toUpperCase();
@@ -2836,6 +2859,53 @@ function lancerNeige() {
   }
 }
 function arreterNeige() { $("an-neige").innerHTML = ""; }
+
+/* Illustrations de Noël originales, animées : une différente chaque jour */
+var ILLUS_NOEL = [
+  /* bonhomme de neige qui fait coucou */
+  '<svg viewBox="0 0 200 270"><ellipse cx="100" cy="262" rx="80" ry="8" fill="#FFF" opacity=".5"/>' +
+  '<circle cx="100" cy="205" r="58" fill="#FFF"/><circle cx="100" cy="118" r="42" fill="#FFF"/>' +
+  '<g class="a-salut"><path d="M140 130 L182 88" stroke="#6D4C41" stroke-width="6" stroke-linecap="round"/><path d="M174 96 l14 -4 M176 92 l4 -14" stroke="#6D4C41" stroke-width="4" stroke-linecap="round"/></g>' +
+  '<path d="M60 130 L24 160" stroke="#6D4C41" stroke-width="6" stroke-linecap="round"/>' +
+  '<rect x="66" y="58" width="68" height="12" rx="3" fill="#212121"/><rect x="78" y="18" width="44" height="44" rx="4" fill="#212121"/><rect x="78" y="48" width="44" height="8" fill="#C62828"/>' +
+  '<g class="a-cligne"><circle cx="86" cy="108" r="5" fill="#212121"/><circle cx="114" cy="108" r="5" fill="#212121"/></g>' +
+  '<path d="M100 118 L132 126 L100 128 Z" fill="#FB8C00"/><path d="M84 138 Q100 150 116 138" stroke="#212121" stroke-width="3" fill="none" stroke-linecap="round"/>' +
+  '<path d="M64 156 Q100 172 136 156 L136 168 Q100 184 64 168 Z" fill="#C62828"/><rect x="118" y="162" width="16" height="40" rx="4" fill="#C62828"/>' +
+  '<circle cx="100" cy="190" r="5" fill="#212121"/><circle cx="100" cy="212" r="5" fill="#212121"/><circle cx="100" cy="234" r="5" fill="#212121"/></svg>',
+  /* sapin aux guirlandes qui brillent */
+  '<svg viewBox="0 0 200 270"><rect x="88" y="228" width="24" height="30" fill="#6D4C41"/>' +
+  '<path d="M100 40 L170 140 L130 140 L184 230 L16 230 L70 140 L30 140 Z" fill="#2E7D32"/>' +
+  '<path d="M44 128 Q100 150 156 128 M34 214 Q100 240 166 214 M58 172 Q100 190 142 172" stroke="#FFD54F" stroke-width="3" fill="none" opacity=".8"/>' +
+  '<circle class="a-brille" cx="70" cy="134" r="7" fill="#E53935"/><circle class="a-brille d1" cx="120" cy="140" r="7" fill="#42A5F5"/>' +
+  '<circle class="a-brille d2" cx="84" cy="180" r="7" fill="#FFD54F"/><circle class="a-brille d3" cx="128" cy="182" r="7" fill="#AB47BC"/>' +
+  '<circle class="a-brille d1" cx="56" cy="222" r="7" fill="#42A5F5"/><circle class="a-brille" cx="100" cy="226" r="7" fill="#E53935"/><circle class="a-brille d3" cx="148" cy="220" r="7" fill="#FFD54F"/>' +
+  '<path class="a-etoile" d="M100 8 L108 30 L132 30 L113 44 L120 67 L100 53 L80 67 L87 44 L68 30 L92 30 Z" fill="#FFD54F"/></svg>',
+  /* cadeau qui saute */
+  '<svg viewBox="0 0 200 270"><ellipse cx="100" cy="262" rx="70" ry="7" fill="#000" opacity=".2"/><g class="a-saut">' +
+  '<rect x="34" y="140" width="132" height="118" rx="8" fill="#1565C0"/><rect x="88" y="140" width="24" height="118" fill="#FFD54F"/>' +
+  '<g class="a-couvercle"><rect x="26" y="112" width="148" height="34" rx="8" fill="#1E88E5"/><rect x="88" y="112" width="24" height="34" fill="#FFD54F"/>' +
+  '<path d="M100 112 C70 70 40 96 72 112 Z M100 112 C130 70 160 96 128 112 Z" fill="#FFC107" stroke="#F9A825" stroke-width="3"/></g></g>' +
+  '<path class="a-brille" d="M30 80 l4 10 10 4 -10 4 -4 10 -4 -10 -10 -4 10 -4z" fill="#FFF"/><path class="a-brille d2" d="M168 60 l3 8 8 3 -8 3 -3 8 -3 -8 -8 -3 8 -3z" fill="#FFF"/></svg>',
+  /* bougie et houx */
+  '<svg viewBox="0 0 200 270"><circle class="a-halo" cx="100" cy="70" r="56" fill="#FFE082"/>' +
+  '<rect x="74" y="104" width="52" height="140" rx="6" fill="#FAFAFA"/><path d="M74 130 Q100 140 126 130" stroke="#E0E0E0" stroke-width="4" fill="none"/>' +
+  '<path d="M100 104 L100 92" stroke="#424242" stroke-width="3"/><g class="a-flamme"><path d="M100 40 C122 70 116 92 100 94 C84 92 78 70 100 40 Z" fill="#FFB300"/><path d="M100 62 C110 78 108 88 100 89 C92 88 90 78 100 62 Z" fill="#FFF59D"/></g>' +
+  '<path d="M40 250 C60 226 86 236 100 248 C114 236 140 226 160 250 Z" fill="#2E7D32"/><circle cx="92" cy="244" r="7" fill="#E53935"/><circle cx="104" cy="240" r="7" fill="#E53935"/><circle cx="112" cy="250" r="7" fill="#E53935"/></svg>',
+  /* boule de Noël qui se balance */
+  '<svg viewBox="0 0 200 270"><g class="a-pendule"><path d="M100 0 L100 88" stroke="#FFD54F" stroke-width="3"/><rect x="86" y="84" width="28" height="18" rx="3" fill="#BDBDBD"/>' +
+  '<circle cx="100" cy="168" r="68" fill="#1B5E20"/><path d="M36 150 Q100 132 164 150 L166 166 Q100 148 34 166 Z" fill="#FFD54F"/><path d="M34 182 Q100 166 166 182 L164 196 Q100 180 36 196 Z" fill="#FFD54F"/>' +
+  '<circle class="a-brille" cx="70" cy="214" r="5" fill="#FFF"/><circle class="a-brille d2" cx="130" cy="122" r="5" fill="#FFF"/>' +
+  '<ellipse cx="72" cy="128" rx="16" ry="24" fill="#FFF" opacity=".35" transform="rotate(30 72 128)"/></g></svg>',
+  /* lune, étoiles et traîneau qui passe */
+  '<svg viewBox="0 0 220 220"><circle cx="110" cy="110" r="96" fill="#0D1B3D"/><path d="M150 50 A64 64 0 1 0 150 170 A50 50 0 1 1 150 50 Z" fill="#FFF59D"/>' +
+  '<circle class="a-brille" cx="50" cy="60" r="3" fill="#FFF"/><circle class="a-brille d1" cx="80" cy="34" r="2.5" fill="#FFF"/><circle class="a-brille d2" cx="172" cy="150" r="3" fill="#FFF"/><circle class="a-brille d3" cx="44" cy="150" r="2.5" fill="#FFF"/>' +
+  '<g class="a-traineau"><path d="M60 120 L96 120 Q104 120 100 128 L64 128 Z M66 112 L92 112 L92 120 L66 120 Z" fill="#C62828"/><path d="M58 130 L104 130" stroke="#FFD54F" stroke-width="3"/>' +
+  '<path d="M100 116 L118 112 M118 110 l10 0 l6 -8 M126 110 l4 8 M120 110 l-2 8 M132 102 l4 -6 M134 102 l6 -2" stroke="#6D4C41" stroke-width="3" fill="none" stroke-linecap="round"/></g></svg>'
+];
+function illustrationDuJour() {
+  var n = maintenant(), debut = new Date(n.getFullYear(), 0, 0), jour = Math.floor((n - debut) / 86400000);
+  return ILLUS_NOEL[jour % ILLUS_NOEL.length];
+}
 $("b-relire").addEventListener("click", function () { annonceForcee = true; majAnnonce(); });
 $("an-ok").addEventListener("click", function () {
   annonceForcee = false;
