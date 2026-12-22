@@ -805,7 +805,7 @@
   @media (max-width: 600px) { #an-aide .r-bulle { font-size: 13px; padding: 8px 10px; border-width: 4px; } #an-aide .r-main { font-size: 40px; } }
   #annonce { padding-top: max(18px, env(safe-area-inset-top)) !important; }
   /* éphéméride à gauche du message (paysage) ou au-dessus (portrait) */
-  #an-milieu { flex: 1 1 auto; min-height: 0; display: flex; gap: 3vw; align-items: center; }
+  #an-milieu { flex: 1 1 auto; min-height: 0; display: flex; gap: 3vw; align-items: center; margin-bottom: 4vh; }
   #an-milieu #an-zone { flex: 1 1 auto; min-width: 0; height: 100%; margin-bottom: 0; }
   #an-ephem { flex: none; align-self: flex-start; width: clamp(120px, 17vw, 210px); background: #FFF; border-radius: 16px; overflow: hidden;
     text-align: center; color: #1A1A1A; box-shadow: 0 10px 28px rgba(0,0,0,0.45); position: relative; }
@@ -2755,7 +2755,7 @@ function ajusterAnnonce() {
     var m = Math.floor((bas + haut) / 2);
     t.style.fontSize = m + "px";
     var tropLarge = Array.prototype.some.call([t], function (x) { return x.scrollWidth > z.clientWidth; });
-    if (t.scrollHeight > z.clientHeight || tropLarge || motTropLong(t, z.clientWidth)) haut = m; else bas = m;
+    if (t.scrollHeight > z.clientHeight * 0.95 || tropLarge || motTropLong(t, z.clientWidth)) haut = m; else bas = m;
   }
   t.style.fontSize = bas + "px";
 }
