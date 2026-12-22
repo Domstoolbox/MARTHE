@@ -850,6 +850,18 @@
   #annonce.noel #an-ephem .ep-mois { background: #1B5E20; }
   #annonce.noel #an-milieu { margin-top: 26px; }
   #annonce.noel #an-ok { background: #1B5E20; border-color: #FFD54F; }
+  /* colonne de gauche : éphéméride (+ renne de Noël) */
+  #an-gauche { flex: none; align-self: stretch; display: flex; flex-direction: column; align-items: center; gap: 2vh; min-height: 0; }
+  #an-gauche #an-ephem { align-self: auto; }
+  #an-renne { display: none; }
+  #annonce.noel #an-renne { display: block; flex: 1 1 auto; min-height: 0; max-height: 52vh; width: auto; max-width: 30vw; object-fit: contain;
+    object-position: bottom; filter: drop-shadow(0 8px 18px rgba(0,0,0,0.45)); animation: coucou 3.5s ease-in-out infinite; transform-origin: 70% 100%; }
+  @keyframes coucou { 0%, 100% { transform: rotate(0deg); } 50% { transform: rotate(-3deg); } }
+  @media (orientation: portrait) {
+    #an-gauche { flex-direction: row; align-items: flex-end; justify-content: space-between; align-self: stretch; }
+    #annonce.noel #an-renne { max-height: 24vh; max-width: 45vw; flex: none; height: 24vh; }
+  }
+  @media (max-width: 600px) { #annonce.noel #an-renne { height: 18vh; max-height: 18vh; } }
 </style>
 </head>
 <body>
@@ -911,7 +923,10 @@
   <div id="an-guirlande" aria-hidden="true"></div>
   <button id="an-roue" aria-label="Changer la couleur">⚙️</button>
   <div id="an-milieu">
-    <div id="an-ephem"><div class="ep-mois" id="ep-mois"></div><div class="ep-jour" id="ep-jour"></div><div class="ep-nom" id="ep-nom"></div></div>
+    <div id="an-gauche">
+      <div id="an-ephem"><div class="ep-mois" id="ep-mois"></div><div class="ep-jour" id="ep-jour"></div><div class="ep-nom" id="ep-nom"></div></div>
+      <img id="an-renne" src="renne.png" alt="" aria-hidden="true">
+    </div>
     <div id="an-zone"><div id="an-texte"></div></div>
   </div>
   <div id="an-bas"><div id="an-aide"><div class="r-bulle">Clique ici pour fermer<br>cette fenêtre</div><div class="r-main">👉</div></div><button id="an-ok">OK !</button></div>
