@@ -821,6 +821,8 @@
     .ep-mois { font-size: clamp(14px, 3.4vw, 24px); } .ep-jour { font-size: clamp(56px, 14vw, 110px); } .ep-nom { font-size: clamp(15px, 3.6vw, 26px); }
     #an-milieu #an-zone { height: auto; flex: 1 1 auto; min-height: 0; }
   }
+  #b-relire { background: #00838F !important; box-shadow: 0 4px 12px rgba(0,131,143,0.35); }
+  #b-relire[hidden] { display: none !important; }
 </style>
 </head>
 <body>
@@ -828,9 +830,10 @@
 <header>
   <div class="aujourdhui"><small>Aujourd'hui, nous sommes le </small><span id="dateJour"></span><button id="b-chat" hidden aria-label="Discussion"></button></div>
   <div class="boutons-haut">
-    <button id="b-message" class="b-carre"><span>ENVOYER UN MAIL</span></button>
-    <button id="b-mails" class="b-carre" hidden><span>LIRE MES MAILS</span><span id="pastille" class="pastille" hidden></span></button>
-    <button id="b-tel" class="b-carre"><span>ANNUAIRE TÉLÉPHONIQUE</span></button>
+    <button id="b-message" class="b-carre"><span>ENVOYER<br>UN MAIL</span></button>
+    <button id="b-mails" class="b-carre" hidden><span>LIRE<br>MES MAILS</span><span id="pastille" class="pastille" hidden></span></button>
+    <button id="b-tel" class="b-carre"><span>ANNUAIRE<br>TÉLÉPHONIQUE</span></button>
+    <button id="b-relire" class="b-carre" hidden><span>AFFICHER LE<br>MESSAGE DU JOUR</span></button>
     <a id="b-visio" class="b-carre" target="_blank" rel="noopener" hidden><span id="visio-nom">APPELER</span></a>
   </div>
   <div class="droite">
@@ -2730,9 +2733,11 @@ function recevoirAnnonce(a) {
   annonce = a; stocker("marthe_annonce", a ? JSON.stringify(a) : null);
   majAnnonce();
 }
+var annonceForcee = false;   /* rouverte avec « AFFICHER LE MESSAGE DU JOUR » */
 function majAnnonce() {
   var e = $("annonce");
-  if (!annonceAMontrer() || edition) { e.hidden = true; return; }
+  $("b-relire").hidden = !(annonce && annonce.texte);
+  if ((!annonceAMontrer() && !annonceForcee) || edition) { e.hidden = true; return; }
   var neuf = e.hidden || $("an-texte").getAttribute("data-src") !== annonce.texte;
   $("an-texte").setAttribute("data-src", annonce.texte);
   /* pas de coupure entre un nombre et son unité (« 14 h »), ni avant « ! ? : ; » */
@@ -2769,7 +2774,9 @@ function motTropLong(t, largeur) {
   document.body.appendChild(s); var w = s.offsetWidth; document.body.removeChild(s);
   return w > largeur;
 }
+$("b-relire").addEventListener("click", function () { annonceForcee = true; majAnnonce(); });
 $("an-ok").addEventListener("click", function () {
+  annonceForcee = false;
   if (!annonce) return;
   stocker("marthe_annonce_ok", annonce.id);
   $("annonce").hidden = true;
