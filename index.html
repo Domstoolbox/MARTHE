@@ -823,6 +823,33 @@
   }
   #b-relire { background: #00838F !important; box-shadow: 0 4px 12px rgba(0,131,143,0.35); }
   #b-relire[hidden] { display: none !important; }
+  /* ===== Ambiance de Noël ===== */
+  .b-noel { display: inline-block; margin: 4px 0 12px; padding: 10px 22px; border-radius: 14px; font-size: 18px; font-weight: 900;
+    background: #FFF; color: #B71C1C; border: 3px solid #B71C1C; }
+  .b-noel.actif { background: linear-gradient(135deg, #B71C1C, #1B5E20); color: #FFF; border-color: #FFD54F; box-shadow: 0 0 0 3px #FFD54F55; }
+  #an-neige, #an-guirlande { display: none; }
+  #annonce.noel { background: radial-gradient(ellipse at 50% 0%, #C62828 0%, #8E0000 45%, #3E0A0A 100%) !important; overflow: hidden; }
+  #annonce.noel #an-roue { display: none; }
+  #annonce.noel #an-neige { display: block; position: absolute; inset: 0; pointer-events: none; z-index: 0; }
+  #annonce.noel > *:not(#an-neige):not(#an-guirlande) { position: relative; z-index: 1; }
+  #annonce.noel #an-roue { position: absolute; }
+  .flocon { position: absolute; top: -40px; color: #FFF; text-shadow: 0 0 6px rgba(255,255,255,0.8);
+    animation-name: neige, balance; animation-timing-function: linear, ease-in-out; animation-iteration-count: infinite, infinite; animation-direction: normal, alternate; }
+  @keyframes neige { to { transform: translateY(115vh); } }
+  @keyframes balance { from { margin-left: -18px; } to { margin-left: 18px; } }
+  #annonce.noel #an-guirlande { display: block; position: absolute; left: 0; right: 0; top: 0; height: 34px; pointer-events: none; z-index: 1;
+    background:
+      radial-gradient(circle at 12px 20px, #FFD54F 0 6px, transparent 7px) 0 0 / 96px 34px repeat-x,
+      radial-gradient(circle at 36px 24px, #4CAF50 0 6px, transparent 7px) 0 0 / 96px 34px repeat-x,
+      radial-gradient(circle at 60px 20px, #42A5F5 0 6px, transparent 7px) 0 0 / 96px 34px repeat-x,
+      radial-gradient(circle at 84px 24px, #FF7043 0 6px, transparent 7px) 0 0 / 96px 34px repeat-x,
+      linear-gradient(#0E3B1A, #0E3B1A) 0 14px / 100% 3px no-repeat;
+    animation: scintille 1.6s ease-in-out infinite alternate; }
+  @keyframes scintille { from { filter: brightness(0.8); } to { filter: brightness(1.35) drop-shadow(0 0 6px #FFD54F); } }
+  #annonce.noel #an-texte { color: #FFF; text-shadow: 0 3px 8px rgba(0,0,0,0.35); }
+  #annonce.noel #an-ephem .ep-mois { background: #1B5E20; }
+  #annonce.noel #an-milieu { margin-top: 26px; }
+  #annonce.noel #an-ok { background: #1B5E20; border-color: #FFD54F; }
 </style>
 </head>
 <body>
@@ -880,6 +907,8 @@
 <div class="voile" id="fen-lire"><div class="boite lire-boite" id="lire"></div></div>
 <div id="annonce" hidden>
   <div id="an-couleurs" hidden></div>
+  <div id="an-neige" aria-hidden="true"></div>
+  <div id="an-guirlande" aria-hidden="true"></div>
   <button id="an-roue" aria-label="Changer la couleur">⚙️</button>
   <div id="an-milieu">
     <div id="an-ephem"><div class="ep-mois" id="ep-mois"></div><div class="ep-jour" id="ep-jour"></div><div class="ep-nom" id="ep-nom"></div></div>
@@ -2743,7 +2772,9 @@ function majAnnonce() {
   /* pas de coupure entre un nombre et son unité (« 14 h »), ni avant « ! ? : ; » */
   $("an-texte").textContent = String(annonce.texte).replace(/(\d) +(h|min|mn|€|%|ans?|kg|km)(?![\wà-ü])/gi, "$1\u00A0$2")
     .replace(/ ([:;!?»])/g, "\u00A0$1").replace(/« /g, "«\u00A0");
-  appliquerFondAnnonce(lire("marthe_annonce_fond") || "#000000");
+  var noel = annonce.theme === "noel";
+  e.classList.toggle("noel", noel);
+  if (noel) { e.style.background = ""; lancerNeige(); } else { arreterNeige(); appliquerFondAnnonce(lire("marthe_annonce_fond") || "#000000"); }
   /* page d'éphéméride : bande rouge du mois, gros numéro, jour de la semaine */
   var auj = maintenant();
   $("ep-mois").textContent = MOIS[auj.getMonth()].toUpperCase();
@@ -2774,6 +2805,22 @@ function motTropLong(t, largeur) {
   document.body.appendChild(s); var w = s.offsetWidth; document.body.removeChild(s);
   return w > largeur;
 }
+/* ambiance de Noël : flocons qui tombent (éléments décoratifs, sans effet sur les clics) */
+function lancerNeige() {
+  var n = $("an-neige");
+  if (n.childNodes.length) return;
+  for (var i = 0; i < 70; i++) {
+    var f = el("span", "flocon", Math.random() < 0.5 ? "❄" : "•");
+    var taille = 8 + Math.random() * 22, duree = 7 + Math.random() * 10;
+    f.style.left = (Math.random() * 100) + "%";
+    f.style.fontSize = taille + "px";
+    f.style.opacity = (0.5 + Math.random() * 0.5).toFixed(2);
+    f.style.animationDuration = duree.toFixed(1) + "s, " + (3 + Math.random() * 3).toFixed(1) + "s";
+    f.style.animationDelay = (-Math.random() * duree).toFixed(1) + "s, 0s";
+    n.appendChild(f);
+  }
+}
+function arreterNeige() { $("an-neige").innerHTML = ""; }
 $("b-relire").addEventListener("click", function () { annonceForcee = true; majAnnonce(); });
 $("an-ok").addEventListener("click", function () {
   annonceForcee = false;
@@ -2811,13 +2858,16 @@ function ouvrirReglagesAnnonce() {
   f.appendChild(el("p", "an-etat", etat));
   var t = el("textarea", "md-texte"); t.value = annonce && annonce.texte ? annonce.texte : ""; t.placeholder = "Votre message";
   f.appendChild(t);
+  var bNoel = el("button", "b-noel" + (annonce && annonce.theme === "noel" ? " actif" : ""), "🎄 NOËL");
+  bNoel.addEventListener("click", function () { bNoel.classList.toggle("actif"); });
+  f.appendChild(bNoel);
   var act = el("div", "actions");
   var bOk = el("button", "b-ok", "Publier"), bRet = el("button", "b-annuler", "Retirer le message"), bAnn = el("button", "b-annuler", "Fermer");
   act.appendChild(bOk); act.appendChild(bRet); act.appendChild(bAnn); f.appendChild(act);
   bAnn.addEventListener("click", fermerTout);
   function envoyer(texte) {
     bOk.disabled = bRet.disabled = true;
-    appelScript({ action: "annonce", code: codeSaisi, texte: texte }).then(function () {
+    appelScript({ action: "annonce", code: codeSaisi, texte: texte, theme: bNoel.classList.contains("actif") ? "noel" : "" }).then(function () {
       statut(texte ? "Message publié" : "Message retiré", "ok"); fermerTout(); charger();
     }, function (e) {
       bOk.disabled = bRet.disabled = false;
