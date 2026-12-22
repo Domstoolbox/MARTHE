@@ -782,6 +782,26 @@
   .m-medoc { white-space: pre-line; display: block; font-size: clamp(12px, 1.3vw, 17px); font-weight: 700; color: #5E584C; letter-spacing: 0.02em; margin-top: 2px; }
   .md-label { display: block; font-size: 18px; font-weight: 900; margin: 14px 0 4px; }
   #liste-form .md-med { width: 100%; min-height: 70px !important; font-size: 19px; padding: 10px 12px; border: 2px solid #CFC8BB; border-radius: 12px; resize: vertical; }
+  /* message d'accueil plein écran */
+  #annonce { position: fixed; inset: 0; z-index: 100; background: #000; color: #FFF; display: flex; flex-direction: column;
+    padding: max(56px, env(safe-area-inset-top)) max(4vw, env(safe-area-inset-right)) max(3vh, env(safe-area-inset-bottom)) max(4vw, env(safe-area-inset-left)); }
+  #annonce[hidden] { display: none; }
+  #an-zone { flex: 1 1 auto; min-height: 0; display: flex; align-items: center; justify-content: center; overflow: hidden; margin-bottom: 2vh; }
+  #an-texte { font-weight: 800; line-height: 1.2; text-align: center; white-space: pre-line; text-wrap: balance;
+    overflow-wrap: normal; word-break: normal; hyphens: manual; max-width: 100%; }
+  #an-roue { position: absolute; top: max(10px, env(safe-area-inset-top)); right: max(12px, env(safe-area-inset-right)); font-size: 26px; opacity: 0.6; background: none; }
+  #an-couleurs { position: absolute; top: max(52px, calc(env(safe-area-inset-top) + 42px)); right: max(12px, env(safe-area-inset-right)); display: flex; gap: 8px;
+    background: rgba(255,255,255,0.15); padding: 8px; border-radius: 14px; z-index: 2; }
+  #an-couleurs[hidden] { display: none; }
+  #an-couleurs button { width: 40px; height: 40px; border-radius: 50%; border: 3px solid #FFF; }
+  #an-bas { flex: none; display: flex; justify-content: flex-end; align-items: center; gap: 8px; }
+  #an-ok { flex: none; background: #2E7D32; color: #FFF; font-size: clamp(24px, 3.2vw, 40px); font-weight: 900;
+    border-radius: 18px; padding: 0.4em 1.3em; border: 3px solid #FFF; }
+  #an-aide { display: flex; align-items: center; gap: 6px; pointer-events: none; }
+  #an-aide .r-bulle { background: #FFF8E1; color: #000; border: 5px solid #FF8F00; border-radius: 22px; padding: 10px 16px; font-weight: 800;
+    font-size: clamp(16px, 1.8vw, 22px); text-align: center; max-width: 300px; animation: clignote 1.2s ease-in-out infinite; }
+  #an-aide .r-main { font-size: 52px; line-height: 1; animation: pointe-d 1s ease-in-out infinite, clignote 1.2s ease-in-out infinite; }
+  .an-etat { font-weight: 800; font-size: 17px; }
 </style>
 </head>
 <body>
@@ -809,6 +829,7 @@
   <button id="b-tels">Téléphones</button>
   <button id="b-reglvisio">Visio</button>
   <button id="b-reglmails">Mails</button>
+  <button id="b-annonce">Message d'accueil</button>
   <button id="b-medocs">Médicaments</button>
   <button id="b-motdom">Message de DOM</button>
   <button id="b-mainrdv">Main RDV : oui</button>
@@ -835,6 +856,12 @@
 <div class="voile" id="fen-tel"><div class="boite tel-boite" id="tel"></div></div>
 <div class="voile" id="fen-mails"><div class="boite mails-boite" id="mails"></div></div>
 <div class="voile" id="fen-lire"><div class="boite lire-boite" id="lire"></div></div>
+<div id="annonce" hidden>
+  <button id="an-roue" aria-label="Changer la couleur">⚙️</button>
+  <div id="an-couleurs" hidden></div>
+  <div id="an-zone"><div id="an-texte"></div></div>
+  <div id="an-bas"><div id="an-aide"><div class="r-bulle">Clique ici si tu as lu ce message</div><div class="r-main">👉</div></div><button id="an-ok">OK !</button></div>
+</div>
 <div class="voile" id="fen-chat"><div class="boite chat-boite" id="chat"></div></div>
 <div class="voile" id="fen-histo"><div class="boite formulaire histo-boite" id="histo"></div></div>
 <div class="voile" id="fen-liste"><div class="boite formulaire" id="liste-form"></div></div>
@@ -1278,6 +1305,7 @@ function recevoirEtat(j) {
   if ("envoiMail" in j) { droitMail = !!j.envoiMail; stocker("marthe_droit_mail", droitMail ? "oui" : "non"); majDroitMail(); }
   if ("presence" in j) majPresence(j.presence);
   if (j.chat) recevoirInfoChat(j.chat);
+  if ("annonce" in j) recevoirAnnonce(j.annonce);
   if (j.medicaments) {
     MEDICAMENTS = j.medicaments; stocker("marthe_medicaments", JSON.stringify(MEDICAMENTS)); majSansMedicament();
     if ($("fen-jour").classList.contains("ouverte") && vueMemo && vueMemo.nom === "jour") ouvrirJour(vueMemo.arg);
@@ -1530,9 +1558,9 @@ function restaurerSession() {
     mail: function () { var m = mails.filter(function (x) { return a && x.id === a.id; })[0] || a; if (m) ouvrirMail(m); },
     contacts: ouvrirReglagesContacts, types: ouvrirReglagesTypes, telsReglages: ouvrirReglagesTelephones,
     visio: ouvrirReglagesVisio, reglMails: ouvrirReglagesMails, appareils: ouvrirAppareils,
-    historique: function () { if (a) ouvrirHistorique(a); }, chat: function () { ouvrirChat(); }, envoyes: function () { ouvrirEnvoyes(); }, motdom: function () { ouvrirMotDom(); }, medocs: function () { ouvrirReglagesMedocs(); }
+    historique: function () { if (a) ouvrirHistorique(a); }, chat: function () { ouvrirChat(); }, envoyes: function () { ouvrirEnvoyes(); }, motdom: function () { ouvrirMotDom(); }, medocs: function () { ouvrirReglagesMedocs(); }, annonceReglage: function () { ouvrirReglagesAnnonce(); }
   };
-  var reglage = /^(contacts|types|telsReglages|visio|reglMails|appareils|historique|envoyes|motdom|medocs)$/.test(v.nom);
+  var reglage = /^(contacts|types|telsReglages|visio|reglMails|appareils|historique|envoyes|motdom|medocs|annonceReglage)$/.test(v.nom);
   if (actions[v.nom] && (!reglage || edition)) { try { actions[v.nom](); } catch (e) {} }
 }
 
@@ -1577,11 +1605,11 @@ $("roue").addEventListener("click", ouvrirCode);
 
 function deverrouiller() {
   edition = true; document.body.classList.add("edition");
-  afficher(); relancer(); charger();
+  afficher(); relancer(); charger(); majAnnonce();
 }
 function verrouiller() {
   edition = false; codeSaisi = ""; document.body.classList.remove("edition");
-  fermerTout(); afficher();
+  fermerTout(); afficher(); majAnnonce();
 }
 $("b-verrou").addEventListener("click", verrouiller);
 
@@ -2664,6 +2692,105 @@ function ouvrirReglagesMedocs() {
 }
 $("b-medocs").addEventListener("click", ouvrirReglagesMedocs);
 
+/* ===================== Message d'accueil =====================
+   Écran plein (fond noir par défaut, texte blanc le plus grand possible) affiché AVANT l'agenda,
+   jusqu'à ce que Marthe touche « OK ! ». Un nouveau message de Dom le fait revenir. */
+var annonce = null;
+try { annonce = JSON.parse(lire("marthe_annonce") || "null"); } catch (e) {}
+var FONDS_ANNONCE = ["#000000", "#0D3B66", "#1B5E20", "#4A148C", "#7B1F1F", "#37474F"];
+function annonceAMontrer() {
+  if (!annonce || !annonce.texte || annonce.lu) return false;
+  return lire("marthe_annonce_ok") !== annonce.id;   /* déjà validée sur cet appareil */
+}
+function recevoirAnnonce(a) {
+  annonce = a; stocker("marthe_annonce", a ? JSON.stringify(a) : null);
+  majAnnonce();
+}
+function majAnnonce() {
+  var e = $("annonce");
+  if (!annonceAMontrer() || edition) { e.hidden = true; return; }
+  var neuf = e.hidden || $("an-texte").textContent !== annonce.texte;
+  $("an-texte").textContent = annonce.texte;
+  e.style.background = lire("marthe_annonce_fond") || "#000000";
+  e.hidden = false;
+  if (neuf) ajusterAnnonce();
+}
+/* le texte prend la plus grande taille qui tient dans l'écran, sans couper les mots */
+function ajusterAnnonce() {
+  var z = $("an-zone"), t = $("an-texte");
+  var bas = 8, haut = 400;
+  while (haut - bas > 1) {
+    var m = Math.floor((bas + haut) / 2);
+    t.style.fontSize = m + "px";
+    var tropLarge = Array.prototype.some.call([t], function (x) { return x.scrollWidth > z.clientWidth; });
+    if (t.scrollHeight > z.clientHeight || tropLarge || motTropLong(t, z.clientWidth)) haut = m; else bas = m;
+  }
+  t.style.fontSize = bas + "px";
+}
+/* un mot plus large que l'écran serait coupé : on mesure le plus long */
+function motTropLong(t, largeur) {
+  var mots = t.textContent.split(/\s+/), plus = "";
+  mots.forEach(function (m) { if (m.length > plus.length) plus = m; });
+  if (!plus) return false;
+  var s = document.createElement("span"); s.textContent = plus;
+  s.style.cssText = "position:absolute;visibility:hidden;white-space:nowrap;font-weight:800;font-size:" + t.style.fontSize;
+  document.body.appendChild(s); var w = s.offsetWidth; document.body.removeChild(s);
+  return w > largeur;
+}
+$("an-ok").addEventListener("click", function () {
+  if (!annonce) return;
+  stocker("marthe_annonce_ok", annonce.id);
+  $("annonce").hidden = true;
+  /* seulement depuis l'appareil de Marthe : le message est « lu » pour tout le monde */
+  if (chat.estMarthe) appelScript({ action: "annonceLue", id: annonce.id }).catch(function () {
+    mettreEnAttente({ action: "annonceLue", id: annonce.id });
+  });
+  majRappel();
+});
+$("an-roue").addEventListener("click", function () {
+  var c = $("an-couleurs");
+  if (!c.hidden) { c.hidden = true; return; }
+  c.innerHTML = "";
+  FONDS_ANNONCE.forEach(function (coul) {
+    var b = el("button"); b.style.background = coul;
+    b.addEventListener("click", function () {
+      stocker("marthe_annonce_fond", coul); $("annonce").style.background = coul; c.hidden = true;
+    });
+    c.appendChild(b);
+  });
+  c.hidden = false;
+});
+window.addEventListener("resize", function () { if (!$("annonce").hidden) ajusterAnnonce(); });
+
+/* réglage (mode modification) : écrire, remplacer ou retirer le message d'accueil */
+function ouvrirReglagesAnnonce() {
+  memoVue("annonceReglage");
+  var f = $("liste-form"); f.innerHTML = "";
+  f.appendChild(el("h2", null, "Message d'accueil"));
+  f.appendChild(el("div", "aide", "Affiché en plein écran à l'ouverture de l'agenda, avant tout le reste, jusqu'à ce que Marthe touche « OK ! ». Publier un nouveau message le fait réapparaître."));
+  var etat = annonce && annonce.texte ? (annonce.lu ? "Lu par Marthe" + (annonce.luLe ? " le " + dateHeureFr(annonce.luLe) : "") + "." : "Pas encore lu par Marthe.") : "Aucun message en ce moment.";
+  f.appendChild(el("p", "an-etat", etat));
+  var t = el("textarea", "md-texte"); t.value = annonce && annonce.texte ? annonce.texte : ""; t.placeholder = "Votre message";
+  f.appendChild(t);
+  var act = el("div", "actions");
+  var bOk = el("button", "b-ok", "Publier"), bRet = el("button", "b-annuler", "Retirer le message"), bAnn = el("button", "b-annuler", "Fermer");
+  act.appendChild(bOk); act.appendChild(bRet); act.appendChild(bAnn); f.appendChild(act);
+  bAnn.addEventListener("click", fermerTout);
+  function envoyer(texte) {
+    bOk.disabled = bRet.disabled = true;
+    appelScript({ action: "annonce", code: codeSaisi, texte: texte }).then(function () {
+      statut(texte ? "Message publié" : "Message retiré", "ok"); fermerTout(); charger();
+    }, function (e) {
+      bOk.disabled = bRet.disabled = false;
+      statut("Pas enregistré : " + messageErreur(e) + (e.message === "action inconnue" ? " — le script n'est pas à jour" : ""), "err", 7000);
+    });
+  }
+  bOk.addEventListener("click", function () { if (!t.value.trim()) { t.focus(); return; } envoyer(t.value.trim()); });
+  bRet.addEventListener("click", function () { envoyer(""); });
+  if (!$("fen-liste").classList.contains("ouverte")) { fermerTout(); $("fen-liste").classList.add("ouverte"); }
+}
+$("b-annonce").addEventListener("click", ouvrirReglagesAnnonce);
+
 /* Grande fenêtre : toutes les connexions d'un appareil, de la plus récente à la plus ancienne, groupées par jour */
 function ouvrirHistorique(a) {
   memoVue("historique", a);
@@ -2864,6 +2991,7 @@ majBoutonMails();
 majDroitMail();
 majBoutonMainRdv();
 afficher();
+majAnnonce();
 charger();
 restaurerSession();
 /* la page elle-même est gardée dans l'iPad : l'agenda s'ouvre même sans internet */
