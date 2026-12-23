@@ -900,6 +900,9 @@
   body.mode-tel.agenda-ouvert header { padding-right: 110px; }
   #b-tel .lib-tel { display: none; }
   body.mode-tel #b-tel .lib-tel { display: inline; } body.mode-tel #b-tel .lib-ipad { display: none; }
+  /* iPad : tout tient dans la partie VISIBLE de l'écran (sous les onglets et la barre d'adresse), sans faire défiler */
+  html.cale, html.cale body { height: var(--hv) !important; min-height: 0 !important; overflow: hidden !important; overscroll-behavior: none; }
+  html.cale .voile, html.cale .plein-ecran, html.cale #annonce { bottom: auto; height: var(--hv); }
   /* SMS de Marthe (⚙️) : conversations à gauche, messages à droite */
   .plein-ecran.sx { background: #F4F1EA; display: flex; flex-direction: column; align-items: stretch; justify-content: flex-start; color: #1A1A1A; font-size: 16px; }
   .sx-haut { display: flex; align-items: baseline; gap: 14px; padding: 14px 130px 10px 18px; flex: none; }
@@ -948,6 +951,53 @@
   .fa-oui { background: #C62828; }
   .fa-non { background: #E2DCCF; color: #1A1A1A; }
 </style>
+<script>
+/* iPad : Chrome et Safari annoncent parfois une page plus haute que la partie visible (onglets + barre d'adresse),
+   et il fallait faire défiler un peu. On mesure la hauteur réellement visible et la page s'y tient. */
+(function () {
+  var h = document.documentElement, vv = window.visualViewport, derniere = 0, cle = "", correction = 0, saisie = 0, doigt = false, minuterie;
+  var sonde = document.createElement("div");
+  sonde.style.cssText = "position:absolute;top:0;left:0;width:0;height:100vh;height:100dvh;visibility:hidden;pointer-events:none";
+  function telephone() { return window.matchMedia("(max-width: 600px), (max-height: 500px)").matches; }
+  function enSaisie() { var a = document.activeElement; return !!a && /^(INPUT|TEXTAREA|SELECT)$/.test(a.tagName); }
+  function caler() {
+    if (enSaisie()) return;   /* clavier ouvert : on ne touche à rien */
+    if (telephone()) { h.classList.remove("cale"); derniere = 0; return; }
+    var k = window.innerWidth + "x" + window.innerHeight;
+    if (k !== cle) { cle = k; correction = 0; }
+    var v = window.innerHeight;
+    if (!sonde.parentNode) h.appendChild(sonde);
+    if (sonde.offsetHeight > 300) v = Math.min(v, sonde.offsetHeight);
+    if (vv && Math.abs(vv.scale - 1) < 0.02 && vv.height > 300) v = Math.min(v, vv.height);
+    v = Math.floor(v - correction);
+    if (v === derniere) return;
+    derniere = v;
+    h.style.setProperty("--hv", v + "px"); h.classList.add("cale");
+    window.scrollTo(0, 0);
+    window.dispatchEvent(new Event("resize"));   /* les textes se réajustent à la nouvelle hauteur */
+  }
+  /* si la page a quand même pu glisser, la distance donne ce qui dépassait : on la retire */
+  function verifier() {
+    if (doigt || telephone() || enSaisie() || Date.now() - saisie < 1500) return;
+    var y = Math.round(window.scrollY);
+    if (y < 2) return;
+    correction = Math.min(200, Math.max(correction, y));
+    caler(); window.scrollTo(0, 0);
+  }
+  function plusTard() { clearTimeout(minuterie); minuterie = setTimeout(verifier, 350); }
+  window.addEventListener("resize", caler);
+  window.addEventListener("orientationchange", function () { setTimeout(caler, 400); });
+  window.addEventListener("pageshow", caler);
+  window.addEventListener("load", function () { caler(); setTimeout(caler, 600); });
+  if (vv) vv.addEventListener("resize", caler);
+  window.addEventListener("scroll", plusTard);
+  window.addEventListener("touchstart", function () { doigt = true; }, { passive: true });
+  ["touchend", "touchcancel"].forEach(function (n) { window.addEventListener(n, function (e) { doigt = e.touches.length > 0; plusTard(); }, { passive: true }); });
+  document.addEventListener("focusin", function () { if (enSaisie()) saisie = Date.now(); });
+  document.addEventListener("focusout", function () { saisie = Date.now(); setTimeout(caler, 500); });
+  caler();
+})();
+</script>
 </head>
 <body>
 
