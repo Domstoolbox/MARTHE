@@ -900,6 +900,8 @@
   body.mode-tel.agenda-ouvert header { padding-right: 110px; }
   @media (max-width: 600px), (max-height: 500px) { #b-sms { order: -1; } }
   body.mode-tel #b-sms { order: -1; }
+  #signature { display: none; position: fixed; left: 0; right: 0; bottom: 6px; text-align: center; font-size: 11px; color: #9a948a; pointer-events: none; }
+  body.mode-tel:not(.agenda-ouvert) #signature { display: block; }
   /* appel depuis l'annuaire (téléphone) */
   .tel-ligne.appel, .urgence.appel { cursor: pointer; }
   .tel-ligne.appel:active, .urgence.appel:active { transform: scale(0.98); filter: brightness(0.95); }
@@ -3290,5 +3292,6 @@ restaurerSession();
 /* la page elle-même est gardée dans l'iPad : l'agenda s'ouvre même sans internet */
 if ("serviceWorker" in navigator) navigator.serviceWorker.register("sw.js").catch(function () {});
 </script>
+<div id="signature">- By Domstoolbox pour Marthe -</div>
 </body>
 </html>
