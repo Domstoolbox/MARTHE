@@ -900,6 +900,16 @@
   body.mode-tel.agenda-ouvert header { padding-right: 110px; }
   @media (max-width: 600px), (max-height: 500px) { #b-sms { order: -1; } }
   body.mode-tel #b-sms { order: -1; }
+  /* appel depuis l'annuaire (téléphone) */
+  .tel-ligne.appel, .urgence.appel { cursor: pointer; }
+  .tel-ligne.appel:active, .urgence.appel:active { transform: scale(0.98); filter: brightness(0.95); }
+  .fa-voile { position: absolute; inset: 0; z-index: 20; background: rgba(255,255,255,0.95); display: flex; align-items: center; justify-content: center; padding: 4vw; }
+  .fa-boite { width: 100%; max-width: 520px; display: flex; flex-direction: column; gap: 14px; text-align: center; }
+  .fa-q { font-size: 26px; font-weight: 900; line-height: 1.25; text-wrap: balance; margin-bottom: 8px; }
+  .fa-bouton { font-size: 24px; font-weight: 900; padding: 18px 12px; border-radius: 18px; color: #FFF; background: #2E7D32; white-space: pre; }
+  .fa-num { background: #1565C0; }
+  .fa-oui { background: #C62828; }
+  .fa-non { background: #E2DCCF; color: #1A1A1A; }
 </style>
 </head>
 <body>
@@ -2196,6 +2206,26 @@ function ajusterAnnuaire(b) {
   ajuster(); setTimeout(ajuster, 150);
   if (document.fonts && document.fonts.ready) document.fonts.ready.then(ajuster);
 }
+/* appel : l'application Téléphone s'ouvre avec le numéro composé (il reste à appuyer sur le bouton vert) */
+function composer(n) { window.location.href = "tel:" + String(n).replace(/[^\d+]/g, ""); }
+function fenetreAppel(boite, question, choix) {
+  var v = el("div", "fa-voile"), c = el("div", "fa-boite");
+  c.appendChild(el("div", "fa-q", question));
+  choix.forEach(function (x) {
+    var bt = el("button", "fa-bouton " + (x.classe || ""), x.texte);
+    bt.addEventListener("click", function () { v.parentNode.removeChild(v); x.action(); });
+    c.appendChild(bt);
+  });
+  var non = el("button", "fa-bouton fa-non", "NON, ANNULER");
+  non.addEventListener("click", function () { v.parentNode.removeChild(v); });
+  c.appendChild(non); v.appendChild(c); boite.appendChild(v);
+}
+function choisirNumero(boite, t) {
+  fenetreAppel(boite, "Quel numéro de " + t.nom + " veux-tu appeler ?", t.nums.map(function (n) {
+    var portable = /^(\+33|0033|0)[67]/.test(String(n).replace(/[^\d+]/g, ""));
+    return { texte: numeroFr(n) + (portable ? "  (portable)" : "  (fixe)"), classe: "fa-num", action: function () { composer(n); } };
+  }));
+}
 function ouvrirTelephones() {
   memoVue("tel");
   var b = $("tel"); b.innerHTML = "";
@@ -2217,6 +2247,13 @@ function ouvrirTelephones() {
     var nb = el("span", "t-nums");
     t.nums.forEach(function (n) { nb.appendChild(el("span", "t-num", numeroFr(n))); });
     l.appendChild(nb);
+    /* sur téléphone : toucher la personne pour l'appeler (2 numéros : on demande lequel) */
+    if (EST_TELEPHONE && t.nums.length) {
+      l.classList.add("appel");
+      l.addEventListener("click", function () {
+        if (t.nums.length === 1) composer(t.nums[0]); else choisirNumero(b, t);
+      });
+    }
     grille.appendChild(l);
   });
   b.appendChild(el("div", "sep", "En cas d'urgence"));
@@ -2224,6 +2261,14 @@ function ouvrirTelephones() {
   URGENCES.forEach(function (u) {
     var l = el("div", "urgence");
     l.appendChild(el("span", "u-nom", u[0])); l.appendChild(el("span", "u-num", u[1]));
+    if (EST_TELEPHONE) {   /* urgence : on demande confirmation en grand */
+      l.classList.add("appel");
+      l.addEventListener("click", function () {
+        var nom = u[0].replace(/^\S+\s/, "");
+        fenetreAppel(b, "Es-tu sûre de vouloir appeler " + (nom === "URGENCES" ? "les URGENCES" : nom === "POMPIERS" ? "les POMPIERS" : "le " + nom) + " (" + u[1] + ") ?",
+          [{ texte: "OUI, APPELER", classe: "fa-oui", action: function () { composer(u[1]); } }]);
+      });
+    }
     ug.appendChild(l);
   });
   b.appendChild(ug);
