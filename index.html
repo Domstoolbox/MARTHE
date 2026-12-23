@@ -885,6 +885,9 @@
   @keyframes pendule { from { transform: rotate(-12deg); } to { transform: rotate(12deg); } }
   .a-traineau { animation: traineau 9s linear infinite; }
   @keyframes traineau { from { transform: translate(-260px, 40px); } to { transform: translate(260px, -30px); } }
+  #b-sms { background: #2E7D32 !important; box-shadow: 0 4px 12px rgba(46,125,50,0.35); }
+  #b-sms[hidden] { display: none !important; }
+  #message.pm-fini .envoye.sms-fin { color: #1A1A1A; font-size: clamp(24px, 4.5vw, 48px); text-wrap: balance; }
 </style>
 </head>
 <body>
@@ -895,6 +898,7 @@
     <button id="b-message" class="b-carre"><span>ENVOYER<br>UN MAIL</span></button>
     <button id="b-mails" class="b-carre" hidden><span>LIRE<br>MES MAILS</span><span id="pastille" class="pastille" hidden></span></button>
     <button id="b-tel" class="b-carre"><span>ANNUAIRE<br>TÉLÉPHONIQUE</span></button>
+    <button id="b-sms" class="b-carre" hidden><span>ENVOYER<br>UN SMS</span></button>
     <button id="b-relire" class="b-carre" hidden><span>AFFICHER LE<br>MESSAGE DU JOUR</span></button>
     <a id="b-visio" class="b-carre" target="_blank" rel="noopener" hidden><span id="visio-nom">APPELER</span></a>
   </div>
@@ -1404,7 +1408,7 @@ function recevoirEtat(j) {
   }
   if ("mainRdv" in j) { stocker("marthe_main_rdv", j.mainRdv ? "oui" : "non"); majBoutonMainRdv(); }
   if (j.journees) { journees = j.journees; appliquerAttente(); stocker("marthe_journees", JSON.stringify(journees)); }
-  if (j.telephones) { telephones = j.telephones; stocker("marthe_tels", JSON.stringify(telephones)); }
+  if (j.telephones) { telephones = j.telephones; stocker("marthe_tels", JSON.stringify(telephones)); majBoutonSms(); }
   if ("visio" in j) { visio = j.visio; stocker("marthe_visio", JSON.stringify(visio)); majVisio(); }
   if (j.rendezVous) recevoir(j.rendezVous); else afficher();
 }
@@ -1650,7 +1654,7 @@ function restaurerSession() {
     mail: function () { var m = mails.filter(function (x) { return a && x.id === a.id; })[0] || a; if (m) ouvrirMail(m); },
     contacts: ouvrirReglagesContacts, types: ouvrirReglagesTypes, telsReglages: ouvrirReglagesTelephones,
     visio: ouvrirReglagesVisio, reglMails: ouvrirReglagesMails, appareils: ouvrirAppareils,
-    historique: function () { if (a) ouvrirHistorique(a); }, chat: function () { ouvrirChat(); }, envoyes: function () { ouvrirEnvoyes(); }, motdom: function () { ouvrirMotDom(); }, medocs: function () { ouvrirReglagesMedocs(); }, annonceReglage: function () { ouvrirReglagesAnnonce(); }
+    historique: function () { if (a) ouvrirHistorique(a); }, tuilesSms: function () { ouvrirTuiles(true); }, chat: function () { ouvrirChat(); }, envoyes: function () { ouvrirEnvoyes(); }, motdom: function () { ouvrirMotDom(); }, medocs: function () { ouvrirReglagesMedocs(); }, annonceReglage: function () { ouvrirReglagesAnnonce(); }
   };
   var reglage = /^(contacts|types|telsReglages|visio|reglMails|appareils|historique|envoyes|motdom|medocs|annonceReglage)$/.test(v.nom);
   if (actions[v.nom] && (!reglage || edition)) { try { actions[v.nom](); } catch (e) {} }
@@ -1807,13 +1811,29 @@ function ouvrirForm(r, dateNeuve) {
 }
 
 /* ===================== Envoyer un mail : choix de la personne ===================== */
-function ouvrirTuiles() {
-  memoVue("tuiles");
+/* SMS : seulement sur un téléphone (Android ou iPhone), avec les portables de l'annuaire */
+var EST_TELEPHONE = /Android.*Mobile|iPhone/i.test(navigator.userAgent);
+function personnesSms() {
+  var vues = {}, res = [];
+  telephones.forEach(function (t) {
+    var nom = String(t.nom || "").trim().toUpperCase(); if (!nom || vues[nom]) return;
+    var portable = String(t.numero || "").split(/\s*[\/|]\s*/).map(function (n) { return n.replace(/[^\d+]/g, ""); })
+      .filter(function (n) { return /^(0[67]\d{8}|\+33[67]\d{8}|0033[67]\d{8})$/.test(n); })[0];
+    if (!portable) return;   /* un fixe ne reçoit pas les SMS */
+    vues[nom] = true;
+    res.push({ id: "sms_" + nom, prenom: nom, couleur: t.couleur || "#0D3B66", tel: portable });
+  });
+  return res;
+}
+function majBoutonSms() { $("b-sms").hidden = !EST_TELEPHONE || !personnesSms().length; }
+function ouvrirTuiles(sms) {
+  memoVue(sms ? "tuilesSms" : "tuiles");
   var t = $("tuiles"); t.innerHTML = "";
-  t.appendChild(el("h2", null, "À qui veux-tu écrire un MAIL ?"));
-  if (!contacts.length) t.appendChild(el("div", "vide", "Aucune personne pour l'instant."));
+  t.appendChild(el("h2", null, sms ? "À qui veux-tu envoyer un SMS ?" : "À qui veux-tu écrire un MAIL ?"));
+  var liste = sms ? personnesSms() : contacts;
+  if (!liste.length) t.appendChild(el("div", "vide", "Aucune personne pour l'instant."));
   var g = el("div", "grille-tuiles");
-  contacts.forEach(function (c) {
+  liste.forEach(function (c) {
     var b = el("button", "tuile", c.prenom.toUpperCase());
     b.style.setProperty("--c", c.couleur || "#0D3B66");
     b.addEventListener("click", function () { fermerTout(); ouvrirMessage(c); });
@@ -1843,7 +1863,7 @@ function ouvrirMessage(c, idReponse) {
   var m = $("message"); m.innerHTML = ""; m.className = "pm";
   /* ligne du haut : « MESSAGE POUR DOM » sur une seule ligne, et Annuler à droite */
   var haut = el("div", "pm-haut");
-  var titre = el("div", "pm-titre"); titre.appendChild(document.createTextNode("MESSAGE POUR "));
+  var titre = el("div", "pm-titre"); titre.appendChild(document.createTextNode(c.tel ? "SMS POUR " : "MESSAGE POUR "));
   var nom = el("span", null, c.prenom.toUpperCase()); nom.style.color = coul; titre.appendChild(nom);
   var bAnn = el("button", "pm-annuler", "Annuler");
   haut.appendChild(titre); haut.appendChild(bAnn); m.appendChild(haut);
@@ -1863,6 +1883,15 @@ function ouvrirMessage(c, idReponse) {
   bEnv.addEventListener("click", function () {
     var texte = zone.value.trim();
     if (!texte) { info.textContent = "Le message est vide."; zone.focus(); return; }
+    if (c.tel) {   /* SMS : l'application Messages s'ouvre avec le numéro et le texte, il reste à appuyer sur sa flèche d'envoi */
+      stocker(cleBrouillon, null); zone.blur();
+      var url = "sms:" + c.tel + (/iPhone/i.test(navigator.userAgent) ? "&" : "?") + "body=" + encodeURIComponent(texte);
+      m.innerHTML = ""; m.className = "pm pm-fini";
+      m.appendChild(el("div", "envoye sms-fin", "Dans l'écran qui s'ouvre, appuie sur la flèche ➤ pour envoyer ton SMS."));
+      m.appendChild(boutonFermer(fermerTout));
+      setTimeout(function () { window.location.href = url; }, 1200);
+      return;
+    }
     bEnv.disabled = true; info.textContent = "";
     bEnv.textContent = ""; bEnv.appendChild(el("span", null, "ENVOI")); bEnv.appendChild(el("span", null, "EN COURS"));
     bEnv.classList.add("envoi");
@@ -1901,12 +1930,12 @@ function ouvrirMessage(c, idReponse) {
     var n = zone.value.length; try { zone.setSelectionRange(n, n); } catch (e) {}   /* curseur à la fin du texte retrouvé */
   }
   curseur(); setTimeout(curseur, 50);
-  montrerMainEnvoyer(m, bEnv);
+  montrerMainEnvoyer(m, bEnv, c.tel ? "Pour envoyer ton SMS À LA FIN, il faudra cliquer là !" : null);
 }
 /* main + bulle pendant 12 s : où cliquer pour envoyer */
-function montrerMainEnvoyer(m, bEnv) {
+function montrerMainEnvoyer(m, bEnv, texte) {
   var r = el("div", "main-envoyer");
-  var main = el("div", "r-main", "👉"), bulle = el("div", "r-bulle", "Pour envoyer ton message À LA FIN, il faudra cliquer là et le bouton deviendra rouge !");
+  var main = el("div", "r-main", "👉"), bulle = el("div", "r-bulle", texte || "Pour envoyer ton message À LA FIN, il faudra cliquer là et le bouton deviendra rouge !");
   r.appendChild(bulle); r.appendChild(main); m.appendChild(r);
   function placer() {
     if (!r.isConnected) return;
@@ -2907,6 +2936,7 @@ function illustrationDuJour() {
   return ILLUS_NOEL[jour % ILLUS_NOEL.length];
 }
 $("b-relire").addEventListener("click", function () { annonceForcee = true; majAnnonce(); });
+$("b-sms").addEventListener("click", function () { ouvrirTuiles(true); });
 $("an-ok").addEventListener("click", function () {
   annonceForcee = false;
   if (!annonce) return;
@@ -3164,6 +3194,7 @@ try { mails = JSON.parse(lire("marthe_mails") || "[]") || []; } catch (e) { mail
 majBoutonMails();
 majDroitMail();
 majBoutonMainRdv();
+majBoutonSms();
 afficher();
 majAnnonce();
 charger();
