@@ -888,6 +888,16 @@
   #b-sms { background: #2E7D32 !important; box-shadow: 0 4px 12px rgba(46,125,50,0.35); }
   #b-sms[hidden] { display: none !important; }
   #message.pm-fini .envoye.sms-fin { color: #1A1A1A; font-size: clamp(24px, 4.5vw, 48px); text-wrap: balance; }
+  /* ===== Téléphone de Marthe : tuiles seules, l'une sous l'autre ===== */
+  #b-agenda { background: #0D3B66 !important; box-shadow: 0 4px 12px rgba(13,59,102,0.35); }
+  #b-agenda[hidden], #b-agenda-fermer[hidden] { display: none !important; }
+  body.mode-tel:not(.agenda-ouvert) nav, body.mode-tel:not(.agenda-ouvert) #semaine { display: none !important; }
+  body.mode-tel:not(.agenda-ouvert) .boutons-haut { display: flex !important; flex-direction: column; align-items: center; gap: 14px; margin-top: 3vh; }
+  body.mode-tel:not(.agenda-ouvert) .boutons-haut .b-carre, body.mode-tel:not(.agenda-ouvert) .boutons-haut #b-message { width: min(88vw, 440px); flex: none !important; min-height: 74px; font-size: 22px !important; border-radius: 20px; }
+  body.mode-tel:not(.agenda-ouvert) .boutons-haut .b-carre br { display: none; }
+  body.mode-tel.agenda-ouvert .boutons-haut { display: none !important; }
+  #b-agenda-fermer { position: fixed; z-index: 30; top: max(10px, env(safe-area-inset-top)); right: max(10px, env(safe-area-inset-right)); font-size: 16px; padding: 10px 14px; }
+  body.mode-tel.agenda-ouvert header { padding-right: 110px; }
 </style>
 </head>
 <body>
@@ -895,11 +905,12 @@
 <header>
   <div class="aujourdhui"><small>Aujourd'hui, nous sommes le </small><span id="dateJour"></span><button id="b-chat" hidden aria-label="Discussion"></button></div>
   <div class="boutons-haut">
-    <button id="b-message" class="b-carre"><span>ENVOYER<br>UN MAIL</span></button>
-    <button id="b-mails" class="b-carre" hidden><span>LIRE<br>MES MAILS</span><span id="pastille" class="pastille" hidden></span></button>
-    <button id="b-tel" class="b-carre"><span>ANNUAIRE<br>TÉLÉPHONIQUE</span></button>
-    <button id="b-sms" class="b-carre" hidden><span>ENVOYER<br>UN SMS</span></button>
-    <button id="b-relire" class="b-carre" hidden><span>AFFICHER LE<br>MESSAGE DU JOUR</span></button>
+    <button id="b-message" class="b-carre"><span>ENVOYER <br>UN MAIL</span></button>
+    <button id="b-mails" class="b-carre" hidden><span>LIRE <br>MES MAILS</span><span id="pastille" class="pastille" hidden></span></button>
+    <button id="b-tel" class="b-carre"><span>ANNUAIRE <br>TÉLÉPHONIQUE</span></button>
+    <button id="b-sms" class="b-carre" hidden><span>ENVOYER <br>UN SMS</span></button>
+    <button id="b-agenda" class="b-carre" hidden><span>AGENDA</span></button>
+    <button id="b-relire" class="b-carre" hidden><span>AFFICHER LE <br>MESSAGE DU JOUR</span></button>
     <a id="b-visio" class="b-carre" target="_blank" rel="noopener" hidden><span id="visio-nom">APPELER</span></a>
   </div>
   <div class="droite">
@@ -933,6 +944,7 @@
 </nav>
 
 <main id="semaine"></main>
+<button id="b-agenda-fermer" class="b-fermer" hidden>FERMER</button>
 <div id="rappel-mails" class="rappel-mail" hidden><div class="r-main">👆</div><div class="r-bulle" id="rappel-mails-texte"></div></div>
 <div id="rappel" hidden><div class="r-main">👆</div><div class="r-bulle" id="rappel-texte"></div></div>
 
@@ -1087,6 +1099,7 @@ function appliquerInfoChat(c) {
   chat.estMarthe = !!c.estMarthe; chat.possible = !!c.possible; chat.avec = c.avec || []; chat.moi = c.moi || chat.moi;
   stocker("marthe_chat_info", JSON.stringify({ estMarthe: chat.estMarthe, possible: chat.possible, moi: chat.moi }));
   $("b-chat").hidden = !chat.possible || chat.estMarthe;
+  if (typeof majModeTel === "function") majModeTel();
 }
 function recevoirInfoChat(c) {
   appliquerInfoChat(c);
@@ -1701,11 +1714,11 @@ $("roue").addEventListener("click", ouvrirCode);
 
 function deverrouiller() {
   edition = true; document.body.classList.add("edition");
-  afficher(); relancer(); charger(); majAnnonce();
+  afficher(); relancer(); charger(); majAnnonce(); majModeTel();
 }
 function verrouiller() {
   edition = false; codeSaisi = ""; document.body.classList.remove("edition");
-  fermerTout(); afficher(); majAnnonce();
+  fermerTout(); afficher(); majAnnonce(); majModeTel();
 }
 $("b-verrou").addEventListener("click", verrouiller);
 
@@ -1813,6 +1826,24 @@ function ouvrirForm(r, dateNeuve) {
 /* ===================== Envoyer un mail : choix de la personne ===================== */
 /* SMS : seulement sur un téléphone (Android ou iPhone), avec les portables de l'annuaire */
 var EST_TELEPHONE = /Android.*Mobile|iPhone/i.test(navigator.userAgent);
+
+/* Téléphone de Marthe (appareil à point rouge) : à l'ouverture, seulement les grandes tuiles l'une sous l'autre ;
+   l'agenda ne s'affiche qu'en touchant la tuile AGENDA (et FERMER y revient) */
+function majModeTel() {
+  var actif = EST_TELEPHONE && chat.estMarthe && !edition;
+  document.body.classList.toggle("mode-tel", actif);
+  $("b-agenda").hidden = !actif;
+  $("b-agenda-fermer").hidden = !(actif && document.body.classList.contains("agenda-ouvert"));
+  if (!actif) document.body.classList.remove("agenda-ouvert");
+}
+function ouvrirAgendaTel() {
+  document.body.classList.add("agenda-ouvert"); majModeTel();
+  window.scrollTo(0, 0); relancer(); setTimeout(majRappel, 50);
+}
+function fermerAgendaTel() {
+  if (!document.body.classList.contains("agenda-ouvert")) return;
+  document.body.classList.remove("agenda-ouvert"); majModeTel(); window.scrollTo(0, 0);
+}
 function personnesSms() {
   var vues = {}, res = [];
   telephones.forEach(function (t) {
@@ -2937,6 +2968,8 @@ function illustrationDuJour() {
 }
 $("b-relire").addEventListener("click", function () { annonceForcee = true; majAnnonce(); });
 $("b-sms").addEventListener("click", function () { ouvrirTuiles(true); });
+$("b-agenda").addEventListener("click", ouvrirAgendaTel);
+$("b-agenda-fermer").addEventListener("click", fermerAgendaTel);
 $("an-ok").addEventListener("click", function () {
   annonceForcee = false;
   if (!annonce) return;
@@ -3050,7 +3083,7 @@ function armer() {
     /* la discussion ne se ferme qu'après 20 min sans activité (ni frappe ni message reçu) */
     if (!edition && $("fen-chat").classList.contains("ouverte") && Date.now() - derniereActivite < 20 * 60000) { armer(); return; }
     if (edition) verrouiller();
-    else { fermerTout(); if (decalage !== 0) { decalage = 0; afficher(); } }
+    else { fermerTout(); if (decalage !== 0) { decalage = 0; afficher(); } fermerAgendaTel(); }
   }, Math.max(1000, delai - (Date.now() - derniereActivite)));
 }
 ["touchstart", "click", "keydown"].forEach(function (ev) { document.addEventListener(ev, relancer, { passive: true }); });
@@ -3135,8 +3168,10 @@ function majRappel() {
   var r = $("rappel"), t = texteRappel();
   var tete = document.querySelector(".jour.auj .jour-tete");
   actionRappel = function () { ouvrirJour(cle(maintenant())); };
+  var tuilesSeules = document.body.classList.contains("mode-tel") && !document.body.classList.contains("agenda-ouvert");
+  if (tuilesSeules) tete = $("b-agenda");
   /* plus rien à faire (médicaments pris, mails lus) : on montre le prochain rendez-vous, une fois par jour */
-  if (!t && mainRdvActive() && !mails.some(function (m) { return m.nonLu; }) && lire("marthe_rdv_vu") !== cle(maintenant())) {
+  if (!t && !tuilesSeules && mainRdvActive() && !mails.some(function (m) { return m.nonLu; }) && lire("marthe_rdv_vu") !== cle(maintenant())) {
     var rp = prochainRdv(), carteRdv = rp && rp.id ? document.querySelector('.rdv[data-id="' + rp.id + '"]') : null;
     if (carteRdv) {
       t = "Clique sur le rendez\u2011vous pour avoir le détail"; tete = carteRdv;
@@ -3195,6 +3230,7 @@ majBoutonMails();
 majDroitMail();
 majBoutonMainRdv();
 majBoutonSms();
+majModeTel();
 afficher();
 majAnnonce();
 charger();
