@@ -3165,7 +3165,9 @@ $("b-mainrdv").addEventListener("click", function () {
     .catch(function (e) { statut("Pas enregistré : " + messageErreur(e), "err", 6000); });
 });
 function majRappel() {
-  var r = $("rappel"), t = texteRappel();
+  var r = $("rappel");
+  if (EST_TELEPHONE) { r.hidden = true; return; }   /* sur téléphone : pas de main pour les médicaments ni les rendez-vous */
+  var t = texteRappel();
   var tete = document.querySelector(".jour.auj .jour-tete");
   actionRappel = function () { ouvrirJour(cle(maintenant())); };
   var tuilesSeules = document.body.classList.contains("mode-tel") && !document.body.classList.contains("agenda-ouvert");
