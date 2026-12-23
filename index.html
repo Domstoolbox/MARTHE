@@ -2216,9 +2216,9 @@ function fenetreAppel(boite, question, choix) {
     bt.addEventListener("click", function () { v.parentNode.removeChild(v); x.action(); });
     c.appendChild(bt);
   });
-  var non = el("button", "fa-bouton fa-non", "NON, ANNULER");
-  non.addEventListener("click", function () { v.parentNode.removeChild(v); });
-  c.appendChild(non); v.appendChild(c); boite.appendChild(v);
+  v.appendChild(c);
+  v.appendChild(boutonFermer(function () { v.parentNode.removeChild(v); }));   /* même FERMER que partout */
+  boite.appendChild(v);
 }
 function choisirNumero(boite, t) {
   fenetreAppel(boite, "Quel numéro de " + t.nom + " veux-tu appeler ?", t.nums.map(function (n) {
