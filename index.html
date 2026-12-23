@@ -907,7 +907,8 @@
   .fa-boite { width: 100%; max-width: 520px; display: flex; flex-direction: column; gap: 14px; text-align: center; }
   .fa-q { font-size: 26px; font-weight: 900; line-height: 1.25; text-wrap: balance; margin-bottom: 8px; }
   .fa-bouton { font-size: 24px; font-weight: 900; padding: 18px 12px; border-radius: 18px; color: #FFF; background: #2E7D32; white-space: pre; }
-  .fa-num { background: #1565C0; }
+  .fa-port { background: #1565C0; } .fa-fixe { background: #6D4C41; }
+  .tel-ligne .t-num.n-port { color: #1565C0; } .tel-ligne .t-num.n-fixe { color: #6D4C41; }
   .fa-oui { background: #C62828; }
   .fa-non { background: #E2DCCF; color: #1A1A1A; }
 </style>
@@ -2207,6 +2208,8 @@ function ajusterAnnuaire(b) {
   if (document.fonts && document.fonts.ready) document.fonts.ready.then(ajuster);
 }
 /* appel : l'application Téléphone s'ouvre avec le numéro composé (il reste à appuyer sur le bouton vert) */
+/* code couleur fixe partout : portable = bleu, fixe = marron */
+function estPortable(n) { return /^(\+33|0033|0)[67]/.test(String(n).replace(/[^\d+]/g, "")); }
 function composer(n) { window.location.href = "tel:" + String(n).replace(/[^\d+]/g, ""); }
 function fenetreAppel(boite, question, choix) {
   var v = el("div", "fa-voile"), c = el("div", "fa-boite");
@@ -2222,8 +2225,8 @@ function fenetreAppel(boite, question, choix) {
 }
 function choisirNumero(boite, t) {
   fenetreAppel(boite, "Quel numéro de " + t.nom + " veux-tu appeler ?", t.nums.map(function (n) {
-    var portable = /^(\+33|0033|0)[67]/.test(String(n).replace(/[^\d+]/g, ""));
-    return { texte: numeroFr(n) + (portable ? "  (portable)" : "  (fixe)"), classe: "fa-num", action: function () { composer(n); } };
+    var portable = estPortable(n);
+    return { texte: numeroFr(n) + (portable ? "  (portable)" : "  (fixe)"), classe: portable ? "fa-port" : "fa-fixe", action: function () { composer(n); } };
   }));
 }
 function ouvrirTelephones() {
@@ -2245,7 +2248,7 @@ function ouvrirTelephones() {
     var l = el("div", "tel-ligne"); l.style.setProperty("--c", t.couleur);
     var tn = el("span", "t-nom"); tn.textContent = t.nom.replace(/-/g, "\u2011"); l.appendChild(tn);   /* coupure entre les mots seulement, jamais au trait d'union */
     var nb = el("span", "t-nums");
-    t.nums.forEach(function (n) { nb.appendChild(el("span", "t-num", numeroFr(n))); });
+    t.nums.forEach(function (n) { nb.appendChild(el("span", "t-num " + (estPortable(n) ? "n-port" : "n-fixe"), numeroFr(n))); });
     l.appendChild(nb);
     /* sur téléphone : toucher la personne pour l'appeler (2 numéros : on demande lequel) */
     if (EST_TELEPHONE && t.nums.length) {
