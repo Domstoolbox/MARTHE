@@ -900,6 +900,8 @@
   body.mode-tel.agenda-ouvert header { padding-right: 110px; }
   @media (max-width: 600px), (max-height: 500px) { #b-sms { order: -1; } }
   body.mode-tel #b-sms { order: -1; }
+  #b-tel .lib-tel { display: none; }
+  body.mode-tel #b-tel .lib-tel { display: inline; } body.mode-tel #b-tel .lib-ipad { display: none; }
   #signature { display: none; position: fixed; left: 0; right: 0; bottom: 6px; text-align: center; font-size: 11px; color: #9a948a; pointer-events: none; }
   body.mode-tel:not(.agenda-ouvert) #signature { display: block; }
   /* appel depuis l'annuaire (téléphone) */
@@ -922,7 +924,7 @@
   <div class="boutons-haut">
     <button id="b-message" class="b-carre"><span>ENVOYER <br>UN MAIL</span></button>
     <button id="b-mails" class="b-carre" hidden><span>LIRE <br>MES MAILS</span><span id="pastille" class="pastille" hidden></span></button>
-    <button id="b-tel" class="b-carre"><span>ANNUAIRE <br>TÉLÉPHONIQUE</span></button>
+    <button id="b-tel" class="b-carre"><span class="lib-ipad">ANNUAIRE <br>TÉLÉPHONIQUE</span><span class="lib-tel">TÉLÉPHONER</span></button>
     <button id="b-sms" class="b-carre" hidden><span>ENVOYER <br>UN SMS</span></button>
     <button id="b-agenda" class="b-carre" hidden><span>AGENDA</span></button>
     <button id="b-relire" class="b-carre" hidden><span>AFFICHER LE <br>MESSAGE DU JOUR</span></button>
