@@ -1716,7 +1716,7 @@ function restaurerSession() {
     mail: function () { var m = mails.filter(function (x) { return a && x.id === a.id; })[0] || a; if (m) ouvrirMail(m); },
     contacts: ouvrirReglagesContacts, types: ouvrirReglagesTypes, telsReglages: ouvrirReglagesTelephones,
     visio: ouvrirReglagesVisio, reglMails: ouvrirReglagesMails, appareils: ouvrirAppareils,
-    historique: function () { if (a) ouvrirHistorique(a); }, tuilesSms: function () { ouvrirTuiles(true); }, chat: function () { ouvrirChat(); }, envoyes: function () { ouvrirEnvoyes(); }, smsmarthe: function () { ouvrirSmsMarthe(); }, motdom: function () { ouvrirMotDom(); }, medocs: function () { ouvrirReglagesMedocs(); }, annonceReglage: function () { ouvrirReglagesAnnonce(); }
+    historique: function () { if (a) ouvrirHistorique(a); }, tuilesSms: function () { ouvrirTuiles(); }, chat: function () { ouvrirChat(); }, envoyes: function () { ouvrirEnvoyes(); }, smsmarthe: function () { ouvrirSmsMarthe(); }, motdom: function () { ouvrirMotDom(); }, medocs: function () { ouvrirReglagesMedocs(); }, annonceReglage: function () { ouvrirReglagesAnnonce(); }
   };
   var reglage = /^(contacts|types|telsReglages|visio|reglMails|appareils|historique|envoyes|motdom|medocs|annonceReglage)$/.test(v.nom);
   if (actions[v.nom] && (!reglage || edition)) { try { actions[v.nom](); } catch (e) {} }
@@ -1907,7 +1907,8 @@ function personnesSms() {
 }
 function majBoutonSms() {}   /* envoi de SMS retiré */
 
-function ouvrirTuiles(sms) {
+function ouvrirTuiles() {
+  var sms = false;   /* envoi de SMS retiré */
   memoVue(sms ? "tuilesSms" : "tuiles");
   var t = $("tuiles"); t.innerHTML = "";
   t.appendChild(el("h2", null, sms ? "À qui veux-tu envoyer un SMS ?" : "À qui veux-tu écrire un MAIL ?"));
@@ -1935,7 +1936,7 @@ function ajusterTuiles() {
     while (e.scrollWidth > e.clientWidth && taille > 14) { taille -= 1; e.style.fontSize = taille + "px"; }
   }
 }
-$("b-message").addEventListener("click", ouvrirTuiles);
+$("b-message").addEventListener("click", function () { ouvrirTuiles(); });
 
 /* ===================== Envoyer un mail : le message ===================== */
 function ouvrirMessage(c, idReponse) {
