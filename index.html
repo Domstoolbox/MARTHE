@@ -898,6 +898,8 @@
   body.mode-tel.agenda-ouvert .boutons-haut { display: none !important; }
   #b-agenda-fermer { position: fixed; z-index: 30; top: max(10px, env(safe-area-inset-top)); right: max(10px, env(safe-area-inset-right)); font-size: 16px; padding: 10px 14px; }
   body.mode-tel.agenda-ouvert header { padding-right: 110px; }
+  @media (max-width: 600px), (max-height: 500px) { #b-sms { order: -1; } }
+  body.mode-tel #b-sms { order: -1; }
 </style>
 </head>
 <body>
