@@ -362,7 +362,9 @@
     header { flex-wrap: wrap; }
     .boutons-haut { order: 3; flex-basis: 100%; max-width: none; margin-top: 0.8vh; }
     .b-carre, #b-message { max-width: none !important; font-size: 2.3vw !important; }
+    .boutons-haut #b-relire br.l2 { display: none; } .boutons-haut #b-relire br.p3 { display: inline; }   /* AFFICHER / LE MESSAGE / DU JOUR */
   }
+  #b-relire br.p3 { display: none; }
   .ct { display: none; }
 
   /* =====================================================================
@@ -936,6 +938,14 @@
     .sx-fil { display: none; } .sx.fil-ouvert .sx-fil { display: flex; } .sx.fil-ouvert .sx-liste { display: none; }
     .sx-retour { display: block; } .sx-ftete .sx-nb { display: none; } .sx-bulle { max-width: 85%; }
   }
+  #message.sms-pret { position: fixed; top: 0; left: 0; right: 0; bottom: 0; background: #FFF; display: flex; flex-direction: column;
+    align-items: center; justify-content: center; gap: 3vh; padding: 90px 6vw 4vh; box-sizing: border-box; margin: 0; max-width: none; width: auto; height: auto; }
+  .sp-titre { font-size: clamp(26px, 5vw, 56px); font-weight: 900; text-align: center; text-wrap: balance; }
+  .sp-texte { width: 100%; max-width: 700px; max-height: 40vh; overflow-y: auto; background: #FFF; border: 3px solid #2E7D32; border-radius: 18px;
+    padding: 16px 20px; font-size: clamp(20px, 3.5vw, 32px); white-space: pre-wrap; overflow-wrap: anywhere; }
+  .gros-bouton.sp-envoyer { background: #2E7D32; font-weight: 900; }
+  #message.pm-fini .envoye.sms-ipad { text-wrap: balance; }
+  .sms-ipad .sms-tel { display: block; color: #1A1A1A; margin-top: 3vh; font-size: 0.8em; }
   #signature { display: none; position: fixed; left: 0; right: 0; bottom: 6px; text-align: center; font-size: 11px; color: #9a948a; pointer-events: none; }
   body.mode-tel:not(.agenda-ouvert) #signature { display: block; }
   /* appel depuis l'annuaire (téléphone) */
@@ -961,7 +971,7 @@
     <button id="b-tel" class="b-carre"><span class="lib-ipad">ANNUAIRE <br>TÉLÉPHONIQUE</span><span class="lib-tel">TÉLÉPHONER</span></button>
     <button id="b-sms" class="b-carre" hidden><span>ENVOYER <br>UN SMS</span></button>
     <button id="b-agenda" class="b-carre" hidden><span>AGENDA</span></button>
-    <button id="b-relire" class="b-carre" hidden><span>AFFICHER LE <br>MESSAGE DU JOUR</span></button>
+    <button id="b-relire" class="b-carre" hidden><span>AFFICHER <br class="p3">LE <br class="l2">MESSAGE <br class="p3">DU JOUR</span></button>
     <a id="b-visio" class="b-carre" target="_blank" rel="noopener" hidden><span id="visio-nom">APPELER</span></a>
   </div>
   <div class="droite">
@@ -1164,6 +1174,7 @@ function verifierChat() {
   var maxId = chat.messages.reduce(function (m, x) { return Math.max(m, parseFloat(x.id) || 0); }, 0);
   appelScript({ action: "chat", depuis: maxId ? String(maxId) : "", version: chat.dernier || "" }).then(function (j) {
     chatEnCours = false;
+    if (j.smsPrets) recevoirSmsPrets(j.smsPrets);
     if (j.info) appliquerInfoChat(j.info);   /* l'appareil sait toujours s'il est « Marthe », sans recharger l'agenda */
     if (j.info && "ferme" in j.info) {
       if (chat.ferme !== undefined && j.info.ferme !== chat.ferme && chat.estMarthe && $("fen-chat").classList.contains("ouverte")) fermerTout();
@@ -1466,6 +1477,7 @@ function recevoirEtat(j) {
   if ("envoiMail" in j) { droitMail = !!j.envoiMail; stocker("marthe_droit_mail", droitMail ? "oui" : "non"); majDroitMail(); }
   if ("presence" in j) majPresence(j.presence);
   if (j.chat) recevoirInfoChat(j.chat);
+  if (j.smsPrets) recevoirSmsPrets(j.smsPrets);
   if ("annonce" in j) recevoirAnnonce(j.annonce);
   if (j.medicaments) {
     MEDICAMENTS = j.medicaments; stocker("marthe_medicaments", JSON.stringify(MEDICAMENTS)); majSansMedicament();
@@ -1908,7 +1920,51 @@ function personnesSms() {
   });
   return res;
 }
-function majBoutonSms() { $("b-sms").hidden = !EST_TELEPHONE || !personnesSms().length; }
+function majBoutonSms() { $("b-sms").hidden = !personnesSms().length; }   /* iPad : elle tape le SMS, le téléphone l'envoie */
+
+/* ===================== SMS tapés sur l'iPad, envoyés avec le téléphone ===================== */
+var smsPrets = []; try { smsPrets = JSON.parse(lire("marthe_sms_prets") || "[]"); } catch (e) { smsPrets = []; }
+var smsMontres = {};   /* déjà proposés depuis l'ouverture de l'agenda (FERMER : on ne le reproposera pas tout de suite) */
+function chiffresTel(n) { return String(n || "").replace(/[^\d+]/g, "").replace(/^\+33/, "0").replace(/^0033/, "0"); }
+function smsPretPour(tel) { var c = chiffresTel(tel); return smsPrets.filter(function (p) { return chiffresTel(p.num) === c; })[0] || null; }
+function recevoirSmsPrets(l) {
+  smsPrets = l || []; stocker("marthe_sms_prets", JSON.stringify(smsPrets));
+  if (!(EST_TELEPHONE && chat.estMarthe && !edition)) return;   /* seulement sur le téléphone de Marthe */
+  if (document.hidden || document.querySelector(".voile.ouverte, .plein-ecran") || ($("annonce") && !$("annonce").hidden)) return;
+  var p = smsPrets.filter(function (x) { return !smsMontres[x.id]; })[0];
+  if (p) ouvrirSmsPret(p);
+}
+function smsFait(tel) {
+  var p = smsPretPour(tel); if (!p) return;
+  smsPrets = smsPrets.filter(function (x) { return x !== p; }); stocker("marthe_sms_prets", JSON.stringify(smsPrets));
+  var d = { action: "smsFait", id: p.id, num: p.num };
+  appelScript(d).catch(function (e) { if (horsLigne(e)) mettreEnAttente(d); });
+}
+/* ouvre Messages avec le numéro et le texte : il reste à appuyer sur la flèche */
+function lancerSms(m, tel, texte) {
+  var url = "sms:" + tel + (/iPhone/i.test(navigator.userAgent) ? "&" : "?") + "body=" + encodeURIComponent(texte);
+  m.innerHTML = ""; m.className = "pm pm-fini";
+  m.appendChild(el("div", "envoye sms-fin", "Dans l'écran qui s'ouvre, appuie sur la flèche ➤ pour envoyer ton SMS."));
+  m.appendChild(boutonFermer(fermerTout));
+  setTimeout(function () { window.location.href = url; }, 1200);
+}
+function ouvrirSmsPret(p) {
+  smsMontres[p.id] = true;
+  fermerTout(); relancer();
+  var m = $("message"); m.innerHTML = ""; m.className = "pm pm-fini sms-pret";
+  var t = el("div", "sp-titre"); t.appendChild(document.createTextNode(insecable("Ton SMS pour ")));
+  var n = el("span", null, String(p.nom || numeroFr(p.num)).toUpperCase()); t.appendChild(n);
+  t.appendChild(document.createTextNode("\u00A0est prêt"));
+  var per = personnesSms().filter(function (x) { return chiffresTel(x.tel) === chiffresTel(p.num); })[0];
+  n.style.color = per ? per.couleur : "#2E7D32";
+  m.appendChild(t);
+  m.appendChild(el("div", "sp-texte", p.texte));
+  var b = el("button", "gros-bouton sp-envoyer", "ENVOYER LE SMS");
+  b.addEventListener("click", function () { smsFait(p.num); lancerSms(m, p.num, p.texte); });
+  m.appendChild(b);
+  m.appendChild(boutonFermer(fermerTout));
+  $("fen-message").classList.add("ouverte");
+}
 function ouvrirTuiles(sms) {
   memoVue(sms ? "tuilesSms" : "tuiles");
   var t = $("tuiles"); t.innerHTML = "";
@@ -1957,6 +2013,7 @@ function ouvrirMessage(c, idReponse) {
      pour la même personne (fenêtre fermée par erreur, iPad éteint, page rechargée…) */
   var cleBrouillon = "marthe_brouillon_" + (idReponse ? "reponse_" + idReponse : c.id);
   zone.value = lire(cleBrouillon) || "";
+  if (c.tel && !zone.value && smsPretPour(c.tel)) zone.value = smsPretPour(c.tel).texte;   /* SMS tapé sur l'iPad, retrouvé ici */
   zone.addEventListener("input", function () { stocker(cleBrouillon, zone.value ? zone.value : null); });
   var bEnv = el("button", "pm-envoyer", "ENVOYER");
   corps.appendChild(zone); corps.appendChild(bEnv); m.appendChild(corps);
@@ -1966,13 +2023,22 @@ function ouvrirMessage(c, idReponse) {
   bEnv.addEventListener("click", function () {
     var texte = zone.value.trim();
     if (!texte) { info.textContent = "Le message est vide."; zone.focus(); return; }
-    if (c.tel) {   /* SMS : l'application Messages s'ouvre avec le numéro et le texte, il reste à appuyer sur sa flèche d'envoi */
+    if (c.tel && EST_TELEPHONE) {   /* SMS : l'application Messages s'ouvre avec le numéro et le texte, il reste à appuyer sur sa flèche d'envoi */
       stocker(cleBrouillon, null); zone.blur();
-      var url = "sms:" + c.tel + (/iPhone/i.test(navigator.userAgent) ? "&" : "?") + "body=" + encodeURIComponent(texte);
+      smsFait(c.tel);
+      lancerSms(m, c.tel, texte);
+      return;
+    }
+    if (c.tel) {   /* iPad : le SMS attend sur le téléphone de Marthe */
+      stocker(cleBrouillon, null); zone.blur();
+      var dp = { action: "smsPreparer", num: c.tel, nom: c.prenom, texte: texte };
+      appelScript(dp).then(function (j) { if (j.smsPrets) recevoirSmsPrets(j.smsPrets); })
+        .catch(function (e) { mettreEnAttente(dp); });
       m.innerHTML = ""; m.className = "pm pm-fini";
-      m.appendChild(el("div", "envoye sms-fin", "Dans l'écran qui s'ouvre, appuie sur la flèche ➤ pour envoyer ton SMS."));
+      var ok = el("div", "envoye sms-ipad"); ok.appendChild(document.createTextNode(insecable("✔ Ton SMS pour " + c.prenom.toUpperCase() + " est prêt.")));
+      ok.appendChild(el("span", "sms-tel", "Prends ton TÉLÉPHONE pour l'envoyer."));
+      m.appendChild(ok);
       m.appendChild(boutonFermer(fermerTout));
-      setTimeout(function () { window.location.href = url; }, 1200);
       return;
     }
     bEnv.disabled = true; info.textContent = "";
@@ -2013,7 +2079,7 @@ function ouvrirMessage(c, idReponse) {
     var n = zone.value.length; try { zone.setSelectionRange(n, n); } catch (e) {}   /* curseur à la fin du texte retrouvé */
   }
   curseur(); setTimeout(curseur, 50);
-  montrerMainEnvoyer(m, bEnv, c.tel ? "Pour envoyer ton SMS À LA FIN, il faudra cliquer là !" : null);
+  montrerMainEnvoyer(m, bEnv, c.tel ? (EST_TELEPHONE ? "Pour envoyer ton SMS À LA FIN, il faudra cliquer là !" : "Quand ton SMS est fini, clique là !") : null);
 }
 /* main + bulle pendant 12 s : où cliquer pour envoyer */
 function montrerMainEnvoyer(m, bEnv, texte) {
@@ -2330,6 +2396,27 @@ function equilibrerTuiles() {
   t.forEach(function (e) { e.classList.remove("pleine"); });
   if (t.length % 2) t[t.length - 1].classList.add("pleine");
 }
+/* iPad / PC : même taille de texte sur toutes les tuiles du haut, la plus grande où chaque libellé tient sur ses 2 lignes */
+function ajusterTuilesHaut() {
+  var t = Array.prototype.filter.call(document.querySelectorAll(".boutons-haut .b-carre"), function (e) { return !e.hidden; });
+  t.forEach(function (e) { e.style.removeProperty("font-size"); });
+  if (document.body.classList.contains("mode-tel") || window.matchMedia("(max-width: 600px), (max-height: 500px)").matches || !t.length) return;
+  var taille = parseFloat(getComputedStyle(t[0]).fontSize);
+  function tient() {
+    return t.every(function (e) {
+      if (e.scrollWidth > e.clientWidth + 1) return false;
+      var sp = Array.prototype.filter.call(e.querySelectorAll("span"), function (x) { return x.offsetParent && !x.classList.contains("pastille"); })[0];
+      if (!sp) return true;
+      if (sp.scrollWidth > e.clientWidth - 0.9 * taille) return false;   /* un peu d'air de chaque côté */
+      var lignes = 1 + Array.prototype.filter.call(sp.querySelectorAll("br"), function (b) { return getComputedStyle(b).display !== "none"; }).length;
+      return sp.getBoundingClientRect().height <= (lignes + 0.5) * parseFloat(getComputedStyle(sp).lineHeight);
+    });
+  }
+  while (!tient() && taille > 10) { taille -= 0.5; t.forEach(function (e) { e.style.setProperty("font-size", taille + "px", "important"); }); }
+}
+window.addEventListener("resize", ajusterTuilesHaut);
+try { new MutationObserver(ajusterTuilesHaut).observe(document.querySelector(".boutons-haut"), { attributes: true, subtree: true, attributeFilter: ["hidden"] }); } catch (e) {}
+setTimeout(ajusterTuilesHaut, 300);
 function majVisio() {
   var a = $("b-visio");
   if (VISIO_AFFICHEE && visio && visio.lien) {
