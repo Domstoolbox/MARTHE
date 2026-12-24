@@ -1001,7 +1001,7 @@
   .ac-quand { flex: none; align-self: center; text-align: center; line-height: 1.15; }
   .ac-quand b { display: inline-block; background: #0D3B66; color: #FFF; font-weight: 900; border-radius: 10px; padding: 0.2em 0.7em;
     font-size: clamp(12px, min(1.5vw, 2.2vh), 22px); letter-spacing: 0.03em; white-space: nowrap; }
-  .ac-quand.auj b { background: #D50000; }
+  .ac-quand.auj b { background: #D50000; animation: clignote 1.2s ease-in-out infinite; }
   .ac-quand small { display: block; color: #6B6458; font-weight: 800; font-size: clamp(11px, min(1.25vw, 1.9vh), 18px); margin-top: 0.2em; white-space: nowrap; }
   #ac-rdvs .rdv { flex: 1 1 auto; min-height: 0; height: auto; width: 100% !important; max-width: none !important; flex-direction: column !important;
     flex-wrap: nowrap !important; justify-content: center !important; padding: 0.6vh 4px !important; margin: 0 !important; }
@@ -1018,6 +1018,10 @@
   }
   /* FERMER de l'agenda : la ligne du haut lui laisse sa place, il ne touche plus « Semaine d'après » */
   body.mode-accueil.agenda-ouvert header { min-height: calc(min(2.4vw, 3vh, 26px) * 2.2 + max(1vh, env(safe-area-inset-top)) + 0.8vh); align-items: flex-start; padding-top: max(1vh, env(safe-area-inset-top)); }
+  /* neige de Noël sur l'accueil iPad (jusqu'au 2 janvier) : décor seul, les doigts passent au travers */
+  #neige-accueil { position: fixed; inset: 0; pointer-events: none; z-index: 8; overflow: hidden; }
+  #neige-accueil[hidden] { display: none; }
+  #neige-accueil .flocon { color: #FFF; text-shadow: 0 0 2px #7FA7CF, 0 0 6px rgba(13,59,102,0.45); }
   #signature { display: none; position: fixed; left: 0; right: 0; bottom: 6px; text-align: center; font-size: 11px; color: #9a948a; pointer-events: none; }
   body.mode-tel:not(.agenda-ouvert) #signature { display: block; }
   /* appel depuis l'annuaire (téléphone) */
@@ -1166,7 +1170,7 @@
 <div id="statut"></div>
 
 <script>
-var VERSION = "24/12/2026 à 9 h 26";   /* date et heure de la publication (mise à jour à chaque envoi) */
+var VERSION = "24/12/2026 à 9 h 38";   /* date et heure de la publication (mise à jour à chaque envoi) */
 /* =====================================================================
    RÉGLAGES
    Les rendez-vous sont dans la Google Sheet (onglet RDV).
@@ -2024,6 +2028,7 @@ function majModeTel() {
   var accueil = !EST_TELEPHONE && !edition;   /* iPad / ordinateur : écran d'accueil, l'agenda s'ouvre avec sa tuile */
   document.body.classList.toggle("mode-tel", actif);
   document.body.classList.toggle("mode-accueil", accueil);
+  if (typeof majNeigeAccueil === "function") majNeigeAccueil();
   $("b-agenda").hidden = !(actif || accueil);
   $("b-agenda-fermer").hidden = !((actif || accueil) && document.body.classList.contains("agenda-ouvert"));
   if (!actif && !accueil) document.body.classList.remove("agenda-ouvert");
@@ -2079,7 +2084,8 @@ function prochainsRdv(n) {
 }
 function quandRdv(r) {
   var d = lireDate(r.date), a = maintenant(), j0 = new Date(a.getFullYear(), a.getMonth(), a.getDate());
-  var n = Math.round((d - j0) / 86400000), jour = JOURS[d.getDay()] + " " + d.getDate();
+  var n = Math.round((d - j0) / 86400000), jn = JOURS[d.getDay()];
+  var jour = jn.charAt(0).toUpperCase() + jn.slice(1) + "\u00A0" + d.getDate() + "\u00A0" + MOIS[d.getMonth()];
   if (n <= 0) return { t: "AUJOURD'HUI", s: "", auj: true };
   if (n === 1) return { t: "DEMAIN", s: jour };
   return { t: "DANS " + n + " JOURS", s: jour };
@@ -2107,6 +2113,25 @@ function afficherProchainsRdv() {
   ajusterTextes();
 }
 setInterval(function () { if (document.body.classList.contains("mode-accueil")) majAccueil(); }, 30000);
+function majNeigeAccueil() {
+  var n = $("neige-accueil"); if (!n) return;
+  var b = document.body.classList;
+  var oui = b.contains("mode-accueil") && !b.contains("agenda-ouvert") && cle(maintenant()) <= "2027-01-02";
+  n.hidden = !oui;
+  if (!oui) { n.innerHTML = ""; return; }
+  if (n.childNodes.length) return;
+  for (var i = 0; i < 55; i++) {
+    var f = el("span", "flocon", Math.random() < 0.6 ? "❄" : "•");
+    var taille = 10 + Math.random() * 22, duree = 8 + Math.random() * 10;
+    f.style.left = (Math.random() * 100) + "%";
+    f.style.fontSize = taille + "px";
+    f.style.opacity = (0.55 + Math.random() * 0.45).toFixed(2);
+    f.style.animationDuration = duree.toFixed(1) + "s, " + (3 + Math.random() * 3).toFixed(1) + "s";
+    f.style.animationDelay = (-Math.random() * duree).toFixed(1) + "s, 0s";
+    n.appendChild(f);
+  }
+}
+setInterval(majNeigeAccueil, 2000);
 function ajusterAccueil() {
   var a = $("accueil"), z = $("ac-zone"), t = $("ac-texte");
   if (a.hidden || !z.clientHeight) return;
@@ -3649,6 +3674,7 @@ restaurerSession();
 /* la page elle-même est gardée dans l'iPad : l'agenda s'ouvre même sans internet */
 if ("serviceWorker" in navigator) navigator.serviceWorker.register("sw.js").catch(function () {});
 </script>
+<div id="neige-accueil" hidden></div>
 <div id="signature">- By Domstoolbox pour Marthe -</div>
 </body>
 </html>
