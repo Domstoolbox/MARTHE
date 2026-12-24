@@ -1232,7 +1232,7 @@
 <div id="statut"></div>
 
 <script>
-var VERSION = "24/12/2026 à 13 h 52";   /* date et heure de la publication (mise à jour à chaque envoi) */
+var VERSION = "24/12/2026 à 13 h 55";   /* date et heure de la publication (mise à jour à chaque envoi) */
 /* =====================================================================
    RÉGLAGES
    Les rendez-vous sont dans la Google Sheet (onglet RDV).
@@ -2087,7 +2087,7 @@ var EST_TELEPHONE = /Android.*Mobile|iPhone/i.test(navigator.userAgent);
 /* Téléphone de Marthe (appareil à point rouge) : à l'ouverture, seulement les grandes tuiles l'une sous l'autre ;
    l'agenda ne s'affiche qu'en touchant la tuile AGENDA (et FERMER y revient) */
 function majModeTel() {
-  var actif = EST_TELEPHONE && chat.estMarthe && !edition;
+  var actif = EST_TELEPHONE && !edition;   /* tout téléphone : les tuiles ; le point rouge ne règle que la présence et la discussion */
   var accueil = !EST_TELEPHONE && !edition;   /* iPad / ordinateur : écran d'accueil, l'agenda s'ouvre avec sa tuile */
   document.body.classList.toggle("mode-tel", actif);
   document.body.classList.toggle("mode-accueil", accueil);
