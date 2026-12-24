@@ -903,6 +903,11 @@
   body.mode-tel.agenda-ouvert header .droite { display: none !important; }
   /* téléphone : « Aujourd'hui, nous sommes le » sur une ligne, la date entière sur la suivante */
   @media (max-width: 600px), (max-height: 500px) {
+    /* la date ne se laisse jamais écraser : si le bip et le point rouge prennent trop de place, ils passent sur la ligne du dessous, à droite */
+    header { flex-wrap: wrap !important; row-gap: 6px; }
+    .aujourdhui { flex: 1 0 auto !important; min-width: max-content !important; }
+    header .droite { margin-left: auto; }
+    body.mode-tel.agenda-ouvert .aujourdhui { min-width: 0 !important; flex: 1 1 0 !important; overflow: hidden; }
     .aujourdhui small { display: block !important; white-space: nowrap; }
     #dateJour { white-space: nowrap; }
     #b-chat { vertical-align: middle; margin-left: 8px; }
@@ -1281,7 +1286,7 @@
 <div id="statut"></div>
 
 <script>
-var VERSION = "24/12/2026 à 16 h 41";   /* date et heure de la publication (mise à jour à chaque envoi) */
+var VERSION = "24/12/2026 à 18 h 32";   /* date et heure de la publication (mise à jour à chaque envoi) */
 /* =====================================================================
    RÉGLAGES
    Les rendez-vous sont dans la Google Sheet (onglet RDV).
@@ -2147,6 +2152,16 @@ function placerRecharger() {
   });
 }
 setInterval(placerRecharger, 400);
+/* téléphone, agenda ouvert : la date garde ses deux lignes et rapetisse un peu si FERMER manque de place (jamais de chevauchement) */
+function ajusterDateTel() {
+  var a = document.querySelector(".aujourdhui"); if (!a) return;
+  var b = document.body.classList;
+  if (!(b.contains("mode-tel") && b.contains("agenda-ouvert"))) { if (a.style.fontSize) a.style.removeProperty("font-size"); return; }
+  var t = 14; a.style.setProperty("font-size", t + "px", "important");
+  while (a.scrollWidth > a.clientWidth + 1 && t > 10) { t -= 0.5; a.style.setProperty("font-size", t + "px", "important"); }
+}
+setInterval(ajusterDateTel, 500);
+window.addEventListener("resize", ajusterDateTel);
 window.addEventListener("resize", placerRecharger);
 function champ(parent, libelle, input) {
   var d = el("div"); d.appendChild(el("label", null, libelle)); d.appendChild(input); parent.appendChild(d); return d;
