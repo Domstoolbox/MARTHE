@@ -897,7 +897,14 @@
   body.mode-tel:not(.agenda-ouvert) .boutons-haut .b-carre br { display: none; }
   body.mode-tel.agenda-ouvert .boutons-haut { display: none !important; }
   #b-agenda-fermer { position: fixed; z-index: 30; top: max(10px, env(safe-area-inset-top)); right: max(10px, env(safe-area-inset-right)); font-size: 16px; padding: 10px 14px; }
-  body.mode-tel.agenda-ouvert header { padding-right: 110px; }
+  /* téléphone, agenda ouvert : FERMER seul sur sa ligne en haut, l'en-tête dessous sur toute la largeur (aucune coupure bizarre) */
+  body.mode-tel.agenda-ouvert header { padding-top: calc(max(10px, env(safe-area-inset-top)) + 62px); padding-right: 12px; }
+  /* téléphone : « Aujourd'hui, nous sommes le » sur une ligne, la date entière sur la suivante */
+  @media (max-width: 600px), (max-height: 500px) {
+    .aujourdhui small { display: block !important; white-space: nowrap; }
+    #dateJour { white-space: nowrap; }
+    #b-chat { vertical-align: middle; margin-left: 8px; }
+  }
   #b-tel .lib-tel { display: none; }
   body.mode-tel #b-tel .lib-tel { display: inline; } body.mode-tel #b-tel .lib-ipad { display: none; }
   /* iPad : tout tient dans la partie VISIBLE de l'écran (sous les onglets et la barre d'adresse), sans faire défiler */
@@ -1267,7 +1274,7 @@
 <div id="statut"></div>
 
 <script>
-var VERSION = "24/12/2026 à 14 h 49";   /* date et heure de la publication (mise à jour à chaque envoi) */
+var VERSION = "24/12/2026 à 14 h 51";   /* date et heure de la publication (mise à jour à chaque envoi) */
 /* =====================================================================
    RÉGLAGES
    Les rendez-vous sont dans la Google Sheet (onglet RDV).
