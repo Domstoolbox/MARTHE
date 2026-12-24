@@ -581,12 +581,12 @@
   @keyframes pointe { 0%, 100% { transform: translateY(0); } 50% { transform: translateY(14px); } }
   @media (max-width: 600px), (max-height: 500px) { #rappel .r-main, .rappel-mail .r-main { font-size: 52px; } #rappel .r-bulle, .rappel-mail .r-bulle { font-size: 19px; } }
   #b-message[hidden], .b-repondre[hidden] { display: none !important; }
-  .app-ligne { display: grid; grid-template-columns: 1fr auto; gap: 8px 14px; align-items: center; padding: 12px; border: 3px solid #E2DCCF; border-radius: 14px; margin-bottom: 10px; }
+  .app-ligne { display: grid; grid-template-columns: repeat(auto-fill, minmax(min(100%, 250px), 1fr)); gap: 8px 14px; min-width: 0; align-items: center; padding: 12px; border: 3px solid #E2DCCF; border-radius: 14px; margin-bottom: 10px; }
   .app-ligne.moi { border-color: #0D3B66; }
   .app-ligne input[type=text] { font-size: 20px; font-weight: 700; width: 100%; grid-column: 1 / -1; }
   .app-ligne .aide { white-space: pre-line; }
   .app-ligne .aide { grid-column: 1 / -1; margin: 0; }
-  .app-ligne .droit { display: flex; align-items: center; gap: 10px; font-size: 19px; font-weight: 700; cursor: pointer; white-space: nowrap; }
+  .app-ligne .droit { display: flex; align-items: center; gap: 10px; font-size: 19px; font-weight: 700; cursor: pointer; white-space: normal; min-width: 0; }
   .app-ligne .droit input { width: 34px; height: 34px; }
   .app-ligne .b-suppr { grid-column: 1 / -1; justify-self: start; }
   /* lecture d'un mail : tout l'écran, texte réduit pour tenir ; sinon barre de défilement */
@@ -1099,7 +1099,8 @@
   body.bloque-code #pave-voile, body.bloque-code .voile.ouverte { z-index: 300; }
   .app-ligne.attente { border-left: 10px solid #C62828; }
   .app-attente { color: #C62828; font-weight: 900; font-size: 14px; letter-spacing: 0.04em; margin-bottom: 6px; }
-  .droit-acces { font-weight: 900; }
+  .droit-acces { font-weight: 900; grid-column: 1 / -1; }
+  .app-attente { grid-column: 1 / -1; }
   /* mise en page selon les droits de l'appareil */
   #ac-msg[hidden], #ac-photos[hidden] { display: none !important; }
   body.mode-accueil.sans-cote:not(.agenda-ouvert) .boutons-haut { grid-column: 1 / 4 !important; }
@@ -1276,7 +1277,7 @@
 <div id="statut"></div>
 
 <script>
-var VERSION = "24/12/2026 à 14 h 53";   /* date et heure de la publication (mise à jour à chaque envoi) */
+var VERSION = "24/12/2026 à 14 h 57";   /* date et heure de la publication (mise à jour à chaque envoi) */
 /* =====================================================================
    RÉGLAGES
    Les rendez-vous sont dans la Google Sheet (onglet RDV).
@@ -3426,7 +3427,7 @@ function ouvrirAppareils() {
   appelScript({ action: "lireConnexions", code: codeSaisi }).then(function (j) {
     f.innerHTML = "";
     f.appendChild(el("h2", null, "Appareils"));
-    f.appendChild(el("div", "aide", "Tous les appareils qui ont ouvert l'agenda, du plus récent au plus ancien. Cochez « Envoyer des mails » pour afficher le bouton ENVOYER UN MAIL (et RÉPONDRE) sur cet appareil. Le changement arrive sur l'appareil à sa prochaine mise à jour (au plus 5 minutes, ou tout de suite s'il rouvre l'agenda)."));
+    f.appendChild(el("div", "aide", "Tous les appareils qui ont ouvert le site, les appareils en attente d'abord. Cochez ce que chaque appareil peut voir et faire : c'est enregistré tout de suite et arrive sur l'appareil en quelques minutes (tout de suite s'il rouvre le site)."));
     var liste = j.connexions || [];
     /* les appareils en attente d'autorisation d'abord */
     liste.sort(function (x, y) { return (x.autorise === "non" ? 0 : 1) - (y.autorise === "non" ? 0 : 1); });
@@ -3435,14 +3436,14 @@ function ouvrirAppareils() {
       var moi = a.appareil === appareilId();
       var l = el("div", "app-ligne" + (moi ? " moi" : "") + (a.autorise === "non" ? " attente" : ""));
       if (a.autorise === "non") l.appendChild(el("div", "app-attente", "EN ATTENTE D'AUTORISATION"));
-      var nom = el("input"); nom.type = "text"; nom.value = a.nom || ""; nom.placeholder = "Donner un nom (ex. iPad de Maman)";
+      var nom = el("input"); nom.type = "text"; nom.value = a.nom || ""; nom.placeholder = "Nom de l'appareil";
       l.appendChild(nom);
       var lab0 = el("label", "droit droit-acces"); var cb0 = el("input"); cb0.type = "checkbox"; cb0.checked = a.autorise !== "non";
       lab0.appendChild(cb0); lab0.appendChild(document.createTextNode("Autorisé à consulter LE SITE DE MARTHE")); l.appendChild(lab0);
       var lab = el("label", "droit"); var cb = el("input"); cb.type = "checkbox"; cb.checked = a.envoi_mail === "oui";
       lab.appendChild(cb); lab.appendChild(document.createTextNode("Envoyer un mail")); l.appendChild(lab);
       var cbD = {};
-      [["lire_mails", "Lire mes mails"], ["annuaire", "Annuaire téléphonique"], ["agenda", "Agenda (rendez-vous, médicaments)"],
+      [["lire_mails", "Lire mes mails"], ["annuaire", "Annuaire téléphonique"], ["agenda", "Agenda (rendez\u2011vous, médicaments)"],
        ["photos", "Photos"], ["chansons", "En chansons !"]].forEach(function (d) {
         var lb = el("label", "droit"), c = el("input"); c.type = "checkbox"; c.checked = a[d[0]] !== "non";
         lb.appendChild(c); lb.appendChild(document.createTextNode(d[1])); l.appendChild(lb); cbD[d[0]] = c;
