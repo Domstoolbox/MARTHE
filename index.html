@@ -621,14 +621,14 @@
   .b-fermer { position: absolute; z-index: 5; top: max(2vh, env(safe-area-inset-top)); right: max(2vw, env(safe-area-inset-right));
     background: #1A1A1A; color: #FFF; border: none; border-radius: 14px; font-weight: 900; font-size: var(--fw);
     padding: 0.45em 1em; cursor: pointer; white-space: nowrap; zoom: 1 !important; }
-  .voile > .boite:has(> .b-fermer) > :first-child { padding-left: calc(var(--fw) * 6.5); padding-right: calc(var(--fw) * 6.5); }
+  .voile > .boite:has(> .b-fermer) > :first-child { padding-left: calc(var(--fw) * 2); padding-right: calc(var(--fw) * 9.5); }   /* place pour ⟳ + FERMER */
   .voile > .boite.lire-boite > .l-haut { padding-left: 0 !important; min-height: calc(var(--fw) * 2.1); }
   @media (max-width: 600px), (max-height: 500px) {
     .voile > .boite, #message { --fw: 16px; }
     .b-fermer { padding: 10px 14px; }
     .voile > .boite:has(> .b-fermer):not(.lire-boite) { padding-top: calc(max(2vh, env(safe-area-inset-top)) + 52px) !important; }
     .voile > .boite:has(> .b-fermer):not(.lire-boite) > :first-child { padding-left: 0; padding-right: 0; }
-    .voile > .boite.lire-boite > .l-haut { padding-right: 110px !important; }
+    .voile > .boite.lire-boite > .l-haut { padding-right: 160px !important; }
   }
   .pastille:not([hidden]) { animation: clignote 1.2s ease-in-out infinite; }
   /* le titre de chaque fenêtre est tout en haut, sur la même ligne que FERMER (iPad, PC) */
@@ -899,7 +899,7 @@
   #b-agenda-fermer { position: fixed; z-index: 9;   /* sous les fenêtres ouvertes (jour, mails…) : un seul FERMER visible */ top: max(10px, env(safe-area-inset-top)); right: max(10px, env(safe-area-inset-right)); font-size: 16px; padding: 10px 14px; }
   /* téléphone, agenda ouvert : FERMER seul sur sa ligne en haut, l'en-tête dessous sur toute la largeur (aucune coupure bizarre) */
   /* téléphone, agenda ouvert : FERMER prend la place de l'heure et de la roue (retrouvées en fermant l'agenda) */
-  body.mode-tel.agenda-ouvert header { padding-right: 118px; min-height: 52px; }
+  body.mode-tel.agenda-ouvert header { padding-right: 168px; min-height: 52px; }
   body.mode-tel.agenda-ouvert header .droite { display: none !important; }
   /* téléphone : « Aujourd'hui, nous sommes le » sur une ligne, la date entière sur la suivante */
   @media (max-width: 600px), (max-height: 500px) {
@@ -941,7 +941,7 @@
   .sx-vide { margin: auto; color: #7a746a; text-align: center; padding: 20px; max-width: 560px; line-height: 1.5; }
   .sx-vide ol { text-align: left; }
   @media (max-width: 600px) {
-    .sx-haut { flex-direction: column; gap: 2px; padding-right: 110px; }
+    .sx-haut { flex-direction: column; gap: 2px; padding-right: 160px; }
     .sx-liste { width: 100%; max-width: none; min-width: 0; border-right: none; }
     .sx-fil { display: none; } .sx.fil-ouvert .sx-fil { display: flex; } .sx.fil-ouvert .sx-liste { display: none; }
     .sx-retour { display: block; } .sx-ftete .sx-nb { display: none; } .sx-bulle { max-width: 85%; }
@@ -981,14 +981,14 @@
   .chr-ajout { display: flex; gap: 8px; } .chr-ajout .b-ok { flex: none !important; width: auto !important; padding: 10px 20px !important; font-size: 16px !important; border-radius: 10px !important; margin: 0 !important; } .chr-ajout input { flex: 1; min-width: 0; padding: 10px 12px; border: 1px solid #cfc8ba; border-radius: 10px; font-size: 15px; }
   /* EN CHANSONS ! : les vidéos YouTube dans leurs vignettes */
   .plein-ecran.ch { background: #F4F1EA; display: block; overflow-y: auto; -webkit-overflow-scrolling: touch; padding: 0 2.5vw; box-sizing: border-box; }
-  .ch-haut { height: calc(min(2.4vw, 3vh, 26px) * 2.4 + 2vh); display: flex; align-items: center; padding-right: 160px; }
+  .ch-haut { height: calc(min(2.4vw, 3vh, 26px) * 2.4 + 2vh); display: flex; align-items: center; padding-right: 230px; }
   .ch-haut h2 { margin: 0; color: #2E7D32; font-weight: 900; font-size: clamp(20px, min(2.6vw, 3.6vh), 34px); }
   .ch-grille { display: flex; flex-wrap: wrap; gap: 16px; justify-content: center; align-content: start; padding-bottom: 24px; }
   .ch-grille .ch-video { width: var(--chl, 100%); height: var(--chh, auto); flex: none; }   /* hauteur calculée : les vieux iPad ignorent aspect-ratio */
   .ch-video { aspect-ratio: 16 / 9; background: #000; border-radius: 14px; overflow: hidden; box-shadow: 0 4px 14px rgba(13,59,102,0.22); }
   .ch-video iframe { width: 100%; height: 100%; border: 0; display: block; }
   .plein-ecran.ch .b-fermer { font-size: min(2.4vw, 3vh, 26px); position: fixed; z-index: 5; }   /* reste en place quand on fait défiler */
-  @media (max-width: 600px) { .plein-ecran.ch { overflow-y: auto; } .ch-haut { padding-right: 110px; height: 64px; } .ch-grille { padding-bottom: 20px; }
+  @media (max-width: 600px) { .plein-ecran.ch { overflow-y: auto; } .ch-haut { padding-right: 160px; height: 64px; } .ch-grille { padding-bottom: 20px; }
     .plein-ecran.ch .b-fermer { font-size: 16px; } }
   .plein-ecran.dg { background: #111; overflow: hidden; }
   .plein-ecran.dg .couche { position: absolute; inset: 0; opacity: 0; transition: opacity 1.2s ease; }
@@ -1052,8 +1052,9 @@
     #ac-ephem .ep-jour { font-size: clamp(60px, min(19vw, 13vh), 170px); }
     #ac-ephem .ep-mois { font-size: clamp(15px, 3.4vw, 30px); } #ac-ephem .ep-nom { font-size: clamp(16px, 4vw, 34px); }
   }
-  body.mode-accueil.agenda-ouvert header { padding-right: calc(2vw + min(2.4vw, 3vh, 26px) * 7); }
+  body.mode-accueil.agenda-ouvert header { padding-right: calc(2vw + min(2.4vw, 3vh, 26px) * 9.8); }
   body.mode-accueil #b-agenda-fermer { font-size: min(2.4vw, 3vh, 26px); padding: 0.45em 1em; top: max(1vh, env(safe-area-inset-top)); right: max(1.5vw, env(safe-area-inset-right)); }
+  body.agenda-ouvert #version { display: none; }   /* agenda ouvert : la ligne du haut garde l'heure à sa place */
   #version { font-weight: 600; color: #9a948a; font-size: 0.8em; margin-left: 0.6em; }
   @media (max-width: 600px), (max-height: 500px) { #version { display: none; } }
   /* accueil iPad : prochains rendez-vous, mêmes cartes que l'agenda, avec « quand » au-dessus */
@@ -1115,6 +1116,8 @@
   body.mode-tel.rien-tel #ac-ephem { max-width: none !important; width: min(72vw, 340px); height: calc(min(72vw, 340px) * 1.25); aspect-ratio: auto; flex: none; }
   body.mode-tel.rien-tel #ac-ephem .ep-jour { font-size: min(34vw, 22vh); }
   body.mode-tel.rien-tel #ac-ephem .ep-mois { font-size: min(7vw, 4.5vh); } body.mode-tel.rien-tel #ac-ephem .ep-nom { font-size: min(8vw, 5vh); }
+  .b-recharger { border: 2px solid rgba(26,26,26,0.25); background: rgba(255,255,255,0.7); color: #5c574e; border-radius: 12px; padding: 0;
+    display: inline-flex; align-items: center; justify-content: center; line-height: 1; font-weight: 700; cursor: pointer; vertical-align: middle; }
   #signature { display: none; position: fixed; left: 0; right: 0; bottom: 6px; text-align: center; font-size: 11px; color: #9a948a; pointer-events: none; }
   body.mode-tel:not(.agenda-ouvert) #signature { display: block; }
   body.mode-tel #b-chansons { font-size: 22px !important; white-space: normal; background: #43A047; width: min(88vw, 440px); min-height: 74px; flex: none !important; border-radius: 20px; }
@@ -1277,7 +1280,7 @@
 <div id="statut"></div>
 
 <script>
-var VERSION = "24/12/2026 à 16 h 35";   /* date et heure de la publication (mise à jour à chaque envoi) */
+var VERSION = "24/12/2026 à 16 h 38";   /* date et heure de la publication (mise à jour à chaque envoi) */
 /* =====================================================================
    RÉGLAGES
    Les rendez-vous sont dans la Google Sheet (onglet RDV).
@@ -2115,6 +2118,30 @@ function boutonFermer(action) {
   b.addEventListener("click", action);
   return b;
 }
+/* petit bouton ⟳ discret, juste à gauche de chaque FERMER : réactualise la page (la fenêtre ouverte revient après) */
+function placerRecharger() {
+  Array.prototype.forEach.call(document.querySelectorAll(".b-fermer"), function (b) {
+    var vis = b.offsetWidth > 0 && !b.hidden;
+    var r = b._rec;
+    if (!vis) { if (r) r.style.display = "none"; return; }
+    if (!r || !r.isConnected) {
+      r = b._rec = el("button", "b-recharger", "⟳"); r.setAttribute("aria-label", "Réactualiser la page");
+      r.addEventListener("click", function () { location.reload(); });
+      b.parentNode.insertBefore(r, b);
+    }
+    var cs = getComputedStyle(b), t = Math.round(b.offsetHeight * 0.82);
+    r.style.display = ""; r.style.width = t + "px"; r.style.height = t + "px"; r.style.fontSize = Math.round(t * 0.62) + "px";
+    r.style.zIndex = cs.zIndex;
+    if (cs.position === "fixed") {
+      var rc = b.getBoundingClientRect();
+      r.style.position = "fixed"; r.style.top = (rc.top + (rc.height - t) / 2) + "px"; r.style.left = (rc.left - t - 10) + "px"; r.style.right = "auto";
+    } else if (cs.position === "absolute") {
+      r.style.position = "absolute"; r.style.top = (b.offsetTop + (b.offsetHeight - t) / 2) + "px"; r.style.left = (b.offsetLeft - t - 10) + "px"; r.style.right = "auto";
+    } else { r.style.position = "static"; r.style.marginRight = "10px"; }
+  });
+}
+setInterval(placerRecharger, 400);
+window.addEventListener("resize", placerRecharger);
 function champ(parent, libelle, input) {
   var d = el("div"); d.appendChild(el("label", null, libelle)); d.appendChild(input); parent.appendChild(d); return d;
 }
