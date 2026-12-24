@@ -1062,6 +1062,7 @@
   #neige-accueil .flocon { color: #FFF; text-shadow: 0 0 2px #7FA7CF, 0 0 6px rgba(13,59,102,0.45); }
   #signature { display: none; position: fixed; left: 0; right: 0; bottom: 6px; text-align: center; font-size: 11px; color: #9a948a; pointer-events: none; }
   body.mode-tel:not(.agenda-ouvert) #signature { display: block; }
+  body.mode-tel #b-chansons { font-size: 22px !important; white-space: normal; background: #43A047; width: min(88vw, 440px); min-height: 74px; flex: none !important; border-radius: 20px; }
   /* appel depuis l'annuaire (téléphone) */
   .tel-ligne.appel, .urgence.appel { cursor: pointer; }
   .tel-ligne.appel:active, .urgence.appel:active { transform: scale(0.98); filter: brightness(0.95); }
@@ -1212,7 +1213,7 @@
 <div id="statut"></div>
 
 <script>
-var VERSION = "24/12/2026 à 12 h 22";   /* date et heure de la publication (mise à jour à chaque envoi) */
+var VERSION = "24/12/2026 à 13 h 35";   /* date et heure de la publication (mise à jour à chaque envoi) */
 /* =====================================================================
    RÉGLAGES
    Les rendez-vous sont dans la Google Sheet (onglet RDV).
@@ -2070,6 +2071,12 @@ function majModeTel() {
   var accueil = !EST_TELEPHONE && !edition;   /* iPad / ordinateur : écran d'accueil, l'agenda s'ouvre avec sa tuile */
   document.body.classList.toggle("mode-tel", actif);
   document.body.classList.toggle("mode-accueil", accueil);
+  /* téléphone : EN CHANSONS ! rejoint les tuiles empilées ; iPad / PC : en haut de la colonne de droite */
+  var bc = $("b-chansons");
+  if (bc) {
+    if (actif && bc.parentNode !== document.querySelector(".boutons-haut")) document.querySelector(".boutons-haut").appendChild(bc);
+    else if (!actif && bc.parentNode !== $("ac-cote")) $("ac-cote").insertBefore(bc, $("ac-cote").firstChild);
+  }
   if (typeof majNeigeAccueil === "function") majNeigeAccueil();
   setTimeout(function () {
     if (typeof ajusterTuilesAccueil === "function") ajusterTuilesAccueil();
@@ -3828,6 +3835,10 @@ majDroitMail();
 majBoutonMainRdv();
 majBoutonSms();
 $("version").textContent = "- By Dom pour Marthe - Version " + VERSION;
+(function () {   /* le pied de page est écrit après ce script */
+  function sig() { var g = $("signature"); if (g) g.textContent = "- By Domstoolbox pour Marthe - Version " + VERSION; }
+  if (document.readyState === "loading") document.addEventListener("DOMContentLoaded", sig); else sig();
+})();
 majModeTel();
 afficher();
 majAnnonce();
