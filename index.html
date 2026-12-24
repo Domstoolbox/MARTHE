@@ -1192,7 +1192,7 @@
 <div id="statut"></div>
 
 <script>
-var VERSION = "24/12/2026 à 10 h 02";   /* date et heure de la publication (mise à jour à chaque envoi) */
+var VERSION = "24/12/2026 à 10 h 17";   /* date et heure de la publication (mise à jour à chaque envoi) */
 /* =====================================================================
    RÉGLAGES
    Les rendez-vous sont dans la Google Sheet (onglet RDV).
@@ -2183,7 +2183,7 @@ function ajusterTuilesAccueil() {
 }
 window.addEventListener("resize", function () { setTimeout(ajusterTuilesAccueil, 60); });
 
-/* diaporama : photos du dossier « PHOTOS AGENDA » (Drive de Marthe), une toutes les 8 secondes, en fondu */
+/* diaporama : photos du dossier « PHOTOS AGENDA » (Drive de Marthe), une toutes les 20 secondes, en fondu */
 var diapo = { ids: [], quand: 0, rang: 0, cache: {}, couche: 0, enCours: false };
 function diapoActif() { var b = document.body.classList; return b.contains("mode-accueil") && !b.contains("agenda-ouvert") && !document.hidden; }
 function chargerDiapo(id) {
@@ -2226,7 +2226,7 @@ function avancerDiapo() {
     var suivant = diapo.ids[diapo.rang % diapo.ids.length]; if (suivant) chargerDiapo(suivant).catch(function () {});   /* la suivante est prête à temps */
   }).catch(function () { diapo.enCours = false; });
 }
-setInterval(avancerDiapo, 8000);
+setInterval(avancerDiapo, 20000);   /* une photo toutes les 20 secondes */
 setTimeout(avancerDiapo, 1500);
 
 function ajusterAccueil() {
