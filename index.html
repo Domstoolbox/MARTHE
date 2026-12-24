@@ -1280,7 +1280,7 @@
 <div id="statut"></div>
 
 <script>
-var VERSION = "24/12/2026 à 16 h 38";   /* date et heure de la publication (mise à jour à chaque envoi) */
+var VERSION = "24/12/2026 à 16 h 40";   /* date et heure de la publication (mise à jour à chaque envoi) */
 /* =====================================================================
    RÉGLAGES
    Les rendez-vous sont dans la Google Sheet (onglet RDV).
@@ -2030,9 +2030,10 @@ var vueMemo = null;
 function memoVue(nom, arg) { vueMemo = { nom: nom, arg: arg === undefined ? null : arg }; }
 function sauverSession() {
   try {
-    var ouverte = document.querySelector(".voile.ouverte");
+    var ouverte = document.querySelector(".voile.ouverte, .plein-ecran");   /* fenêtres et pages plein écran (chansons, photos…) */
     sessionStorage.setItem("marthe_session", JSON.stringify({
-      vue: ouverte ? vueMemo : null, decalage: decalage, code: edition ? codeSaisi : "", t: Date.now()
+      vue: ouverte ? vueMemo : null, decalage: decalage, code: edition ? codeSaisi : "", t: Date.now(),
+      agenda: document.body.classList.contains("agenda-ouvert")
     }));
   } catch (e) {}
 }
@@ -2044,6 +2045,7 @@ function restaurerSession() {
   if (!s || Date.now() - (s.t || 0) > 10 * 60000) return;
   if (s.code) { codeSaisi = s.code; deverrouiller(); }
   if (s.decalage) { decalage = s.decalage; afficher(); }
+  if (s.agenda && !document.body.classList.contains("agenda-ouvert") && $("b-agenda") && !$("b-agenda").hidden) ouvrirAgendaTel();   /* l'agenda était ouvert */
   var v = s.vue; if (!v) return;
   var a = v.arg;
   var actions = {
@@ -2054,7 +2056,7 @@ function restaurerSession() {
     mail: function () { var m = mails.filter(function (x) { return a && x.id === a.id; })[0] || a; if (m) ouvrirMail(m); },
     contacts: ouvrirReglagesContacts, types: ouvrirReglagesTypes, telsReglages: ouvrirReglagesTelephones,
     visio: ouvrirReglagesVisio, reglMails: ouvrirReglagesMails, appareils: ouvrirAppareils,
-    historique: function () { if (a) ouvrirHistorique(a); }, tuilesSms: function () { ouvrirTuiles(); }, chat: function () { ouvrirChat(); }, envoyes: function () { ouvrirEnvoyes(); }, chansons: function () { ouvrirChansons(); }, regChansons: function () { ouvrirReglagesChansons(); }, smsmarthe: function () { ouvrirSmsMarthe(); }, motdom: function () { ouvrirMotDom(); }, medocs: function () { ouvrirReglagesMedocs(); }, annonceReglage: function () { ouvrirReglagesAnnonce(); }
+    historique: function () { if (a) ouvrirHistorique(a); }, tuilesSms: function () { ouvrirTuiles(); }, chat: function () { ouvrirChat(); }, envoyes: function () { ouvrirEnvoyes(); }, chansons: function () { ouvrirChansons(); }, diapo: function () { setTimeout(ouvrirDiapoGrand, 2500); }, regChansons: function () { ouvrirReglagesChansons(); }, smsmarthe: function () { ouvrirSmsMarthe(); }, motdom: function () { ouvrirMotDom(); }, medocs: function () { ouvrirReglagesMedocs(); }, annonceReglage: function () { ouvrirReglagesAnnonce(); }
   };
   var reglage = /^(contacts|types|telsReglages|visio|reglMails|appareils|historique|envoyes|motdom|medocs|annonceReglage)$/.test(v.nom);
   if (actions[v.nom] && (!reglage || edition)) { try { actions[v.nom](); } catch (e) {} }
@@ -2471,6 +2473,7 @@ function montrerDiapo(src) {
 /* fenêtre en grand : clic sur le diaporama ; il continue de défiler, FERMER comme partout */
 function ouvrirDiapoGrand() {
   if (!diapo.courante) return;
+  memoVue("diapo");
   fermerTout();
   var g = el("div", "plein-ecran dg");
   g.appendChild(boutonFermer(function () { diapo.pause = false; fermerTout(); }));
