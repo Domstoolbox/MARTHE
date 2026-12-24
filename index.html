@@ -992,6 +992,32 @@
   }
   body.mode-accueil.agenda-ouvert header { padding-right: calc(2vw + min(2.4vw, 3vh, 26px) * 7); }
   body.mode-accueil #b-agenda-fermer { font-size: min(2.4vw, 3vh, 26px); padding: 0.45em 1em; top: max(1vh, env(safe-area-inset-top)); right: max(1.5vw, env(safe-area-inset-right)); }
+  #version { font-weight: 600; color: #9a948a; font-size: 0.8em; margin-left: 0.6em; }
+  @media (max-width: 600px), (max-height: 500px) { #version { display: none; } }
+  /* accueil iPad : prochains rendez-vous, mêmes cartes que l'agenda, avec « quand » au-dessus */
+  #ac-rdvs { width: 100%; height: 100%; display: grid; grid-auto-flow: column; grid-auto-columns: minmax(0, 1fr); gap: 1.4vw; align-items: stretch; }
+  #ac-rdvs.peu { grid-auto-columns: minmax(0, 24%); justify-content: center; }
+  .ac-item { display: flex; flex-direction: column; align-items: stretch; gap: 0.8vh; min-width: 0; min-height: 0; }
+  .ac-quand { flex: none; align-self: center; text-align: center; line-height: 1.15; }
+  .ac-quand b { display: inline-block; background: #0D3B66; color: #FFF; font-weight: 900; border-radius: 10px; padding: 0.2em 0.7em;
+    font-size: clamp(12px, min(1.5vw, 2.2vh), 22px); letter-spacing: 0.03em; white-space: nowrap; }
+  .ac-quand.auj b { background: #D50000; }
+  .ac-quand small { display: block; color: #6B6458; font-weight: 800; font-size: clamp(11px, min(1.25vw, 1.9vh), 18px); margin-top: 0.2em; white-space: nowrap; }
+  #ac-rdvs .rdv { flex: 1 1 auto; min-height: 0; height: auto; width: 100% !important; max-width: none !important; flex-direction: column !important;
+    flex-wrap: nowrap !important; justify-content: center !important; padding: 0.6vh 4px !important; margin: 0 !important; }
+  #ac-rdvs .rdv > span { height: auto !important; }
+  #ac-rdvs .rdv .c-type { font-size: clamp(14px, min(2vw, 3vh), 30px); }
+  #ac-rdvs .rdv .c-heure { font-size: clamp(16px, min(2.6vw, 3.8vh), 38px); }
+  #ac-rdvs .rdv .c-duree { font-size: clamp(11px, min(1.3vw, 1.9vh), 18px); }
+  #ac-rdvs .rdv .c-lieu { font-size: clamp(11px, min(1.4vw, 2vh), 19px); }
+  @media (orientation: portrait) {
+    #ac-rdvs { grid-auto-flow: row; grid-template-columns: 1fr 1fr; grid-auto-rows: minmax(0, 1fr); grid-auto-columns: auto; }
+    #ac-rdvs.peu { grid-template-columns: 1fr 1fr; grid-auto-columns: auto; justify-content: stretch; }
+    #ac-rdvs .rdv .c-type { font-size: clamp(14px, 2.6vw, 28px); } #ac-rdvs .rdv .c-heure { font-size: clamp(16px, 3.2vw, 34px); }
+    #ac-rdvs .rdv .c-duree { font-size: clamp(11px, 1.8vw, 18px); } #ac-rdvs .rdv .c-lieu { font-size: clamp(11px, 1.9vw, 19px); }
+  }
+  /* FERMER de l'agenda : la ligne du haut lui laisse sa place, il ne touche plus « Semaine d'après » */
+  body.mode-accueil.agenda-ouvert header { min-height: calc(min(2.4vw, 3vh, 26px) * 2.2 + max(1vh, env(safe-area-inset-top)) + 0.8vh); align-items: flex-start; padding-top: max(1vh, env(safe-area-inset-top)); }
   #signature { display: none; position: fixed; left: 0; right: 0; bottom: 6px; text-align: center; font-size: 11px; color: #9a948a; pointer-events: none; }
   body.mode-tel:not(.agenda-ouvert) #signature { display: block; }
   /* appel depuis l'annuaire (téléphone) */
@@ -1057,11 +1083,11 @@
 <body>
 
 <header>
-  <div class="aujourdhui"><small>Aujourd'hui, nous sommes le </small><span id="dateJour"></span><button id="b-chat" hidden aria-label="Discussion"></button></div>
+  <div class="aujourdhui"><small>Aujourd'hui, nous sommes le </small><span id="dateJour"></span><span id="version"></span><button id="b-chat" hidden aria-label="Discussion"></button></div>
   <div id="accueil" hidden>
     <div id="ac-ephem"><div class="ep-mois" id="ac-mois"></div><div class="ep-jour" id="ac-jour"></div><div class="ep-nom" id="ac-nom"></div></div>
     <div id="ac-msg">
-      <div id="ac-titre">💌 MESSAGE DU JOUR</div>
+      <div id="ac-titre">MESSAGE DU JOUR</div>
       <div id="ac-zone"><div id="ac-texte"></div></div>
       <div id="ac-bas"><div id="ac-aide"><div class="r-bulle">Clique ici pour indiquer que tu<br>as lu le message du jour</div><div class="r-main">👉</div></div><button id="ac-ok">OK !</button></div>
     </div>
@@ -1140,6 +1166,7 @@
 <div id="statut"></div>
 
 <script>
+var VERSION = "24/12/2026 à 9 h 26";   /* date et heure de la publication (mise à jour à chaque envoi) */
 /* =====================================================================
    RÉGLAGES
    Les rendez-vous sont dans la Google Sheet (onglet RDV).
@@ -1681,6 +1708,7 @@ function afficher() {
   }
   ajusterTextes();
   setTimeout(majRappel, 0);
+  if (typeof majAccueil === "function") majAccueil();
 }
 
 function carte(r) {
@@ -2017,6 +2045,16 @@ function majAccueil() {
   $("ac-jour").textContent = auj.getDate();
   $("ac-nom").textContent = JOURS[auj.getDay()].toLowerCase();
   var t = $("ac-texte"), texte = annonce && annonce.texte ? String(annonce.texte) : "";
+  /* message lu (ou pas de message) : la carte montre les 4 prochains rendez-vous */
+  if (!texte || !annonceAMontrer()) {
+    $("ac-titre").textContent = "MES PROCHAINS RENDEZ\u2011VOUS";
+    $("ac-bas").hidden = true;
+    t.hidden = true;
+    afficherProchainsRdv();
+    return;
+  }
+  $("ac-titre").textContent = "MESSAGE DU JOUR";
+  t.hidden = false; if ($("ac-rdvs")) $("ac-rdvs").remove();
   a.classList.toggle("noel", !!(annonce && annonce.theme === "noel"));
   var propre = texte ? texte.replace(/(\d) +(h|min|mn|€|%|ans?|kg|km)(?![\wà-ü])/gi, "$1\u00A0$2")
     .replace(/ ([:;!?»])/g, "\u00A0$1").replace(/« /g, "«\u00A0")
@@ -2028,6 +2066,47 @@ function majAccueil() {
   $("ac-bas").hidden = !aLire;
   if (change) ajusterAccueil();
 }
+function prochainsRdv(n) {
+  var m = maintenant(), auj = cle(m), hm = ("0" + m.getHours()).slice(-2) + ":" + ("0" + m.getMinutes()).slice(-2);
+  return donnees.filter(function (r) {
+    if (!r.date || r.date < auj) return false;
+    if (r.date > auj) return true;
+    var x = horaire(r.heure), fin = x.fin || x.debut || "23:59";
+    return fin >= hm;   /* aujourd'hui : tant qu'il n'est pas terminé */
+  }).sort(function (a, b) {
+    return (a.date + (horaire(a.heure).debut || "")).localeCompare(b.date + (horaire(b.heure).debut || ""));
+  }).slice(0, n);
+}
+function quandRdv(r) {
+  var d = lireDate(r.date), a = maintenant(), j0 = new Date(a.getFullYear(), a.getMonth(), a.getDate());
+  var n = Math.round((d - j0) / 86400000), jour = JOURS[d.getDay()] + " " + d.getDate();
+  if (n <= 0) return { t: "AUJOURD'HUI", s: "", auj: true };
+  if (n === 1) return { t: "DEMAIN", s: jour };
+  return { t: "DANS " + n + " JOURS", s: jour };
+}
+function afficherProchainsRdv() {
+  var z = $("ac-zone"), liste = prochainsRdv(4);
+  var sig = liste.map(function (r) { return r.id + r.date + r.heure + r.type + r.lieu + quandRdv(r).t; }).join("|") + (window.matchMedia("(orientation: portrait)").matches ? "P" : "L");
+  var c = $("ac-rdvs");
+  if (c && c.getAttribute("data-sig") === sig) return;
+  if (c) c.remove();
+  if (!liste.length) {
+    var t = $("ac-texte"); t.hidden = false; t.classList.add("vide"); t.textContent = "Rien de prévu pour l'instant";
+    t.style.fontSize = "clamp(18px, 3vh, 30px)"; return;
+  }
+  $("ac-texte").hidden = true;
+  c = el("div"); c.id = "ac-rdvs"; c.setAttribute("data-sig", sig);
+  if (liste.length < 4) c.classList.add("peu");
+  liste.forEach(function (r) {
+    var q = quandRdv(r), it = el("div", "ac-item"), lab = el("div", "ac-quand" + (q.auj ? " auj" : ""));
+    lab.appendChild(el("b", null, q.t));
+    lab.appendChild(el("small", null, q.s || "\u00A0"));   /* même hauteur pour toutes les étiquettes */
+    it.appendChild(lab); it.appendChild(carte(r)); c.appendChild(it);
+  });
+  z.appendChild(c);
+  ajusterTextes();
+}
+setInterval(function () { if (document.body.classList.contains("mode-accueil")) majAccueil(); }, 30000);
 function ajusterAccueil() {
   var a = $("accueil"), z = $("ac-zone"), t = $("ac-texte");
   if (a.hidden || !z.clientHeight) return;
@@ -3497,7 +3576,7 @@ function majRappel() {
   if (tuilesSeules && document.body.classList.contains("mode-accueil") && !$("ac-bas").hidden) t = "";   /* d'abord le message du jour (main sur OK) */
   /* plus rien à faire (médicaments pris, mails lus) : on montre le prochain rendez-vous, une fois par jour */
   if (!t && !tuilesSeules && mainRdvActive() && !mails.some(function (m) { return m.nonLu; }) && lire("marthe_rdv_vu") !== cle(maintenant())) {
-    var rp = prochainRdv(), carteRdv = rp && rp.id ? document.querySelector('.rdv[data-id="' + rp.id + '"]') : null;
+    var rp = prochainRdv(), carteRdv = rp && rp.id ? document.querySelector('#semaine .rdv[data-id="' + rp.id + '"]') : null;
     if (carteRdv) {
       t = "Clique sur le rendez\u2011vous pour avoir le détail"; tete = carteRdv;
       actionRappel = function () { ouvrirDetail(rp); };
@@ -3561,6 +3640,7 @@ majBoutonMails();
 majDroitMail();
 majBoutonMainRdv();
 majBoutonSms();
+$("version").textContent = "- By Dom pour Marthe - Version " + VERSION;
 majModeTel();
 afficher();
 majAnnonce();
