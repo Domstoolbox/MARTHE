@@ -1277,7 +1277,7 @@
 <div id="statut"></div>
 
 <script>
-var VERSION = "24/12/2026 à 16 h 13";   /* date et heure de la publication (mise à jour à chaque envoi) */
+var VERSION = "24/12/2026 à 16 h 19";   /* date et heure de la publication (mise à jour à chaque envoi) */
 /* =====================================================================
    RÉGLAGES
    Les rendez-vous sont dans la Google Sheet (onglet RDV).
@@ -2139,8 +2139,16 @@ function ouvrirForm(r, dateNeuve) {
   var iType = el("select");
   ORDRE_TYPES.forEach(function (k) { var o = el("option", null, (TYPES[k].ico ? TYPES[k].ico + "  " : "") + TYPES[k].nom); o.value = k; iType.appendChild(o); });
   if (!TYPES[r.type]) { var o = el("option", null, typeDe(r.type).nom); o.value = r.type; iType.appendChild(o); }
+  var oAutre = el("option", null, "Autre intitulé (à écrire)…"); oAutre.value = "__autre"; iType.appendChild(oAutre);
   iType.value = r.type;
   champ(f, "Type", iType);
+  /* intitulé libre, sans passer par le menu TYPES (couleur neutre sur l'agenda) */
+  var iLibre = el("input"); iLibre.type = "text"; iLibre.placeholder = "Écrivez l'intitulé (ex : COIFFEUR, ANNIVERSAIRE DE LÉA)";
+  var zLibre = champ(f, "Intitulé", iLibre); zLibre.hidden = true;
+  iType.addEventListener("change", function () {
+    zLibre.hidden = iType.value !== "__autre";
+    if (!zLibre.hidden) setTimeout(function () { iLibre.focus(); }, 30);
+  });
 
   var iAvec = el("input"); iAvec.type = "text"; iAvec.value = r.avec || ""; iAvec.placeholder = "ex : Docteur Emma LEJEUNE";
   champ(f, "Avec qui", iAvec);
@@ -2181,7 +2189,10 @@ function ouvrirForm(r, dateNeuve) {
     if (!iDate.value) { statut("Il manque la date", "err"); return; }
     if (!maison && !iLieu.value.trim()) { statut("Il manque l'adresse", "err"); return; }
     var deb = iHeure.value, dur = +iDuree.value;
-    var base = { date: iDate.value, heure: deb ? deb + (dur ? "-" + ajouterMinutes(deb, dur) : "") : "", type: iType.value, avec: iAvec.value.trim(),
+    var typeChoisi = iType.value === "__autre" ? iLibre.value.trim().toUpperCase().replace(/\s+/g, " ") : iType.value;
+    if (!typeChoisi) { statut("Écrivez l'intitulé du rendez-vous", "err", 4000); iLibre.focus(); return; }
+    ORDRE_TYPES.forEach(function (k) { if (TYPES[k].nom.toUpperCase() === typeChoisi) typeChoisi = k; });   /* intitulé déjà connu : on garde sa couleur */
+    var base = { date: iDate.value, heure: deb ? deb + (dur ? "-" + ajouterMinutes(deb, dur) : "") : "", type: typeChoisi, avec: iAvec.value.trim(),
                  lieu: maison ? "MAISON" : iLieu.value.trim(), details: iDet.value.trim() };
     bOk.disabled = true;
     var demande;
