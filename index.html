@@ -1078,6 +1078,19 @@
   #neige-accueil { position: fixed; inset: 0; pointer-events: none; z-index: 8; overflow: hidden; }
   #neige-accueil[hidden] { display: none; }
   #neige-accueil .flocon { color: #FFF; text-shadow: 0 0 2px #7FA7CF, 0 0 6px rgba(13,59,102,0.45); }
+  /* écran de blocage (appareil non autorisé) : au-dessus de tout, sauf le pavé du code */
+  #blocage { position: fixed; inset: 0; z-index: 200; background: #F4F1EA; display: flex; align-items: center; justify-content: center; padding: 6vw; }
+  #blocage[hidden] { display: none; }
+  .bl-boite { background: #FFF; border-radius: 26px; box-shadow: 0 4px 14px rgba(13,59,102,0.22); padding: 6vh 6vw; text-align: center; max-width: 720px; }
+  .bl-icone { font-size: clamp(40px, 8vh, 80px); }
+  .bl-texte { font-weight: 900; font-size: clamp(22px, min(4vw, 5vh), 44px); color: #1A1A1A; margin-top: 2vh; text-wrap: balance; }
+  .bl-sous { font-weight: 700; font-size: clamp(16px, min(2.6vw, 3.2vh), 28px); color: #6B6458; margin-top: 1.5vh; }
+  #bl-roue { position: absolute; top: max(10px, env(safe-area-inset-top)); right: max(12px, env(safe-area-inset-right)); background: none; border: none;
+    font-size: 26px; opacity: 0.35; }
+  body.bloque-code #pave-voile, body.bloque-code .voile.ouverte { z-index: 300; }
+  .app-ligne.attente { border-left: 10px solid #C62828; }
+  .app-attente { color: #C62828; font-weight: 900; font-size: 14px; letter-spacing: 0.04em; margin-bottom: 6px; }
+  .droit-acces { font-weight: 900; }
   #signature { display: none; position: fixed; left: 0; right: 0; bottom: 6px; text-align: center; font-size: 11px; color: #9a948a; pointer-events: none; }
   body.mode-tel:not(.agenda-ouvert) #signature { display: block; }
   body.mode-tel #b-chansons { font-size: 22px !important; white-space: normal; background: #43A047; width: min(88vw, 440px); min-height: 74px; flex: none !important; border-radius: 20px; }
@@ -1142,6 +1155,14 @@
 </script>
 </head>
 <body>
+<div id="blocage" hidden>
+  <div class="bl-boite">
+    <div class="bl-icone">🔒</div>
+    <div class="bl-texte">Appareil non autorisé à consulter ce site.</div>
+    <div class="bl-sous">Veuillez contacter l'administrateur.</div>
+  </div>
+  <button id="bl-roue" aria-label="Réglages">⚙️</button>
+</div>
 
 <header>
   <div class="aujourdhui"><small>Aujourd'hui, nous sommes le </small><span id="dateJour"></span><span id="version"></span><button id="b-chat" hidden aria-label="Discussion"></button></div>
@@ -1232,7 +1253,7 @@
 <div id="statut"></div>
 
 <script>
-var VERSION = "24/12/2026 à 14 h 13";   /* date et heure de la publication (mise à jour à chaque envoi) */
+var VERSION = "24/12/2026 à 14 h 27";   /* date et heure de la publication (mise à jour à chaque envoi) */
 /* =====================================================================
    RÉGLAGES
    Les rendez-vous sont dans la Google Sheet (onglet RDV).
@@ -1676,7 +1697,30 @@ function appelScript(demande) {
   if (!demande) ouverture = false;
   return fetch(url, opt)
     .then(function (r) { if (!r.ok) throw new Error("erreur " + r.status); return r.json(); })
-    .then(function (j) { if (!j.ok) throw new Error(j.erreur || "refusé"); return j; });
+    .then(function (j) {
+      if (j.bloque) { montrerBlocage(); throw new Error("appareil non autorisé"); }
+      if (bloque) leverBlocage();
+      if (!j.ok) throw new Error(j.erreur || "refusé"); return j;
+    });
+}
+/* ===================== Sécurité : appareil non autorisé =====================
+   Le serveur ne donne rien à un appareil qui n'est pas coché « Autorisé » dans ⚙️ Appareils.
+   L'écran reste bloqué ; il se débloque tout seul dès que Dom l'autorise (vérifié toutes les 15 s). */
+var bloque = lire("marthe_bloque") === "oui", minuterieBlocage = null;
+function montrerBlocage() {
+  if (!bloque) {
+    /* rien de l'agenda ne doit rester sur cet appareil */
+    try { Object.keys(localStorage).forEach(function (k) { if (/^marthe_/.test(k) && k !== "marthe_appareil") localStorage.removeItem(k); }); } catch (e) {}
+  }
+  bloque = true; stocker("marthe_bloque", "oui");
+  var b = $("blocage"); if (b) b.hidden = false;
+  if (!minuterieBlocage) minuterieBlocage = setInterval(function () { appelScript(null).then(recevoirEtat).catch(function () {}); }, 15000);
+}
+function leverBlocage() {
+  bloque = false; stocker("marthe_bloque", null);
+  var b = $("blocage"); if (b) b.hidden = true;
+  if (minuterieBlocage) { clearInterval(minuterieBlocage); minuterieBlocage = null; }
+  setTimeout(function () { charger(); }, 50);
 }
 
 function recevoirEtat(j) {
@@ -1975,7 +2019,7 @@ function touche(k) {
     var essai = saisie; saisie = "";
     p.querySelector(".erreur").textContent = "Vérification…";
     appelScript({ action: "verifier", code: essai })
-      .then(function () { codeSaisi = essai; fermerTout(); deverrouiller(); })
+      .then(function () { codeSaisi = essai; fermerTout(); document.body.classList.remove("bloque-code"); if (bloque) leverBlocage(); deverrouiller(); })
       .catch(function (e) {
         for (var i = 0; i < 4; i++) pts[i].className = "";
         p.querySelector(".erreur").textContent = e.message === "code incorrect" ? "Code incorrect" : "" + messageErreur(e);
@@ -1984,6 +2028,8 @@ function touche(k) {
   }
 }
 $("roue").addEventListener("click", ouvrirCode);
+$("bl-roue").addEventListener("click", function () { document.body.classList.add("bloque-code"); ouvrirCode(); });
+if (bloque) $("blocage").hidden = false;
 
 function deverrouiller() {
   edition = true; document.body.classList.add("edition");
@@ -3309,12 +3355,17 @@ function ouvrirAppareils() {
     f.appendChild(el("h2", null, "Appareils"));
     f.appendChild(el("div", "aide", "Tous les appareils qui ont ouvert l'agenda, du plus récent au plus ancien. Cochez « Envoyer des mails » pour afficher le bouton ENVOYER UN MAIL (et RÉPONDRE) sur cet appareil. Le changement arrive sur l'appareil à sa prochaine mise à jour (au plus 5 minutes, ou tout de suite s'il rouvre l'agenda)."));
     var liste = j.connexions || [];
+    /* les appareils en attente d'autorisation d'abord */
+    liste.sort(function (x, y) { return (x.autorise === "non" ? 0 : 1) - (y.autorise === "non" ? 0 : 1); });
     if (!liste.length) f.appendChild(el("p", null, "Aucun appareil pour l'instant."));
     liste.forEach(function (a) {
       var moi = a.appareil === appareilId();
-      var l = el("div", "app-ligne" + (moi ? " moi" : ""));
+      var l = el("div", "app-ligne" + (moi ? " moi" : "") + (a.autorise === "non" ? " attente" : ""));
+      if (a.autorise === "non") l.appendChild(el("div", "app-attente", "EN ATTENTE D'AUTORISATION"));
       var nom = el("input"); nom.type = "text"; nom.value = a.nom || ""; nom.placeholder = "Donner un nom (ex. iPad de Maman)";
       l.appendChild(nom);
+      var lab0 = el("label", "droit droit-acces"); var cb0 = el("input"); cb0.type = "checkbox"; cb0.checked = a.autorise !== "non";
+      lab0.appendChild(cb0); lab0.appendChild(document.createTextNode("Autorisé à consulter l'agenda")); l.appendChild(lab0);
       var lab = el("label", "droit"); var cb = el("input"); cb.type = "checkbox"; cb.checked = a.envoi_mail === "oui";
       lab.appendChild(cb); lab.appendChild(document.createTextNode("Envoyer des mails")); l.appendChild(lab);
       var lab2 = el("label", "droit droit2"); var cb2 = el("input"); cb2.type = "checkbox"; cb2.checked = a.surveille === "oui";
@@ -3335,18 +3386,24 @@ function ouvrirAppareils() {
       bh.addEventListener("click", function () { ouvrirHistorique(a); });
       var sup = el("button", "b-suppr", "Retirer de la liste"); l.appendChild(sup);
       function sauver() {
-        appelScript({ action: "enregistrerConnexion", code: codeSaisi, id: a.appareil, nom: nom.value.trim(), envoiMail: cb.checked, surveille: cb2.checked })
+        appelScript({ action: "enregistrerConnexion", code: codeSaisi, id: a.appareil, nom: nom.value.trim(), envoiMail: cb.checked, surveille: cb2.checked, autorise: cb0.checked })
           .then(function () {
             statut("Enregistré", "ok");
+            l.classList.toggle("attente", !cb0.checked);
+            var at = l.querySelector(".app-attente"); if (at && cb0.checked) at.remove();
             if (moi) { droitMail = cb.checked; stocker("marthe_droit_mail", droitMail ? "oui" : "non"); majDroitMail(); }
           })
           .catch(function (e) { statut("Pas enregistré : " + messageErreur(e), "err", 6000); });
       }
       cb.addEventListener("change", sauver);
       cb2.addEventListener("change", sauver);
+      cb0.addEventListener("change", function () {
+        if (!cb0.checked && moi && !confirm("Bloquer CET appareil ? Il faudra retaper le code pour l'utiliser.")) { cb0.checked = true; return; }
+        sauver();
+      });
       nom.addEventListener("change", sauver);
       sup.addEventListener("click", function () {
-        if (!confirm("Retirer cet appareil de la liste ? S'il rouvre l'agenda, il réapparaîtra, sans le droit d'envoyer des mails.")) return;
+        if (!confirm("Retirer cet appareil de la liste ? S'il rouvre l'agenda, il réapparaîtra, bloqué (en attente d'autorisation).")) return;
         appelScript({ action: "supprimerConnexion", code: codeSaisi, id: a.appareil })
           .then(function () { if (moi) { droitMail = false; stocker("marthe_droit_mail", "non"); majDroitMail(); } ouvrirAppareils(); })
           .catch(function (e) { statut("" + messageErreur(e), "err", 6000); });
