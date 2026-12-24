@@ -963,6 +963,13 @@
   #ac-photos .net { position: absolute !important; inset: auto !important; top: 50% !important; left: 50% !important; transform: translate(-50%, -50%);
     width: auto !important; height: auto !important; max-width: 100%; max-height: 100%; border-radius: 0; box-shadow: 0 4px 14px rgba(13,59,102,0.25); }
   #ac-photos { cursor: pointer; }
+  .chr-liste { display: flex; flex-direction: column; gap: 8px; margin: 10px 0 14px; }
+  .chr-ligne { display: flex; align-items: center; gap: 10px; background: #FFF; border: 1px solid #ddd6c8; border-radius: 12px; padding: 6px 8px; }
+  .chr-vignette { width: 112px; height: 63px; object-fit: cover; border-radius: 8px; flex: none; background: #222; }
+  .chr-titre { flex: 1; min-width: 0; font-weight: 700; font-size: 15px; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+  .chr-b { flex: none; border: 1px solid #cfc8ba; background: #F4F1EA; border-radius: 10px; padding: 8px 10px; font-weight: 700; font-size: 14px; }
+  .chr-b:disabled { opacity: 0.35; } .chr-r { color: #B71C1C; }
+  .chr-ajout { display: flex; gap: 8px; } .chr-ajout .b-ok { flex: none !important; width: auto !important; padding: 10px 20px !important; font-size: 16px !important; border-radius: 10px !important; margin: 0 !important; } .chr-ajout input { flex: 1; min-width: 0; padding: 10px 12px; border: 1px solid #cfc8ba; border-radius: 10px; font-size: 15px; }
   /* EN CHANSONS ! : les vidéos YouTube dans leurs vignettes */
   .plein-ecran.ch { background: #F4F1EA; display: block; overflow: hidden; padding: 0 2.5vw; box-sizing: border-box; }
   .ch-haut { height: calc(min(2.4vw, 3vh, 26px) * 2.4 + 2vh); display: flex; align-items: center; padding-right: 160px; }
@@ -1175,6 +1182,7 @@
   <button id="b-reglmails">Mails</button>
   <button id="b-annonce">Message d'accueil</button>
   <button id="b-medocs">Médicaments</button>
+  <button id="b-reg-chansons">Chansons</button>
   <button id="b-motdom">Message de DOM</button>
   <button id="b-mainrdv">Main RDV : oui</button>
   <button id="b-envoyes">Mails envoyés</button>
@@ -1224,7 +1232,7 @@
 <div id="statut"></div>
 
 <script>
-var VERSION = "24/12/2026 à 13 h 48";   /* date et heure de la publication (mise à jour à chaque envoi) */
+var VERSION = "24/12/2026 à 13 h 52";   /* date et heure de la publication (mise à jour à chaque envoi) */
 /* =====================================================================
    RÉGLAGES
    Les rendez-vous sont dans la Google Sheet (onglet RDV).
@@ -1666,6 +1674,7 @@ function recevoirEtat(j) {
     MEDICAMENTS = j.medicaments; stocker("marthe_medicaments", JSON.stringify(MEDICAMENTS)); majSansMedicament();
     if ($("fen-jour").classList.contains("ouverte") && vueMemo && vueMemo.nom === "jour") ouvrirJour(vueMemo.arg);
   }
+  if (j.chansons) { CHANSONS = j.chansons; stocker("marthe_chansons", JSON.stringify(CHANSONS)); }
   if ("mainRdv" in j) { stocker("marthe_main_rdv", j.mainRdv ? "oui" : "non"); majBoutonMainRdv(); }
   if (j.journees) { journees = j.journees; appliquerAttente(); stocker("marthe_journees", JSON.stringify(journees)); }
   if (j.telephones) { telephones = j.telephones; stocker("marthe_tels", JSON.stringify(telephones)); majBoutonSms(); }
@@ -1915,7 +1924,7 @@ function restaurerSession() {
     mail: function () { var m = mails.filter(function (x) { return a && x.id === a.id; })[0] || a; if (m) ouvrirMail(m); },
     contacts: ouvrirReglagesContacts, types: ouvrirReglagesTypes, telsReglages: ouvrirReglagesTelephones,
     visio: ouvrirReglagesVisio, reglMails: ouvrirReglagesMails, appareils: ouvrirAppareils,
-    historique: function () { if (a) ouvrirHistorique(a); }, tuilesSms: function () { ouvrirTuiles(); }, chat: function () { ouvrirChat(); }, envoyes: function () { ouvrirEnvoyes(); }, chansons: function () { ouvrirChansons(); }, smsmarthe: function () { ouvrirSmsMarthe(); }, motdom: function () { ouvrirMotDom(); }, medocs: function () { ouvrirReglagesMedocs(); }, annonceReglage: function () { ouvrirReglagesAnnonce(); }
+    historique: function () { if (a) ouvrirHistorique(a); }, tuilesSms: function () { ouvrirTuiles(); }, chat: function () { ouvrirChat(); }, envoyes: function () { ouvrirEnvoyes(); }, chansons: function () { ouvrirChansons(); }, regChansons: function () { ouvrirReglagesChansons(); }, smsmarthe: function () { ouvrirSmsMarthe(); }, motdom: function () { ouvrirMotDom(); }, medocs: function () { ouvrirReglagesMedocs(); }, annonceReglage: function () { ouvrirReglagesAnnonce(); }
   };
   var reglage = /^(contacts|types|telsReglages|visio|reglMails|appareils|historique|envoyes|motdom|medocs|annonceReglage)$/.test(v.nom);
   if (actions[v.nom] && (!reglage || edition)) { try { actions[v.nom](); } catch (e) {} }
@@ -2199,6 +2208,7 @@ setInterval(majNeigeAccueil, 2000);
 /* CHANSONS DE DOM : le site de Marthe */
 /* les vidéos se lisent dans leur vignette, sur cette page (comme sur le site Google) : on reste dans l'agenda */
 var CHANSONS = ["P6i0paNfb9M", "RJsparhdEjw", "Cq2lG3EQUOc", "f0_mnw8iyIE", "QBLiqKWnDIo", "umD1_9pLt-A", "LUcDUoOHIZ8"];
+try { var chm = JSON.parse(lire("marthe_chansons") || "null"); if (chm && chm.length !== undefined) CHANSONS = chm; } catch (e) {}
 function ouvrirChansons() {
   memoVue("chansons");
   fermerTout();
@@ -2208,7 +2218,8 @@ function ouvrirChansons() {
   var g = el("div", "ch-grille");
   CHANSONS.forEach(function (id) {
     var c = el("div", "ch-video"), fr = document.createElement("iframe");
-    fr.src = "https://www.youtube.com/embed/" + id + "?rel=0&playsinline=1&modestbranding=1";
+    /* cc_load_policy=0 : pas de sous-titres automatiques (ils sont déjà incrustés dans les vidéos) */
+    fr.src = "https://www.youtube.com/embed/" + id + "?rel=0&playsinline=1&modestbranding=1&cc_load_policy=0&iv_load_policy=3&hl=fr";
     fr.title = "Chanson"; fr.setAttribute("allow", "autoplay; encrypted-media; picture-in-picture; fullscreen");
     fr.setAttribute("allowfullscreen", ""); fr.setAttribute("loading", "eager");
     c.appendChild(fr); g.appendChild(c);
@@ -3504,6 +3515,71 @@ function ouvrirReglagesMedocs() {
   if (!$("fen-liste").classList.contains("ouverte")) { fermerTout(); $("fen-liste").classList.add("ouverte"); }
 }
 $("b-medocs").addEventListener("click", ouvrirReglagesMedocs);
+
+/* Réglage des chansons (EN CHANSONS !) : ajouter un lien YouTube, retirer, changer l'ordre */
+function idYoutube(t) {
+  t = String(t || "").trim();
+  var m = t.match(/(?:youtu\.be\/|[?&]v=|\/embed\/|\/shorts\/|\/live\/)([A-Za-z0-9_-]{11})/);
+  if (m) return m[1];
+  return /^[A-Za-z0-9_-]{11}$/.test(t) ? t : "";
+}
+function ouvrirReglagesChansons() {
+  memoVue("regChansons");
+  var liste = CHANSONS.slice();
+  var f = $("liste-form"); f.innerHTML = "";
+  f.appendChild(el("h2", null, "Chansons"));
+  f.appendChild(el("div", "aide", "Les vidéos de la page EN CHANSONS !, dans cet ordre. Pour en ajouter une : collez son lien YouTube puis « Ajouter »."));
+  var zone = el("div", "chr-liste"); f.appendChild(zone);
+  function dessiner() {
+    zone.innerHTML = "";
+    if (!liste.length) zone.appendChild(el("div", "aide", "Aucune chanson."));
+    liste.forEach(function (id, i) {
+      var l = el("div", "chr-ligne");
+      var im = el("img", "chr-vignette"); im.src = "https://i.ytimg.com/vi/" + id + "/mqdefault.jpg"; im.alt = "";
+      l.appendChild(im);
+      var t = el("div", "chr-titre", "Chanson " + (i + 1)); l.appendChild(t);
+      titreYoutube(id, function (x) { t.textContent = x; });
+      var bH = el("button", "chr-b", "Monter"), bB = el("button", "chr-b", "Descendre"), bR = el("button", "chr-b chr-r", "Retirer");
+      bH.disabled = i === 0; bB.disabled = i === liste.length - 1;
+      bH.addEventListener("click", function () { liste.splice(i - 1, 0, liste.splice(i, 1)[0]); dessiner(); });
+      bB.addEventListener("click", function () { liste.splice(i + 1, 0, liste.splice(i, 1)[0]); dessiner(); });
+      bR.addEventListener("click", function () { liste.splice(i, 1); dessiner(); });
+      l.appendChild(bH); l.appendChild(bB); l.appendChild(bR);
+      zone.appendChild(l);
+    });
+  }
+  var aj = el("div", "chr-ajout"), inp = el("input"), bA = el("button", "b-ok", "Ajouter");
+  inp.type = "url"; inp.placeholder = "Lien YouTube (https://youtu.be/… ou https://www.youtube.com/watch?v=…)";
+  aj.appendChild(inp); aj.appendChild(bA); f.appendChild(aj);
+  bA.addEventListener("click", function () {
+    var id = idYoutube(inp.value);
+    if (!id) { statut("Ce n'est pas un lien YouTube reconnu", "err", 5000); inp.focus(); return; }
+    if (liste.indexOf(id) >= 0) { statut("Cette vidéo est déjà dans la liste", "err", 4000); return; }
+    liste.push(id); inp.value = ""; dessiner();
+  });
+  var act = el("div", "actions");
+  var bOk = el("button", "b-ok", "Enregistrer"), bAnn = el("button", "b-annuler", "Annuler");
+  act.appendChild(bOk); act.appendChild(bAnn); f.appendChild(act);
+  bAnn.addEventListener("click", fermerTout);
+  bOk.addEventListener("click", function () {
+    var enAttente = idYoutube(inp.value); if (enAttente && liste.indexOf(enAttente) < 0) liste.push(enAttente);   /* lien collé sans « Ajouter » */
+    bOk.disabled = true;
+    appelScript({ action: "enregistrerReglages", code: codeSaisi, reglages: { chansons: liste.join(",") } })
+      .then(function () {
+        CHANSONS = liste.slice(); stocker("marthe_chansons", JSON.stringify(CHANSONS));
+        statut("Chansons enregistrées", "ok"); fermerTout();
+      }, function (e) { bOk.disabled = false; statut("Pas enregistré : " + messageErreur(e), "err", 6000); });
+  });
+  dessiner();
+  if (!$("fen-liste").classList.contains("ouverte")) { fermerTout(); $("fen-liste").classList.add("ouverte"); }
+}
+/* titre d'une vidéo (pour le réglage seulement), gardé en mémoire */
+function titreYoutube(id, f) {
+  var c = lire("marthe_titre_" + id); if (c) { f(c); return; }
+  fetch("https://noembed.com/embed?url=" + encodeURIComponent("https://www.youtube.com/watch?v=" + id)).then(function (r) { return r.json(); })
+    .then(function (j) { if (j && j.title) { stocker("marthe_titre_" + id, j.title); f(j.title); } }).catch(function () {});
+}
+$("b-reg-chansons").addEventListener("click", ouvrirReglagesChansons);
 
 /* ===================== Message d'accueil =====================
    Écran plein (fond noir par défaut, texte blanc le plus grand possible) affiché AVANT l'agenda,
