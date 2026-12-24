@@ -896,7 +896,7 @@
   body.mode-tel:not(.agenda-ouvert) .boutons-haut .b-carre, body.mode-tel:not(.agenda-ouvert) .boutons-haut #b-message { width: min(88vw, 440px); flex: none !important; min-height: 74px; font-size: 22px !important; border-radius: 20px; }
   body.mode-tel:not(.agenda-ouvert) .boutons-haut .b-carre br { display: none; }
   body.mode-tel.agenda-ouvert .boutons-haut { display: none !important; }
-  #b-agenda-fermer { position: fixed; z-index: 30; top: max(10px, env(safe-area-inset-top)); right: max(10px, env(safe-area-inset-right)); font-size: 16px; padding: 10px 14px; }
+  #b-agenda-fermer { position: fixed; z-index: 9;   /* sous les fenêtres ouvertes (jour, mails…) : un seul FERMER visible */ top: max(10px, env(safe-area-inset-top)); right: max(10px, env(safe-area-inset-right)); font-size: 16px; padding: 10px 14px; }
   /* téléphone, agenda ouvert : FERMER seul sur sa ligne en haut, l'en-tête dessous sur toute la largeur (aucune coupure bizarre) */
   /* téléphone, agenda ouvert : FERMER prend la place de l'heure et de la roue (retrouvées en fermant l'agenda) */
   body.mode-tel.agenda-ouvert header { padding-right: 118px; min-height: 52px; }
@@ -1277,7 +1277,7 @@
 <div id="statut"></div>
 
 <script>
-var VERSION = "24/12/2026 à 16 h 22";   /* date et heure de la publication (mise à jour à chaque envoi) */
+var VERSION = "24/12/2026 à 16 h 24";   /* date et heure de la publication (mise à jour à chaque envoi) */
 /* =====================================================================
    RÉGLAGES
    Les rendez-vous sont dans la Google Sheet (onglet RDV).
