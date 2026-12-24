@@ -961,7 +961,7 @@
   /* accueil : la photo seule, entière, aux coins arrondis comme les tuiles (pas de cadre autour) */
   #ac-photos .flou { display: none; }
   #ac-photos .net { position: absolute !important; inset: auto !important; top: 50% !important; left: 50% !important; transform: translate(-50%, -50%);
-    width: auto !important; height: auto !important; max-width: 100%; max-height: 100%; border-radius: 26px; box-shadow: 0 4px 14px rgba(13,59,102,0.25); }
+    width: auto !important; height: auto !important; max-width: 100%; max-height: 100%; border-radius: 0; box-shadow: 0 4px 14px rgba(13,59,102,0.25); }
   #ac-photos { cursor: pointer; }
   .plein-ecran.dg { background: #111; overflow: hidden; }
   .plein-ecran.dg .couche { position: absolute; inset: 0; opacity: 0; transition: opacity 1.2s ease; }
@@ -1212,7 +1212,7 @@
 <div id="statut"></div>
 
 <script>
-var VERSION = "24/12/2026 à 10 h 44";   /* date et heure de la publication (mise à jour à chaque envoi) */
+var VERSION = "24/12/2026 à 10 h 46";   /* date et heure de la publication (mise à jour à chaque envoi) */
 /* =====================================================================
    RÉGLAGES
    Les rendez-vous sont dans la Google Sheet (onglet RDV).
@@ -2159,7 +2159,7 @@ setInterval(function () { if (document.body.classList.contains("mode-accueil")) 
 function majNeigeAccueil() {
   var n = $("neige-accueil"); if (!n) return;
   var b = document.body.classList;
-  var oui = b.contains("mode-accueil") && !b.contains("agenda-ouvert") && cle(maintenant()) <= "2027-01-02";
+  var oui = false;   /* neige retirée */
   n.hidden = !oui;
   if (!oui) { n.innerHTML = ""; return; }
   if (n.childNodes.length) return;
