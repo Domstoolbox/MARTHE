@@ -898,7 +898,9 @@
   body.mode-tel.agenda-ouvert .boutons-haut { display: none !important; }
   #b-agenda-fermer { position: fixed; z-index: 30; top: max(10px, env(safe-area-inset-top)); right: max(10px, env(safe-area-inset-right)); font-size: 16px; padding: 10px 14px; }
   /* téléphone, agenda ouvert : FERMER seul sur sa ligne en haut, l'en-tête dessous sur toute la largeur (aucune coupure bizarre) */
-  body.mode-tel.agenda-ouvert header { padding-top: calc(max(10px, env(safe-area-inset-top)) + 62px); padding-right: 12px; }
+  /* téléphone, agenda ouvert : FERMER prend la place de l'heure et de la roue (retrouvées en fermant l'agenda) */
+  body.mode-tel.agenda-ouvert header { padding-right: 118px; min-height: 52px; }
+  body.mode-tel.agenda-ouvert header .droite { display: none !important; }
   /* téléphone : « Aujourd'hui, nous sommes le » sur une ligne, la date entière sur la suivante */
   @media (max-width: 600px), (max-height: 500px) {
     .aujourdhui small { display: block !important; white-space: nowrap; }
@@ -1274,7 +1276,7 @@
 <div id="statut"></div>
 
 <script>
-var VERSION = "24/12/2026 à 14 h 51";   /* date et heure de la publication (mise à jour à chaque envoi) */
+var VERSION = "24/12/2026 à 14 h 53";   /* date et heure de la publication (mise à jour à chaque envoi) */
 /* =====================================================================
    RÉGLAGES
    Les rendez-vous sont dans la Google Sheet (onglet RDV).
