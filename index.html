@@ -980,14 +980,14 @@
   .chr-b:disabled { opacity: 0.35; } .chr-r { color: #B71C1C; }
   .chr-ajout { display: flex; gap: 8px; } .chr-ajout .b-ok { flex: none !important; width: auto !important; padding: 10px 20px !important; font-size: 16px !important; border-radius: 10px !important; margin: 0 !important; } .chr-ajout input { flex: 1; min-width: 0; padding: 10px 12px; border: 1px solid #cfc8ba; border-radius: 10px; font-size: 15px; }
   /* EN CHANSONS ! : les vidéos YouTube dans leurs vignettes */
-  .plein-ecran.ch { background: #F4F1EA; display: block; overflow: hidden; padding: 0 2.5vw; box-sizing: border-box; }
+  .plein-ecran.ch { background: #F4F1EA; display: block; overflow-y: auto; -webkit-overflow-scrolling: touch; padding: 0 2.5vw; box-sizing: border-box; }
   .ch-haut { height: calc(min(2.4vw, 3vh, 26px) * 2.4 + 2vh); display: flex; align-items: center; padding-right: 160px; }
   .ch-haut h2 { margin: 0; color: #2E7D32; font-weight: 900; font-size: clamp(20px, min(2.6vw, 3.6vh), 34px); }
-  .ch-grille { display: flex; flex-wrap: wrap; gap: 16px; justify-content: center; align-content: start; }
+  .ch-grille { display: flex; flex-wrap: wrap; gap: 16px; justify-content: center; align-content: start; padding-bottom: 24px; }
   .ch-grille .ch-video { width: var(--chl, 100%); flex: none; }
   .ch-video { aspect-ratio: 16 / 9; background: #000; border-radius: 14px; overflow: hidden; box-shadow: 0 4px 14px rgba(13,59,102,0.22); }
   .ch-video iframe { width: 100%; height: 100%; border: 0; display: block; }
-  .plein-ecran.ch .b-fermer { font-size: min(2.4vw, 3vh, 26px); }
+  .plein-ecran.ch .b-fermer { font-size: min(2.4vw, 3vh, 26px); position: fixed; z-index: 5; }   /* reste en place quand on fait défiler */
   @media (max-width: 600px) { .plein-ecran.ch { overflow-y: auto; } .ch-haut { padding-right: 110px; height: 64px; } .ch-grille { padding-bottom: 20px; }
     .plein-ecran.ch .b-fermer { font-size: 16px; } }
   .plein-ecran.dg { background: #111; overflow: hidden; }
@@ -1277,7 +1277,7 @@
 <div id="statut"></div>
 
 <script>
-var VERSION = "24/12/2026 à 16 h 24";   /* date et heure de la publication (mise à jour à chaque envoi) */
+var VERSION = "24/12/2026 à 16 h 27";   /* date et heure de la publication (mise à jour à chaque envoi) */
 /* =====================================================================
    RÉGLAGES
    Les rendez-vous sont dans la Google Sheet (onglet RDV).
@@ -2388,12 +2388,10 @@ function placerChansons() {
   var f = document.querySelector(".plein-ecran.ch"); if (!f) return;
   var g = f.querySelector(".ch-grille"), n = CHANSONS.length;
   if (window.matchMedia("(max-width: 600px)").matches) { g.style.setProperty("--chl", "100%"); return; }
-  var W = g.clientWidth, H = f.clientHeight - g.offsetTop - 16, esp = 16, meilleur = 0, col = 1;
-  for (var c = 1; c <= n; c++) {
-    var l = Math.ceil(n / c), larg = Math.min((W - esp * (c - 1)) / c, ((H - esp * (l - 1)) / l) * 16 / 9);
-    if (larg > meilleur) { meilleur = larg; col = c; }
-  }
-  g.style.setProperty("--chl", Math.floor(meilleur - 2) + "px");   /* la dernière ligne, incomplète, est centrée */
+  /* 2 vidéos par ligne, aussi grandes que possible (une ligne tient toujours à l'écran) ; on fait défiler pour les suivantes */
+  var W = g.clientWidth, H = f.clientHeight - g.offsetTop - 16, esp = 16;
+  var meilleur = Math.min((W - esp) / 2, H * 16 / 9);
+  g.style.setProperty("--chl", Math.floor(meilleur - 12) + "px");   /* marge pour la barre de défilement ; la dernière vidéo, seule, est centrée */
 }
 window.addEventListener("resize", function () { setTimeout(placerChansons, 80); });
 $("b-chansons").addEventListener("click", ouvrirChansons);
