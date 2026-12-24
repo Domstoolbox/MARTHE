@@ -1232,7 +1232,7 @@
 <div id="statut"></div>
 
 <script>
-var VERSION = "24/12/2026 à 13 h 55";   /* date et heure de la publication (mise à jour à chaque envoi) */
+var VERSION = "24/12/2026 à 14 h 03";   /* date et heure de la publication (mise à jour à chaque envoi) */
 /* =====================================================================
    RÉGLAGES
    Les rendez-vous sont dans la Google Sheet (onglet RDV).
@@ -1385,7 +1385,7 @@ function verifierChat() {
     chat.dernier = j.dernier || chat.dernier;
     stocker("marthe_chat", JSON.stringify(chat.messages)); stocker("marthe_chat_dernier", chat.dernier);
     var deLautre = nouveaux.filter(function (m) { return !m.deMoi; });
-    if (deLautre.length && !premier) relancer();   /* un message qui arrive compte comme une activité */
+    if (deLautre.length && !premier) { relancer(); carillon(); }   /* un message qui arrive : activité + carillon */
     var ouvert = $("fen-chat").classList.contains("ouverte");
     chat.ecrit = j.ecrit || [];
     if (ouvert) { if (nouveaux.length || effacees) dessinerChat(); else majEcrit(); }
@@ -1556,6 +1556,22 @@ function montrerBoutonsBip() { majBoutonsBip(); }
 function couperBip() {
   if (sourceBip) { bipCoupe = true; arreterBip(); }
   else { bipCoupe = false; debloquerAudio(); demarrerBip(); }
+}
+/* carillon (nouveau mail ou nouveau message de discussion) : trois notes de cloche descendantes */
+function carillon() {
+  debloquerAudio(); if (!ctxAudio || ctxAudio.state !== "running") return;   /* l'iPad n'autorise le son qu'après un premier toucher */
+  var t0 = ctxAudio.currentTime + 0.05, maitre = ctxAudio.createGain();
+  maitre.gain.value = 0.32; maitre.connect(ctxAudio.destination);
+  [[659.25, 0], [523.25, 0.45], [392, 0.9]].forEach(function (n) {
+    [[1, 1], [2.0, 0.35], [3.01, 0.18], [4.2, 0.08]].forEach(function (h) {   /* partiels d'une cloche */
+      var o = ctxAudio.createOscillator(), g = ctxAudio.createGain(), t = t0 + n[1];
+      o.type = "sine"; o.frequency.value = n[0] * h[0];
+      g.gain.setValueAtTime(0.0001, t);
+      g.gain.exponentialRampToValueAtTime(h[1], t + 0.012);
+      g.gain.exponentialRampToValueAtTime(0.0001, t + 2.2 / h[0] + 0.4);
+      o.connect(g); g.connect(maitre); o.start(t); o.stop(t + 2.8);
+    });
+  });
 }
 function demarrerBip() {
   if (sourceBip) { majBoutonsBip(); return; }
@@ -3001,13 +3017,18 @@ function ouvrirReglagesVisio() {
 $("b-reglvisio").addEventListener("click", ouvrirReglagesVisio);
 
 /* ===================== Mails reçus par Marthe ===================== */
-var erreurMails = "";
+var erreurMails = "", mailsConnus = null;
 function jetonMail() { return lire("marthe_jeton_mail") || ""; }
 function majBoutonMails() {
   var b = $("b-mails"), p = $("pastille");
   b.hidden = false;
   var n = mails.filter(function (m) { return m.nonLu; }).length;
   p.hidden = !n; p.textContent = n;
+  /* carillon quand un mail non lu arrive pendant que l'agenda est ouvert (pas au premier chargement) */
+  var ids = mails.filter(function (m) { return m.nonLu; }).map(function (m) { return String(m.id); });
+  if (mailsConnus && ids.some(function (id) { return !mailsConnus[id]; })) carillon();
+  mailsConnus = mailsConnus || {};
+  mails.forEach(function (m) { mailsConnus[String(m.id)] = 1; });
   equilibrerTuiles();
 }
 function chargerMails() {
