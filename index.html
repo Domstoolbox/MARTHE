@@ -940,17 +940,31 @@
   /* ===== iPad / ordinateur : écran d'accueil (éphéméride + message du jour + 4 grandes tuiles), l'agenda s'ouvre avec sa tuile ===== */
   #accueil[hidden] { display: none !important; }
   body.mode-accueil:not(.agenda-ouvert) nav, body.mode-accueil:not(.agenda-ouvert) #semaine { display: none !important; }
-  body.mode-accueil:not(.agenda-ouvert) header { height: var(--hv, 100vh); box-sizing: border-box; display: grid; grid-template-columns: 1fr auto;
-    grid-template-rows: auto minmax(0, 40fr) minmax(0, 60fr); align-items: stretch; padding: 1vh 2.5vw 2.5vh; row-gap: 2.4vh; column-gap: 2vw; }
-  body.mode-accueil:not(.agenda-ouvert) header > .aujourdhui { grid-row: 1; grid-column: 1; align-self: center; }
-  body.mode-accueil:not(.agenda-ouvert) header > .droite { grid-row: 1; grid-column: 2; align-self: center; }
-  body.mode-accueil #accueil { grid-row: 2; grid-column: 1 / 3; display: flex; gap: 2vw; min-height: 0; }
+  body.mode-accueil:not(.agenda-ouvert) header { height: var(--hv, 100vh); box-sizing: border-box; display: grid;
+    grid-template-columns: repeat(3, minmax(0, 1fr)); grid-template-rows: auto minmax(0, 40fr) minmax(0, 60fr); align-items: stretch;
+    padding: 1vh 2.5vw 2.5vh; row-gap: 2.4vh; column-gap: 2.5vw; }
+  body.mode-accueil:not(.agenda-ouvert) header > .aujourdhui { grid-row: 1; grid-column: 1 / 3; align-self: center; }
+  body.mode-accueil:not(.agenda-ouvert) header > .droite { grid-row: 1; grid-column: 3; align-self: center; justify-self: end; }
+  body.mode-accueil #accueil { grid-row: 2; grid-column: 1 / 4; display: flex; gap: 2vw; min-height: 0; }
   body.mode-accueil.agenda-ouvert #accueil { display: none !important; }
   body.mode-accueil:not(.agenda-ouvert) .boutons-haut { grid-row: 3; grid-column: 1 / 3; min-height: 0; display: grid !important;
     grid-template-columns: 1fr 1fr; grid-template-rows: 1fr 1fr; gap: 2.2vh 2.5vw; margin: 0; }
   body.mode-accueil.agenda-ouvert .boutons-haut { display: none !important; }
   body.mode-accueil:not(.agenda-ouvert) .boutons-haut .b-carre, body.mode-accueil:not(.agenda-ouvert) .boutons-haut #b-message { max-width: none !important; width: auto; min-height: 0; border-radius: 26px;
-    font-size: clamp(24px, min(4.6vw, 6.6vh), 66px) !important; line-height: 1.12; }
+    font-size: var(--ft, clamp(20px, min(3.4vw, 6vh), 56px)) !important; line-height: 1.12; }
+  /* colonne de droite : CHANSONS DE DOM + diaporama (même largeur qu'une tuile) */
+  #ac-cote { display: none; }
+  body.mode-accueil:not(.agenda-ouvert) #ac-cote { grid-row: 3; grid-column: 3; display: grid; grid-template-rows: minmax(0, 1fr) minmax(0, 1fr); gap: 2.2vh; min-height: 0; min-width: 0; }
+  #b-chansons { min-height: 0; width: auto; max-width: none; border-radius: 26px; background: #43A047; box-shadow: 0 4px 12px rgba(67,160,71,0.35);
+    font-size: var(--ft, clamp(20px, min(3.4vw, 6vh), 56px)) !important; line-height: 1.12; }
+  #ac-photos { flex: 1 1 auto; min-height: 0; position: relative; border-radius: 26px; overflow: hidden; background: #FFF;
+    box-shadow: 0 4px 14px rgba(13,59,102,0.22); }
+  #ac-photos .couche { position: absolute; inset: 0; opacity: 0; transition: opacity 1.2s ease; }
+  #ac-photos .couche.vue { opacity: 1; }
+  #ac-photos .flou { position: absolute; inset: -20px; width: calc(100% + 40px); height: calc(100% + 40px); object-fit: cover; filter: blur(18px) brightness(0.85); }
+  #ac-photos .net { position: absolute; inset: 0; width: 100%; height: 100%; object-fit: contain; }
+  #ac-photos .attente { position: absolute; inset: 0; display: flex; align-items: center; justify-content: center; text-align: center; padding: 8%;
+    color: #9a948a; font-weight: 800; font-size: clamp(14px, min(1.6vw, 2.4vh), 22px); line-height: 1.3; }
   body.mode-accueil #b-relire, body.mode-accueil #b-visio { display: none !important; }
   body.mode-accueil #b-agenda { background: #00838F !important; box-shadow: 0 4px 12px rgba(0,131,143,0.35); }
   #ac-ephem { flex: none; align-self: stretch; aspect-ratio: 0.8; height: 100%; background: #FFF; border-radius: 26px; overflow: hidden;
@@ -986,7 +1000,11 @@
   #accueil.noel #ac-titre { color: #C62828; }
   #accueil.noel #ac-ephem .ep-mois { background: #1B5E20; }
   @media (orientation: portrait) {
-    body.mode-accueil:not(.agenda-ouvert) header { grid-template-rows: auto minmax(0, 42fr) minmax(0, 58fr); }
+    body.mode-accueil:not(.agenda-ouvert) header { grid-template-columns: repeat(2, minmax(0, 1fr)); grid-template-rows: auto minmax(0, 34fr) minmax(0, 40fr) minmax(0, 26fr); }
+    body.mode-accueil:not(.agenda-ouvert) header > .aujourdhui { grid-column: 1; }
+    body.mode-accueil:not(.agenda-ouvert) header > .droite { grid-column: 2; }
+    body.mode-accueil #accueil { grid-column: 1 / 3; }
+    body.mode-accueil:not(.agenda-ouvert) #ac-cote { grid-row: 4; grid-column: 1 / 3; grid-template-rows: minmax(0, 1fr); grid-template-columns: 1fr 1fr; gap: 2.5vw; }
     #ac-ephem .ep-jour { font-size: clamp(60px, min(19vw, 13vh), 170px); }
     #ac-ephem .ep-mois { font-size: clamp(15px, 3.4vw, 30px); } #ac-ephem .ep-nom { font-size: clamp(16px, 4vw, 34px); }
   }
@@ -1104,6 +1122,10 @@
     <button id="b-relire" class="b-carre" hidden><span>AFFICHER <br class="p3">LE <br class="l2">MESSAGE <br class="p3">DU JOUR</span></button>
     <a id="b-visio" class="b-carre" target="_blank" rel="noopener" hidden><span id="visio-nom">APPELER</span></a>
   </div>
+  <div id="ac-cote">
+    <button id="b-chansons" class="b-carre"><span>CHANSONS <br>DE DOM</span></button>
+    <div id="ac-photos"><div class="attente">Les photos de la famille s'afficheront ici</div></div>
+  </div>
   <div class="droite">
     <button id="b-bip" hidden>Couper le bip</button>
     <span id="presence" hidden></span>
@@ -1170,7 +1192,7 @@
 <div id="statut"></div>
 
 <script>
-var VERSION = "24/12/2026 à 9 h 38";   /* date et heure de la publication (mise à jour à chaque envoi) */
+var VERSION = "24/12/2026 à 9 h 57";   /* date et heure de la publication (mise à jour à chaque envoi) */
 /* =====================================================================
    RÉGLAGES
    Les rendez-vous sont dans la Google Sheet (onglet RDV).
@@ -2029,6 +2051,7 @@ function majModeTel() {
   document.body.classList.toggle("mode-tel", actif);
   document.body.classList.toggle("mode-accueil", accueil);
   if (typeof majNeigeAccueil === "function") majNeigeAccueil();
+  setTimeout(function () { if (typeof ajusterTuilesAccueil === "function") ajusterTuilesAccueil(); }, 30);
   $("b-agenda").hidden = !(actif || accueil);
   $("b-agenda-fermer").hidden = !((actif || accueil) && document.body.classList.contains("agenda-ouvert"));
   if (!actif && !accueil) document.body.classList.remove("agenda-ouvert");
@@ -2132,6 +2155,74 @@ function majNeigeAccueil() {
   }
 }
 setInterval(majNeigeAccueil, 2000);
+/* CHANSONS DE DOM : le site de Marthe */
+$("b-chansons").addEventListener("click", function () { window.open("https://sites.google.com/view/lesitedemarthe/", "_blank"); });
+
+/* même taille de texte pour les 5 tuiles de l'accueil, la plus grande qui tient (sans couper un mot) */
+function ajusterTuilesAccueil() {
+  var b = document.body.classList;
+  if (!b.contains("mode-accueil") || b.contains("agenda-ouvert")) return;
+  var tuiles = [$("b-message"), $("b-mails"), $("b-tel"), $("b-agenda"), $("b-chansons")].filter(function (e) { return e && !e.hidden && e.offsetWidth; });
+  var h = document.documentElement;
+  h.style.removeProperty("--ft");
+  if (!tuiles.length) return;
+  var taille = parseFloat(getComputedStyle(tuiles[0]).fontSize);
+  function tient() {
+    return tuiles.every(function (e) {
+      var sp = e.querySelector("span"); if (!sp) return true;
+      return sp.scrollWidth <= e.clientWidth - 0.9 * taille && e.scrollHeight <= e.clientHeight + 1;
+    });
+  }
+  while (!tient() && taille > 12) { taille -= 1; h.style.setProperty("--ft", taille + "px"); }
+}
+window.addEventListener("resize", function () { setTimeout(ajusterTuilesAccueil, 60); });
+
+/* diaporama : photos du dossier « PHOTOS AGENDA » (Drive de Marthe), une toutes les 8 secondes, en fondu */
+var diapo = { ids: [], quand: 0, rang: 0, cache: {}, couche: 0, enCours: false };
+function diapoActif() { var b = document.body.classList; return b.contains("mode-accueil") && !b.contains("agenda-ouvert") && !document.hidden; }
+function chargerDiapo(id) {
+  if (diapo.cache[id]) return Promise.resolve(diapo.cache[id]);
+  return appelScript({ action: "diapo", id: id }).then(function (j) {
+    if (!j.src) throw new Error("photo");
+    var cles = Object.keys(diapo.cache); if (cles.length > 25) delete diapo.cache[cles[0]];
+    diapo.cache[id] = j.src; return j.src;
+  });
+}
+function montrerDiapo(src) {
+  var z = $("ac-photos"), att = z.querySelector(".attente"); if (att) att.remove();
+  var c = el("div", "couche"), f = el("img", "flou"), n = el("img", "net");
+  f.src = src; n.src = src; f.alt = ""; n.alt = "";
+  c.appendChild(f); c.appendChild(n); z.appendChild(c);
+  n.onload = function () {
+    requestAnimationFrame(function () { c.classList.add("vue"); });
+    var vieilles = z.querySelectorAll(".couche"); 
+    setTimeout(function () { for (var i = 0; i < vieilles.length - 1; i++) vieilles[i].remove(); }, 1400);
+  };
+}
+function avancerDiapo() {
+  if (!diapoActif() || diapo.enCours) return;
+  var maint = Date.now();
+  if (maint - diapo.quand > 30 * 60000) {   /* la liste des photos est relue toutes les 30 min */
+    diapo.quand = maint; diapo.enCours = true;
+    appelScript({ action: "diapos" }).then(function (j) {
+      diapo.enCours = false;
+      var ids = (j.ids || []).slice();
+      for (var i = ids.length - 1; i > 0; i--) { var k = Math.floor(Math.random() * (i + 1)), t = ids[i]; ids[i] = ids[k]; ids[k] = t; }   /* ordre au hasard */
+      diapo.ids = ids; diapo.rang = 0; avancerDiapo();
+    }).catch(function () { diapo.enCours = false; diapo.quand = maint - 25 * 60000; });   /* nouvel essai dans 5 min */
+    return;
+  }
+  if (!diapo.ids.length) return;
+  var id = diapo.ids[diapo.rang % diapo.ids.length]; diapo.rang++;
+  diapo.enCours = true;
+  chargerDiapo(id).then(function (src) {
+    diapo.enCours = false; montrerDiapo(src);
+    var suivant = diapo.ids[diapo.rang % diapo.ids.length]; if (suivant) chargerDiapo(suivant).catch(function () {});   /* la suivante est prête à temps */
+  }).catch(function () { diapo.enCours = false; });
+}
+setInterval(avancerDiapo, 8000);
+setTimeout(avancerDiapo, 1500);
+
 function ajusterAccueil() {
   var a = $("accueil"), z = $("ac-zone"), t = $("ac-texte");
   if (a.hidden || !z.clientHeight) return;
