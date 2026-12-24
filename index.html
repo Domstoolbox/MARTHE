@@ -1277,7 +1277,7 @@
 <div id="statut"></div>
 
 <script>
-var VERSION = "24/12/2026 à 16 h 19";   /* date et heure de la publication (mise à jour à chaque envoi) */
+var VERSION = "24/12/2026 à 16 h 22";   /* date et heure de la publication (mise à jour à chaque envoi) */
 /* =====================================================================
    RÉGLAGES
    Les rendez-vous sont dans la Google Sheet (onglet RDV).
@@ -2375,6 +2375,8 @@ function ouvrirChansons() {
     fr.src = "https://www.youtube.com/embed/" + id + "?rel=0&playsinline=1&modestbranding=1&cc_load_policy=0&iv_load_policy=3&hl=fr";
     fr.title = "Chanson"; fr.setAttribute("allow", "autoplay; encrypted-media; picture-in-picture; fullscreen");
     fr.setAttribute("allowfullscreen", ""); fr.setAttribute("loading", "eager");
+    /* la vidéo se lit dans sa vignette, mais toucher le titre ou le logo YouTube n'ouvre plus YouTube à la place de l'agenda */
+    fr.setAttribute("sandbox", "allow-scripts allow-same-origin allow-presentation");
     c.appendChild(fr); g.appendChild(c);
   });
   f.appendChild(g);
