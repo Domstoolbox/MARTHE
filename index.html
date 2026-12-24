@@ -937,6 +937,61 @@
     .sx-fil { display: none; } .sx.fil-ouvert .sx-fil { display: flex; } .sx.fil-ouvert .sx-liste { display: none; }
     .sx-retour { display: block; } .sx-ftete .sx-nb { display: none; } .sx-bulle { max-width: 85%; }
   }
+  /* ===== iPad / ordinateur : écran d'accueil (éphéméride + message du jour + 4 grandes tuiles), l'agenda s'ouvre avec sa tuile ===== */
+  #accueil[hidden] { display: none !important; }
+  body.mode-accueil:not(.agenda-ouvert) nav, body.mode-accueil:not(.agenda-ouvert) #semaine { display: none !important; }
+  body.mode-accueil:not(.agenda-ouvert) header { height: var(--hv, 100vh); box-sizing: border-box; display: grid; grid-template-columns: 1fr auto;
+    grid-template-rows: auto minmax(0, 40fr) minmax(0, 60fr); align-items: stretch; padding: 1vh 2.5vw 2.5vh; row-gap: 2.4vh; column-gap: 2vw; }
+  body.mode-accueil:not(.agenda-ouvert) header > .aujourdhui { grid-row: 1; grid-column: 1; align-self: center; }
+  body.mode-accueil:not(.agenda-ouvert) header > .droite { grid-row: 1; grid-column: 2; align-self: center; }
+  body.mode-accueil #accueil { grid-row: 2; grid-column: 1 / 3; display: flex; gap: 2vw; min-height: 0; }
+  body.mode-accueil.agenda-ouvert #accueil { display: none !important; }
+  body.mode-accueil:not(.agenda-ouvert) .boutons-haut { grid-row: 3; grid-column: 1 / 3; min-height: 0; display: grid !important;
+    grid-template-columns: 1fr 1fr; grid-template-rows: 1fr 1fr; gap: 2.2vh 2.5vw; margin: 0; }
+  body.mode-accueil.agenda-ouvert .boutons-haut { display: none !important; }
+  body.mode-accueil:not(.agenda-ouvert) .boutons-haut .b-carre, body.mode-accueil:not(.agenda-ouvert) .boutons-haut #b-message { max-width: none !important; width: auto; min-height: 0; border-radius: 26px;
+    font-size: clamp(24px, min(4.6vw, 6.6vh), 66px) !important; line-height: 1.12; }
+  body.mode-accueil #b-relire, body.mode-accueil #b-visio { display: none !important; }
+  body.mode-accueil #b-agenda { background: #00838F !important; box-shadow: 0 4px 12px rgba(0,131,143,0.35); }
+  #ac-ephem { flex: none; align-self: stretch; aspect-ratio: 0.8; height: 100%; background: #FFF; border-radius: 26px; overflow: hidden;
+    text-align: center; color: #1A1A1A; position: relative; display: flex; flex-direction: column; box-shadow: 0 4px 14px rgba(13,59,102,0.22); }
+  @media (orientation: portrait) { #ac-ephem { max-width: 34%; } }
+  /* rappel des médicaments dans la tuile AGENDA (accueil iPad) : pas de bulle qui cache une autre tuile */
+  #b-agenda .ag-bulle[hidden] { display: none; }
+  #b-agenda .ag-bulle { display: block; margin-top: 0.5em; background: #FFF8E1; color: #000; border: 4px solid #FF8F00; border-radius: 18px;
+    padding: 0.35em 0.8em; font-size: 0.38em; font-weight: 800; line-height: 1.25; max-width: 90%; text-wrap: balance;
+    animation: clignote 1.2s ease-in-out infinite; }
+  #ac-ephem::before, #ac-ephem::after { content: ""; position: absolute; top: 6px; width: 12px; height: 12px; border-radius: 50%;
+    background: rgba(0,0,0,0.28); box-shadow: inset 0 2px 2px rgba(0,0,0,0.35); }
+  #ac-ephem::before { left: 22%; } #ac-ephem::after { right: 22%; }
+  #ac-ephem .ep-mois { font-size: clamp(14px, min(2.1vw, 3.2vh), 30px); padding: 1.7em 4px 0.45em; background: #C62828; letter-spacing: 0.06em; }
+  #ac-ephem .ep-jour { flex: 1; display: flex; align-items: center; justify-content: center; font-size: clamp(50px, min(9vw, 13vh), 150px); padding: 0; }
+  #ac-ephem .ep-nom { font-size: clamp(15px, min(2.4vw, 3.4vh), 32px); padding: 0 4px 0.6em; }
+  #ac-msg { flex: 1 1 auto; min-width: 0; background: #FFF; border-radius: 26px; display: flex; flex-direction: column; position: relative;
+    padding: 1.6vh 2vw 1.6vh; box-sizing: border-box; box-shadow: 0 4px 14px rgba(13,59,102,0.22); }
+  #ac-titre { flex: none; font-weight: 900; font-size: clamp(12px, min(1.4vw, 2vh), 18px); letter-spacing: 0.08em; color: #0D3B66; opacity: 0.75; margin-bottom: 0.6vh; }
+  #ac-zone { flex: 1 1 auto; min-height: 0; overflow: hidden; display: flex; align-items: center; }
+  #ac-texte { font-weight: 700; line-height: 1.22; white-space: pre-line; text-wrap: pretty; overflow-wrap: normal; word-break: normal; hyphens: manual;
+    max-width: 100%; color: #1A1A1A; }
+  #ac-texte.vide { color: #9a948a; font-weight: 700; }
+  #ac-zone:has(.vide) { justify-content: center; }
+  #ac-bas { flex: none; display: flex; justify-content: flex-end; align-items: center; gap: 8px; margin-top: 0.6vh; }
+  #ac-bas[hidden] { display: none; }
+  #ac-ok { flex: none; background: #2E7D32; color: #FFF; font-size: clamp(20px, min(2.6vw, 3.6vh), 36px); font-weight: 900;
+    border-radius: 18px; padding: 0.35em 1.2em; border: none; box-shadow: 0 4px 12px rgba(46,125,50,0.4); }
+  #ac-aide { display: flex; align-items: center; gap: 6px; pointer-events: none; }
+  #ac-aide .r-bulle { background: #FFF8E1; color: #000; border: 4px solid #FF8F00; border-radius: 20px; padding: 6px 14px; font-weight: 800;
+    font-size: clamp(13px, min(1.6vw, 2.2vh), 21px); text-align: center; white-space: nowrap; animation: clignote 1.2s ease-in-out infinite; }
+  #ac-aide .r-main { font-size: clamp(34px, 4.5vh, 52px); line-height: 1; animation: pointe-d 1s ease-in-out infinite, clignote 1.2s ease-in-out infinite; }
+  #accueil.noel #ac-titre { color: #C62828; }
+  #accueil.noel #ac-ephem .ep-mois { background: #1B5E20; }
+  @media (orientation: portrait) {
+    body.mode-accueil:not(.agenda-ouvert) header { grid-template-rows: auto minmax(0, 42fr) minmax(0, 58fr); }
+    #ac-ephem .ep-jour { font-size: clamp(60px, min(19vw, 13vh), 170px); }
+    #ac-ephem .ep-mois { font-size: clamp(15px, 3.4vw, 30px); } #ac-ephem .ep-nom { font-size: clamp(16px, 4vw, 34px); }
+  }
+  body.mode-accueil.agenda-ouvert header { padding-right: calc(2vw + min(2.4vw, 3vh, 26px) * 7); }
+  body.mode-accueil #b-agenda-fermer { font-size: min(2.4vw, 3vh, 26px); padding: 0.45em 1em; top: max(1vh, env(safe-area-inset-top)); right: max(1.5vw, env(safe-area-inset-right)); }
   #signature { display: none; position: fixed; left: 0; right: 0; bottom: 6px; text-align: center; font-size: 11px; color: #9a948a; pointer-events: none; }
   body.mode-tel:not(.agenda-ouvert) #signature { display: block; }
   /* appel depuis l'annuaire (téléphone) */
@@ -1003,11 +1058,19 @@
 
 <header>
   <div class="aujourdhui"><small>Aujourd'hui, nous sommes le </small><span id="dateJour"></span><button id="b-chat" hidden aria-label="Discussion"></button></div>
+  <div id="accueil" hidden>
+    <div id="ac-ephem"><div class="ep-mois" id="ac-mois"></div><div class="ep-jour" id="ac-jour"></div><div class="ep-nom" id="ac-nom"></div></div>
+    <div id="ac-msg">
+      <div id="ac-titre">💌 MESSAGE DU JOUR</div>
+      <div id="ac-zone"><div id="ac-texte"></div></div>
+      <div id="ac-bas"><div id="ac-aide"><div class="r-bulle">Clique ici pour indiquer que tu<br>as lu le message du jour</div><div class="r-main">👉</div></div><button id="ac-ok">OK !</button></div>
+    </div>
+  </div>
   <div class="boutons-haut">
     <button id="b-message" class="b-carre"><span>ENVOYER <br>UN MAIL</span></button>
     <button id="b-mails" class="b-carre" hidden><span>LIRE <br>MES MAILS</span><span id="pastille" class="pastille" hidden></span></button>
     <button id="b-tel" class="b-carre"><span class="lib-ipad">ANNUAIRE <br>TÉLÉPHONIQUE</span><span class="lib-tel">TÉLÉPHONER</span></button>
-    <button id="b-agenda" class="b-carre" hidden><span>AGENDA</span></button>
+    <button id="b-agenda" class="b-carre" hidden><span>AGENDA</span><span class="ag-bulle" hidden></span></button>
     <button id="b-relire" class="b-carre" hidden><span>AFFICHER <br class="p3">LE <br class="l2">MESSAGE <br class="p3">DU JOUR</span></button>
     <a id="b-visio" class="b-carre" target="_blank" rel="noopener" hidden><span id="visio-nom">APPELER</span></a>
   </div>
@@ -1930,11 +1993,54 @@ var EST_TELEPHONE = /Android.*Mobile|iPhone/i.test(navigator.userAgent);
    l'agenda ne s'affiche qu'en touchant la tuile AGENDA (et FERMER y revient) */
 function majModeTel() {
   var actif = EST_TELEPHONE && chat.estMarthe && !edition;
+  var accueil = !EST_TELEPHONE && !edition;   /* iPad / ordinateur : écran d'accueil, l'agenda s'ouvre avec sa tuile */
   document.body.classList.toggle("mode-tel", actif);
-  $("b-agenda").hidden = !actif;
-  $("b-agenda-fermer").hidden = !(actif && document.body.classList.contains("agenda-ouvert"));
-  if (!actif) document.body.classList.remove("agenda-ouvert");
+  document.body.classList.toggle("mode-accueil", accueil);
+  $("b-agenda").hidden = !(actif || accueil);
+  $("b-agenda-fermer").hidden = !((actif || accueil) && document.body.classList.contains("agenda-ouvert"));
+  if (!actif && !accueil) document.body.classList.remove("agenda-ouvert");
+  majAccueil();
 }
+/* écran des tuiles seules (téléphone, ou accueil iPad) : l'agenda n'est pas affiché */
+function tuilesSeules() {
+  var b = document.body.classList;
+  return (b.contains("mode-tel") || b.contains("mode-accueil")) && !b.contains("agenda-ouvert");
+}
+/* accueil iPad : éphéméride + message du jour (taille du texte ajustée à la zone) */
+function majAccueil() {
+  var a = $("accueil"); if (!a || typeof MOIS === "undefined" || !MOIS) return;
+  var actif = document.body.classList.contains("mode-accueil");
+  a.hidden = !actif;
+  if (!actif) return;
+  var auj = maintenant();
+  $("ac-mois").textContent = MOIS[auj.getMonth()].toUpperCase();
+  $("ac-jour").textContent = auj.getDate();
+  $("ac-nom").textContent = JOURS[auj.getDay()].toLowerCase();
+  var t = $("ac-texte"), texte = annonce && annonce.texte ? String(annonce.texte) : "";
+  a.classList.toggle("noel", !!(annonce && annonce.theme === "noel"));
+  var propre = texte ? texte.replace(/(\d) +(h|min|mn|€|%|ans?|kg|km)(?![\wà-ü])/gi, "$1\u00A0$2")
+    .replace(/ ([:;!?»])/g, "\u00A0$1").replace(/« /g, "«\u00A0")
+    .replace(/(\S)-(?=\S)/g, "$1\u2011") : "Pas de message aujourd'hui";   /* jamais de coupure sur un trait d'union */
+  t.classList.toggle("vide", !texte);
+  var aLire = !!texte && annonceAMontrer();
+  var change = t.textContent !== propre || $("ac-bas").hidden === aLire || a.getAttribute("data-l") !== String(a.clientWidth) + "x" + a.clientHeight;
+  t.textContent = propre;
+  $("ac-bas").hidden = !aLire;
+  if (change) ajusterAccueil();
+}
+function ajusterAccueil() {
+  var a = $("accueil"), z = $("ac-zone"), t = $("ac-texte");
+  if (a.hidden || !z.clientHeight) return;
+  a.setAttribute("data-l", String(a.clientWidth) + "x" + a.clientHeight);
+  var bas = 10, haut = 160;
+  while (haut - bas > 1) {
+    var m = Math.floor((bas + haut) / 2);
+    t.style.fontSize = m + "px";
+    if (t.scrollHeight > z.clientHeight || t.scrollWidth > z.clientWidth || motTropLong(t, z.clientWidth)) haut = m; else bas = m;
+  }
+  t.style.fontSize = (t.classList.contains("vide") ? Math.min(bas, 26) : bas) + "px";
+}
+window.addEventListener("resize", function () { setTimeout(majAccueil, 50); });
 function ouvrirAgendaTel() {
   document.body.classList.add("agenda-ouvert"); majModeTel();
   window.scrollTo(0, 0); relancer(); setTimeout(majRappel, 50);
@@ -2374,7 +2480,7 @@ function equilibrerTuiles() {
 function ajusterTuilesHaut() {
   var t = Array.prototype.filter.call(document.querySelectorAll(".boutons-haut .b-carre"), function (e) { return !e.hidden; });
   t.forEach(function (e) { e.style.removeProperty("font-size"); });
-  if (document.body.classList.contains("mode-tel") || window.matchMedia("(max-width: 600px), (max-height: 500px)").matches || !t.length) return;
+  if (document.body.classList.contains("mode-tel") || document.body.classList.contains("mode-accueil") || window.matchMedia("(max-width: 600px), (max-height: 500px)").matches || !t.length) return;
   var taille = parseFloat(getComputedStyle(t[0]).fontSize);
   function tient() {
     return t.every(function (e) {
@@ -3103,7 +3209,8 @@ var annonceForcee = false;   /* rouverte avec « AFFICHER LE MESSAGE DU JOUR » 
 function majAnnonce() {
   var e = $("annonce");
   $("b-relire").hidden = !(annonce && annonce.texte);
-  if ((!annonceAMontrer() && !annonceForcee) || edition) { e.hidden = true; return; }
+  majAccueil();
+  if ((!annonceAMontrer() && !annonceForcee) || edition || document.body.classList.contains("mode-accueil")) { e.hidden = true; return; }
   var neuf = e.hidden || $("an-texte").getAttribute("data-src") !== annonce.texte;
   $("an-texte").setAttribute("data-src", annonce.texte);
   /* pas de coupure entre un nombre et son unité (« 14 h »), ni avant « ! ? : ; » */
@@ -3219,6 +3326,7 @@ $("an-ok").addEventListener("click", function () {
   });
   majRappel();
 });
+$("ac-ok").addEventListener("click", function () { $("an-ok").click(); majAccueil(); majRappel(); });
 $("an-roue").addEventListener("click", function () {
   var c = $("an-couleurs");
   if (!c.hidden) { c.hidden = true; return; }
@@ -3384,8 +3492,9 @@ function majRappel() {
   var t = texteRappel();
   var tete = document.querySelector(".jour.auj .jour-tete");
   actionRappel = function () { ouvrirJour(cle(maintenant())); };
-  var tuilesSeules = document.body.classList.contains("mode-tel") && !document.body.classList.contains("agenda-ouvert");
+  var tuilesSeules = window.tuilesSeules();
   if (tuilesSeules) tete = $("b-agenda");
+  if (tuilesSeules && document.body.classList.contains("mode-accueil") && !$("ac-bas").hidden) t = "";   /* d'abord le message du jour (main sur OK) */
   /* plus rien à faire (médicaments pris, mails lus) : on montre le prochain rendez-vous, une fois par jour */
   if (!t && !tuilesSeules && mainRdvActive() && !mails.some(function (m) { return m.nonLu; }) && lire("marthe_rdv_vu") !== cle(maintenant())) {
     var rp = prochainRdv(), carteRdv = rp && rp.id ? document.querySelector('.rdv[data-id="' + rp.id + '"]') : null;
@@ -3395,6 +3504,10 @@ function majRappel() {
     }
   }
   var fenetre = document.querySelector(".voile.ouverte, .plein-ecran");
+  var bulleTuile = $("b-agenda").querySelector(".ag-bulle");
+  var dansTuile = !!t && tuilesSeules && document.body.classList.contains("mode-accueil") && !fenetre && !edition;
+  bulleTuile.hidden = !dansTuile;
+  if (dansTuile) { var tt = "👆 " + t; if (bulleTuile.textContent !== tt) bulleTuile.textContent = tt; r.hidden = true; return; }
   if (!t || !tete || fenetre || edition || decalage !== 0) { r.hidden = true; return; }
   if ($("rappel-texte").textContent !== t) $("rappel-texte").textContent = t;
   r.hidden = false;
@@ -3416,7 +3529,9 @@ function majRappelMails() {
   var n = mails.filter(function (m) { return m.nonLu; }).length;
   var fenetre = document.querySelector(".voile.ouverte, .plein-ecran");
   /* une seule consigne à la fois : le rappel des médicaments passe en premier */
-  if (!n || bt.hidden || fenetre || edition || !$("rappel").hidden) { r.hidden = true; return; }
+  var accueilALire = document.body.classList.contains("mode-accueil") && !document.body.classList.contains("agenda-ouvert") && !$("ac-bas").hidden;
+  var bulleAgenda = $("b-agenda").querySelector(".ag-bulle");
+  if (!n || bt.hidden || fenetre || edition || !$("rappel").hidden || accueilALire || (bulleAgenda && !bulleAgenda.hidden)) { r.hidden = true; return; }
   var t = n > 1 ? "Clique ici pour lire tes " + n + " nouveaux messages" : "Clique ici pour lire ton nouveau message";
   if ($("rappel-mails-texte").textContent !== t) $("rappel-mails-texte").textContent = t;
   r.hidden = false;
