@@ -984,7 +984,7 @@
   .ch-haut { height: calc(min(2.4vw, 3vh, 26px) * 2.4 + 2vh); display: flex; align-items: center; padding-right: 160px; }
   .ch-haut h2 { margin: 0; color: #2E7D32; font-weight: 900; font-size: clamp(20px, min(2.6vw, 3.6vh), 34px); }
   .ch-grille { display: flex; flex-wrap: wrap; gap: 16px; justify-content: center; align-content: start; padding-bottom: 24px; }
-  .ch-grille .ch-video { width: var(--chl, 100%); flex: none; }
+  .ch-grille .ch-video { width: var(--chl, 100%); height: var(--chh, auto); flex: none; }   /* hauteur calculée : les vieux iPad ignorent aspect-ratio */
   .ch-video { aspect-ratio: 16 / 9; background: #000; border-radius: 14px; overflow: hidden; box-shadow: 0 4px 14px rgba(13,59,102,0.22); }
   .ch-video iframe { width: 100%; height: 100%; border: 0; display: block; }
   .plein-ecran.ch .b-fermer { font-size: min(2.4vw, 3vh, 26px); position: fixed; z-index: 5; }   /* reste en place quand on fait défiler */
@@ -1277,7 +1277,7 @@
 <div id="statut"></div>
 
 <script>
-var VERSION = "24/12/2026 à 16 h 27";   /* date et heure de la publication (mise à jour à chaque envoi) */
+var VERSION = "24/12/2026 à 16 h 35";   /* date et heure de la publication (mise à jour à chaque envoi) */
 /* =====================================================================
    RÉGLAGES
    Les rendez-vous sont dans la Google Sheet (onglet RDV).
@@ -2387,11 +2387,15 @@ function ouvrirChansons() {
 function placerChansons() {
   var f = document.querySelector(".plein-ecran.ch"); if (!f) return;
   var g = f.querySelector(".ch-grille"), n = CHANSONS.length;
-  if (window.matchMedia("(max-width: 600px)").matches) { g.style.setProperty("--chl", "100%"); return; }
+  if (window.matchMedia("(max-width: 600px)").matches) {
+    g.style.setProperty("--chl", "100%");
+    g.style.setProperty("--chh", Math.round(g.clientWidth * 9 / 16) + "px"); return;
+  }
   /* 2 vidéos par ligne, aussi grandes que possible (une ligne tient toujours à l'écran) ; on fait défiler pour les suivantes */
   var W = g.clientWidth, H = f.clientHeight - g.offsetTop - 16, esp = 16;
   var meilleur = Math.min((W - esp) / 2, H * 16 / 9);
-  g.style.setProperty("--chl", Math.floor(meilleur - 12) + "px");   /* marge pour la barre de défilement ; la dernière vidéo, seule, est centrée */
+  g.style.setProperty("--chl", Math.floor(meilleur - 12) + "px");
+  g.style.setProperty("--chh", Math.round((meilleur - 12) * 9 / 16) + "px");   /* format 16/9 exact, sur tous les appareils */   /* marge pour la barre de défilement ; la dernière vidéo, seule, est centrée */
 }
 window.addEventListener("resize", function () { setTimeout(placerChansons, 80); });
 $("b-chansons").addEventListener("click", ouvrirChansons);
