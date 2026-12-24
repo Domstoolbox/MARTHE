@@ -965,6 +965,11 @@
   .plein-ecran.dg .couche.vue { opacity: 1; }
   .plein-ecran.dg .flou { position: absolute; inset: -40px; width: calc(100% + 80px); height: calc(100% + 80px); max-width: none; max-height: none; object-fit: cover; filter: blur(30px) brightness(0.6); }
   .plein-ecran.dg .net { position: absolute; inset: 0; width: 100%; height: 100%; max-width: none; max-height: none; object-fit: contain; }
+  .dg-cmd { position: absolute; z-index: 5; left: 0; right: 0; bottom: max(2.5vh, env(safe-area-inset-bottom)); display: flex; justify-content: center; gap: 2vw; }
+  .dg-cmd button { background: rgba(255,255,255,0.92); color: #1A1A1A; border: none; border-radius: 18px; font-weight: 900;
+    font-size: min(2.6vw, 3.4vh, 30px); padding: 0.5em 1.1em; box-shadow: 0 4px 14px rgba(0,0,0,0.35); white-space: nowrap; min-width: 6.5em; }
+  .dg-cmd .dg-pause { background: #FFD54F; }
+  @media (max-width: 600px) { .dg-cmd button { font-size: 16px; min-width: 0; padding: 12px 14px; } }
   .plein-ecran.dg .b-fermer { z-index: 5; font-size: min(2.4vw, 3vh, 26px); }
   #ac-photos .couche { position: absolute; inset: 0; opacity: 0; transition: opacity 1.2s ease; }
   #ac-photos .couche.vue { opacity: 1; }
@@ -1199,7 +1204,7 @@
 <div id="statut"></div>
 
 <script>
-var VERSION = "24/12/2026 à 10 h 18";   /* date et heure de la publication (mise à jour à chaque envoi) */
+var VERSION = "24/12/2026 à 10 h 22";   /* date et heure de la publication (mise à jour à chaque envoi) */
 /* =====================================================================
    RÉGLAGES
    Les rendez-vous sont dans la Google Sheet (onglet RDV).
@@ -2211,7 +2216,23 @@ function ouvrirDiapoGrand() {
   if (!diapo.courante) return;
   fermerTout();
   var g = el("div", "plein-ecran dg");
-  g.appendChild(boutonFermer(fermerTout));
+  g.appendChild(boutonFermer(function () { diapo.pause = false; fermerTout(); }));
+  diapo.pause = false;
+  var cmd = el("div", "dg-cmd");
+  var bAv = el("button", null, "◀ AVANT"), bP = el("button", "dg-pause", "❚❚ PAUSE"), bAp = el("button", null, "APRÈS ▶");
+  function majPause() { bP.textContent = diapo.pause ? "▶ LECTURE" : "❚❚ PAUSE"; }
+  bAv.addEventListener("click", function () { avancerDiapo(-1); });
+  bAp.addEventListener("click", function () { avancerDiapo(1); });
+  bP.addEventListener("click", function () { diapo.pause = !diapo.pause; diapo.dernier = Date.now(); majPause(); });
+  cmd.appendChild(bAv); cmd.appendChild(bP); cmd.appendChild(bAp); g.appendChild(cmd);
+  /* glisser le doigt : vers la gauche = photo suivante, vers la droite = précédente */
+  var x0 = null;
+  g.addEventListener("touchstart", function (e) { x0 = e.touches.length === 1 ? e.touches[0].clientX : null; }, { passive: true });
+  g.addEventListener("touchend", function (e) {
+    if (x0 === null || !e.changedTouches.length) return;
+    var dx = e.changedTouches[0].clientX - x0; x0 = null;
+    if (Math.abs(dx) > 60) avancerDiapo(dx < 0 ? 1 : -1);
+  }, { passive: true });
   document.body.appendChild(g);
   poserDiapo(g, diapo.courante);
   relancer();
@@ -2228,9 +2249,10 @@ function poserDiapo(z, src) {
     setTimeout(function () { for (var i = 0; i < vieilles.length - 1; i++) vieilles[i].remove(); }, 1400);
   };
 }
-function avancerDiapo() {
+function avancerDiapo(sens) {
   if (!diapoActif() || diapo.enCours) return;
   var maint = Date.now();
+  diapo.dernier = maint;
   if (maint - diapo.quand > 30 * 60000) {   /* la liste des photos est relue toutes les 30 min */
     diapo.quand = maint; diapo.enCours = true;
     appelScript({ action: "diapos" }).then(function (j) {
@@ -2242,14 +2264,20 @@ function avancerDiapo() {
     return;
   }
   if (!diapo.ids.length) return;
-  var id = diapo.ids[diapo.rang % diapo.ids.length]; diapo.rang++;
+  var n = diapo.ids.length;
+  if (sens === -1) diapo.rang = (((diapo.rang - 2) % n) + n) % n;   /* photo précédente (la photo affichée est la n° rang - 1) */
+  var id = diapo.ids[((diapo.rang % n) + n) % n]; diapo.rang++;
   diapo.enCours = true;
   chargerDiapo(id).then(function (src) {
     diapo.enCours = false; montrerDiapo(src);
     var suivant = diapo.ids[diapo.rang % diapo.ids.length]; if (suivant) chargerDiapo(suivant).catch(function () {});   /* la suivante est prête à temps */
   }).catch(function () { diapo.enCours = false; });
 }
-setInterval(avancerDiapo, 20000);   /* une photo toutes les 20 secondes */
+/* une photo toutes les 20 secondes ; en grand, PAUSE arrête le défilement */
+setInterval(function () {
+  if (diapo.pause && document.querySelector(".plein-ecran.dg")) return;
+  if (Date.now() - (diapo.dernier || 0) >= 20000) avancerDiapo();
+}, 1000);
 setTimeout(avancerDiapo, 1500);
 
 function ajusterAccueil() {
