@@ -1116,8 +1116,9 @@
   body.mode-tel.rien-tel #ac-ephem { max-width: none !important; width: min(72vw, 340px); height: calc(min(72vw, 340px) * 1.25); aspect-ratio: auto; flex: none; }
   body.mode-tel.rien-tel #ac-ephem .ep-jour { font-size: min(34vw, 22vh); }
   body.mode-tel.rien-tel #ac-ephem .ep-mois { font-size: min(7vw, 4.5vh); } body.mode-tel.rien-tel #ac-ephem .ep-nom { font-size: min(8vw, 5vh); }
-  .b-recharger { border: 2px solid rgba(26,26,26,0.25); background: rgba(255,255,255,0.7); color: #5c574e; border-radius: 12px; padding: 0;
-    display: inline-flex; align-items: center; justify-content: center; line-height: 1; font-weight: 700; cursor: pointer; vertical-align: middle; }
+  .b-recharger { border: none; background: #FFC107; color: #1A1A1A; border-radius: 12px; padding: 0; box-shadow: 0 2px 6px rgba(0,0,0,0.25);   /* « le truc jaune » */
+    display: inline-flex; align-items: center; justify-content: center; line-height: 0; cursor: pointer; vertical-align: middle; }
+  .b-recharger svg { width: 72%; height: 72%; display: block; }
   #signature { display: none; position: fixed; left: 0; right: 0; bottom: 6px; text-align: center; font-size: 11px; color: #9a948a; pointer-events: none; }
   body.mode-tel:not(.agenda-ouvert) #signature { display: block; }
   body.mode-tel #b-chansons { font-size: 22px !important; white-space: normal; background: #43A047; width: min(88vw, 440px); min-height: 74px; flex: none !important; border-radius: 20px; }
@@ -1280,7 +1281,7 @@
 <div id="statut"></div>
 
 <script>
-var VERSION = "24/12/2026 à 16 h 40";   /* date et heure de la publication (mise à jour à chaque envoi) */
+var VERSION = "24/12/2026 à 16 h 41";   /* date et heure de la publication (mise à jour à chaque envoi) */
 /* =====================================================================
    RÉGLAGES
    Les rendez-vous sont dans la Google Sheet (onglet RDV).
@@ -2127,12 +2128,15 @@ function placerRecharger() {
     var r = b._rec;
     if (!vis) { if (r) r.style.display = "none"; return; }
     if (!r || !r.isConnected) {
-      r = b._rec = el("button", "b-recharger", "⟳"); r.setAttribute("aria-label", "Réactualiser la page");
+      r = b._rec = el("button", "b-recharger"); r.setAttribute("aria-label", "Réactualiser la page");
+      /* flèche dessinée (et non un caractère) : parfaitement centrée sur tous les appareils */
+      r.innerHTML = '<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M20 12a8 8 0 1 1-2.34-5.66" fill="none" stroke="currentColor" stroke-width="2.6" stroke-linecap="round"/>' +
+                    '<path d="M20.5 3.5v5.2h-5.2" fill="none" stroke="currentColor" stroke-width="2.6" stroke-linecap="round" stroke-linejoin="round"/></svg>';
       r.addEventListener("click", function () { location.reload(); });
       b.parentNode.insertBefore(r, b);
     }
     var cs = getComputedStyle(b), t = Math.round(b.offsetHeight * 0.82);
-    r.style.display = ""; r.style.width = t + "px"; r.style.height = t + "px"; r.style.fontSize = Math.round(t * 0.62) + "px";
+    r.style.display = ""; r.style.width = t + "px"; r.style.height = t + "px";
     r.style.zIndex = cs.zIndex;
     if (cs.position === "fixed") {
       var rc = b.getBoundingClientRect();
