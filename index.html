@@ -957,19 +957,23 @@
   body.mode-accueil:not(.agenda-ouvert) #ac-cote { grid-row: 3; grid-column: 3; display: grid; grid-template-rows: minmax(0, 24fr) minmax(0, 76fr); gap: 2.2vh; min-height: 0; min-width: 0; }
   #b-chansons { min-height: 0; width: auto; max-width: none; border-radius: 26px; background: #43A047; box-shadow: 0 4px 12px rgba(67,160,71,0.35);
     font-size: var(--fc, var(--ft, clamp(20px, min(3.4vw, 6vh), 56px))) !important; line-height: 1.1; white-space: nowrap; }
-  #ac-photos { flex: 1 1 auto; min-height: 0; position: relative; border-radius: 26px; overflow: hidden; background: #FFF;
-    box-shadow: 0 4px 14px rgba(13,59,102,0.22); }
+  #ac-photos { flex: 1 1 auto; min-height: 0; position: relative; }
+  /* accueil : la photo seule, entière, aux coins arrondis comme les tuiles (pas de cadre autour) */
+  #ac-photos .flou { display: none; }
+  #ac-photos .net { position: absolute !important; inset: auto !important; top: 50% !important; left: 50% !important; transform: translate(-50%, -50%);
+    width: auto !important; height: auto !important; max-width: 100%; max-height: 100%; border-radius: 26px; box-shadow: 0 4px 14px rgba(13,59,102,0.25); }
   #ac-photos { cursor: pointer; }
   .plein-ecran.dg { background: #111; overflow: hidden; }
   .plein-ecran.dg .couche { position: absolute; inset: 0; opacity: 0; transition: opacity 1.2s ease; }
   .plein-ecran.dg .couche.vue { opacity: 1; }
   .plein-ecran.dg .flou { position: absolute; inset: -40px; width: calc(100% + 80px); height: calc(100% + 80px); max-width: none; max-height: none; object-fit: cover; filter: blur(30px) brightness(0.6); }
   .plein-ecran.dg .net { position: absolute; inset: 0; width: 100%; height: 100%; max-width: none; max-height: none; object-fit: contain; }
-  .dg-cmd { position: absolute; z-index: 5; left: 0; right: 0; bottom: max(2.5vh, env(safe-area-inset-bottom)); display: flex; justify-content: center; gap: 2vw; }
-  .dg-cmd button { background: rgba(255,255,255,0.92); color: #1A1A1A; border: none; border-radius: 18px; font-weight: 900;
-    font-size: min(2.6vw, 3.4vh, 30px); padding: 0.5em 1.1em; box-shadow: 0 4px 14px rgba(0,0,0,0.35); white-space: nowrap; min-width: 6.5em; }
-  .dg-cmd .dg-pause { background: #FFD54F; }
-  @media (max-width: 600px) { .dg-cmd button { font-size: 16px; min-width: 0; padding: 12px 14px; } }
+  /* commandes du diaporama : 3 boutons carrés en bas à droite, symboles seuls */
+  .dg-cmd { position: absolute; z-index: 5; right: max(2vw, env(safe-area-inset-right)); bottom: max(2.5vh, env(safe-area-inset-bottom)); display: flex; gap: 1.2vw; }
+  .dg-cmd button { width: min(9vh, 8vw, 84px); height: min(9vh, 8vw, 84px); padding: 0; display: flex; align-items: center; justify-content: center;
+    background: rgba(255,255,255,0.88); color: #1A1A1A; border: none; border-radius: 16px; box-shadow: 0 4px 14px rgba(0,0,0,0.35);
+    font-size: min(4vh, 3.6vw, 38px); font-weight: 900; line-height: 1; }
+  @media (max-width: 600px) { .dg-cmd button { width: 56px; height: 56px; font-size: 26px; } }
   .plein-ecran.dg .b-fermer { z-index: 5; font-size: min(2.4vw, 3vh, 26px); }
   #ac-photos .couche { position: absolute; inset: 0; opacity: 0; transition: opacity 1.2s ease; }
   #ac-photos .couche.vue { opacity: 1; }
@@ -1012,8 +1016,9 @@
   #accueil.noel #ac-titre { color: #C62828; }
   #accueil.noel #ac-ephem .ep-mois { background: #1B5E20; }
   @media (orientation: portrait) {
-    body.mode-accueil:not(.agenda-ouvert) header { grid-template-columns: repeat(2, minmax(0, 1fr)); grid-template-rows: auto minmax(0, 34fr) minmax(0, 40fr) minmax(0, 26fr); }
-    body.mode-accueil:not(.agenda-ouvert) header > .aujourdhui { grid-column: 1; }
+    body.mode-accueil:not(.agenda-ouvert) header { grid-template-columns: repeat(2, minmax(0, 1fr)); grid-template-rows: auto minmax(0, 38fr) minmax(0, 36fr) minmax(0, 26fr); }
+    body.mode-accueil:not(.agenda-ouvert) header > .aujourdhui { grid-column: 1; white-space: normal; }
+    #version { display: block; margin-left: 0; }
     body.mode-accueil:not(.agenda-ouvert) header > .droite { grid-column: 2; }
     body.mode-accueil #accueil { grid-column: 1 / 3; }
     body.mode-accueil:not(.agenda-ouvert) #ac-cote { grid-row: 4; grid-column: 1 / 3; grid-template-rows: minmax(0, 24fr) minmax(0, 76fr); gap: 1.6vh; }
@@ -1035,7 +1040,8 @@
   .ac-quand small { display: block; color: #6B6458; font-weight: 800; font-size: clamp(11px, min(1.25vw, 1.9vh), 18px); margin-top: 0.2em; white-space: nowrap; }
   #ac-rdvs .rdv { flex: 1 1 auto; min-height: 0; height: auto; width: 100% !important; max-width: none !important; flex-direction: column !important;
     flex-wrap: nowrap !important; justify-content: center !important; padding: 0.6vh 4px !important; margin: 0 !important; }
-  #ac-rdvs .rdv > span { height: auto !important; }
+  #ac-rdvs .rdv > span { height: auto !important; flex: none; }
+  #dateJour { white-space: nowrap; }
   #ac-rdvs .rdv .c-type { font-size: clamp(14px, min(2vw, 3vh), 30px); }
   #ac-rdvs .rdv .c-heure { font-size: clamp(16px, min(2.6vw, 3.8vh), 38px); }
   #ac-rdvs .rdv .c-duree { font-size: clamp(11px, min(1.3vw, 1.9vh), 18px); }
@@ -1043,7 +1049,9 @@
   @media (orientation: portrait) {
     #ac-rdvs { grid-auto-flow: row; grid-template-columns: 1fr 1fr; grid-auto-rows: minmax(0, 1fr); grid-auto-columns: auto; }
     #ac-rdvs.peu { grid-template-columns: 1fr 1fr; grid-auto-columns: auto; justify-content: stretch; }
-    #ac-rdvs .rdv .c-type { font-size: clamp(14px, 2.6vw, 28px); } #ac-rdvs .rdv .c-heure { font-size: clamp(16px, 3.2vw, 34px); }
+    #ac-rdvs .rdv .c-type { font-size: clamp(12px, min(2.6vw, 1.8vh), 28px); } #ac-rdvs .rdv .c-heure { font-size: clamp(14px, min(3.2vw, 2.2vh), 34px); }
+    #ac-rdvs .rdv { gap: 0 !important; padding: 2px 4px !important; }
+    .ac-item { gap: 0.4vh; } .ac-quand small { font-size: clamp(10px, 1.4vh, 16px); }
     #ac-rdvs .rdv .c-duree { font-size: clamp(11px, 1.8vw, 18px); } #ac-rdvs .rdv .c-lieu { font-size: clamp(11px, 1.9vw, 19px); }
   }
   /* FERMER de l'agenda : la ligne du haut lui laisse sa place, il ne touche plus « Semaine d'après » */
@@ -1204,7 +1212,7 @@
 <div id="statut"></div>
 
 <script>
-var VERSION = "24/12/2026 à 10 h 22";   /* date et heure de la publication (mise à jour à chaque envoi) */
+var VERSION = "24/12/2026 à 10 h 44";   /* date et heure de la publication (mise à jour à chaque envoi) */
 /* =====================================================================
    RÉGLAGES
    Les rendez-vous sont dans la Google Sheet (onglet RDV).
@@ -2219,8 +2227,9 @@ function ouvrirDiapoGrand() {
   g.appendChild(boutonFermer(function () { diapo.pause = false; fermerTout(); }));
   diapo.pause = false;
   var cmd = el("div", "dg-cmd");
-  var bAv = el("button", null, "◀ AVANT"), bP = el("button", "dg-pause", "❚❚ PAUSE"), bAp = el("button", null, "APRÈS ▶");
-  function majPause() { bP.textContent = diapo.pause ? "▶ LECTURE" : "❚❚ PAUSE"; }
+  var bAv = el("button", null, "❮"), bP = el("button", "dg-pause", "❚❚"), bAp = el("button", null, "❯");
+  bAv.setAttribute("aria-label", "Photo précédente"); bP.setAttribute("aria-label", "Pause"); bAp.setAttribute("aria-label", "Photo suivante");
+  function majPause() { bP.textContent = diapo.pause ? "▶" : "❚❚"; }
   bAv.addEventListener("click", function () { avancerDiapo(-1); });
   bAp.addEventListener("click", function () { avancerDiapo(1); });
   bP.addEventListener("click", function () { diapo.pause = !diapo.pause; diapo.dernier = Date.now(); majPause(); });
