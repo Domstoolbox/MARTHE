@@ -963,6 +963,17 @@
   #ac-photos .net { position: absolute !important; inset: auto !important; top: 50% !important; left: 50% !important; transform: translate(-50%, -50%);
     width: auto !important; height: auto !important; max-width: 100%; max-height: 100%; border-radius: 0; box-shadow: 0 4px 14px rgba(13,59,102,0.25); }
   #ac-photos { cursor: pointer; }
+  /* EN CHANSONS ! : les vidéos YouTube dans leurs vignettes */
+  .plein-ecran.ch { background: #F4F1EA; display: block; overflow: hidden; padding: 0 2.5vw; box-sizing: border-box; }
+  .ch-haut { height: calc(min(2.4vw, 3vh, 26px) * 2.4 + 2vh); display: flex; align-items: center; padding-right: 160px; }
+  .ch-haut h2 { margin: 0; color: #2E7D32; font-weight: 900; font-size: clamp(20px, min(2.6vw, 3.6vh), 34px); }
+  .ch-grille { display: flex; flex-wrap: wrap; gap: 16px; justify-content: center; align-content: start; }
+  .ch-grille .ch-video { width: var(--chl, 100%); flex: none; }
+  .ch-video { aspect-ratio: 16 / 9; background: #000; border-radius: 14px; overflow: hidden; box-shadow: 0 4px 14px rgba(13,59,102,0.22); }
+  .ch-video iframe { width: 100%; height: 100%; border: 0; display: block; }
+  .plein-ecran.ch .b-fermer { font-size: min(2.4vw, 3vh, 26px); }
+  @media (max-width: 600px) { .plein-ecran.ch { overflow-y: auto; } .ch-haut { padding-right: 110px; height: 64px; } .ch-grille { padding-bottom: 20px; }
+    .plein-ecran.ch .b-fermer { font-size: 16px; } }
   .plein-ecran.dg { background: #111; overflow: hidden; }
   .plein-ecran.dg .couche { position: absolute; inset: 0; opacity: 0; transition: opacity 1.2s ease; }
   .plein-ecran.dg .couche.vue { opacity: 1; }
@@ -1213,7 +1224,7 @@
 <div id="statut"></div>
 
 <script>
-var VERSION = "24/12/2026 à 13 h 35";   /* date et heure de la publication (mise à jour à chaque envoi) */
+var VERSION = "24/12/2026 à 13 h 48";   /* date et heure de la publication (mise à jour à chaque envoi) */
 /* =====================================================================
    RÉGLAGES
    Les rendez-vous sont dans la Google Sheet (onglet RDV).
@@ -1904,7 +1915,7 @@ function restaurerSession() {
     mail: function () { var m = mails.filter(function (x) { return a && x.id === a.id; })[0] || a; if (m) ouvrirMail(m); },
     contacts: ouvrirReglagesContacts, types: ouvrirReglagesTypes, telsReglages: ouvrirReglagesTelephones,
     visio: ouvrirReglagesVisio, reglMails: ouvrirReglagesMails, appareils: ouvrirAppareils,
-    historique: function () { if (a) ouvrirHistorique(a); }, tuilesSms: function () { ouvrirTuiles(); }, chat: function () { ouvrirChat(); }, envoyes: function () { ouvrirEnvoyes(); }, smsmarthe: function () { ouvrirSmsMarthe(); }, motdom: function () { ouvrirMotDom(); }, medocs: function () { ouvrirReglagesMedocs(); }, annonceReglage: function () { ouvrirReglagesAnnonce(); }
+    historique: function () { if (a) ouvrirHistorique(a); }, tuilesSms: function () { ouvrirTuiles(); }, chat: function () { ouvrirChat(); }, envoyes: function () { ouvrirEnvoyes(); }, chansons: function () { ouvrirChansons(); }, smsmarthe: function () { ouvrirSmsMarthe(); }, motdom: function () { ouvrirMotDom(); }, medocs: function () { ouvrirReglagesMedocs(); }, annonceReglage: function () { ouvrirReglagesAnnonce(); }
   };
   var reglage = /^(contacts|types|telsReglages|visio|reglMails|appareils|historique|envoyes|motdom|medocs|annonceReglage)$/.test(v.nom);
   if (actions[v.nom] && (!reglage || edition)) { try { actions[v.nom](); } catch (e) {} }
@@ -2186,7 +2197,40 @@ function majNeigeAccueil() {
 }
 setInterval(majNeigeAccueil, 2000);
 /* CHANSONS DE DOM : le site de Marthe */
-$("b-chansons").addEventListener("click", function () { window.open("https://sites.google.com/view/lesitedemarthe/", "_blank"); });
+/* les vidéos se lisent dans leur vignette, sur cette page (comme sur le site Google) : on reste dans l'agenda */
+var CHANSONS = ["P6i0paNfb9M", "RJsparhdEjw", "Cq2lG3EQUOc", "f0_mnw8iyIE", "QBLiqKWnDIo", "umD1_9pLt-A", "LUcDUoOHIZ8"];
+function ouvrirChansons() {
+  memoVue("chansons");
+  fermerTout();
+  var f = el("div", "plein-ecran ch");
+  var haut = el("div", "ch-haut"); haut.appendChild(el("h2", null, "EN CHANSONS\u00A0!"));
+  f.appendChild(haut); f.appendChild(boutonFermer(fermerTout));
+  var g = el("div", "ch-grille");
+  CHANSONS.forEach(function (id) {
+    var c = el("div", "ch-video"), fr = document.createElement("iframe");
+    fr.src = "https://www.youtube.com/embed/" + id + "?rel=0&playsinline=1&modestbranding=1";
+    fr.title = "Chanson"; fr.setAttribute("allow", "autoplay; encrypted-media; picture-in-picture; fullscreen");
+    fr.setAttribute("allowfullscreen", ""); fr.setAttribute("loading", "eager");
+    c.appendChild(fr); g.appendChild(c);
+  });
+  f.appendChild(g);
+  document.body.appendChild(f);
+  placerChansons(); relancer();
+}
+/* la plus grande taille de vignette où les 7 tiennent à l'écran sans défiler (téléphone : une colonne, on fait défiler) */
+function placerChansons() {
+  var f = document.querySelector(".plein-ecran.ch"); if (!f) return;
+  var g = f.querySelector(".ch-grille"), n = CHANSONS.length;
+  if (window.matchMedia("(max-width: 600px)").matches) { g.style.setProperty("--chl", "100%"); return; }
+  var W = g.clientWidth, H = f.clientHeight - g.offsetTop - 16, esp = 16, meilleur = 0, col = 1;
+  for (var c = 1; c <= n; c++) {
+    var l = Math.ceil(n / c), larg = Math.min((W - esp * (c - 1)) / c, ((H - esp * (l - 1)) / l) * 16 / 9);
+    if (larg > meilleur) { meilleur = larg; col = c; }
+  }
+  g.style.setProperty("--chl", Math.floor(meilleur - 2) + "px");   /* la dernière ligne, incomplète, est centrée */
+}
+window.addEventListener("resize", function () { setTimeout(placerChansons, 80); });
+$("b-chansons").addEventListener("click", ouvrirChansons);
 
 /* même taille de texte pour les 5 tuiles de l'accueil, la plus grande qui tient (sans couper un mot) */
 function ajusterTuilesAccueil() {
@@ -3695,8 +3739,8 @@ function relancer() {
 }
 function armer() {
   var chatOuvert = $("fen-chat").classList.contains("ouverte");
-  var diapoGrand = !!document.querySelector(".plein-ecran.dg");
-  var delai = (edition ? 10 * 60 : chatOuvert ? 20 * 60 : diapoGrand ? 30 * 60 : decalage !== 0 ? 60 : 3 * 60) * 1000;
+  var diapoGrand = !!document.querySelector(".plein-ecran.dg"), chansons = !!document.querySelector(".plein-ecran.ch");
+  var delai = (edition ? 10 * 60 : chatOuvert ? 20 * 60 : chansons ? 60 * 60 : diapoGrand ? 30 * 60 : decalage !== 0 ? 60 : 3 * 60) * 1000;
   clearTimeout(minuterie);
   minuterie = setTimeout(function () {
     /* la discussion ne se ferme qu'après 20 min sans activité (ni frappe ni message reçu) */
