@@ -1267,7 +1267,7 @@
 <div id="statut"></div>
 
 <script>
-var VERSION = "24/12/2026 à 14 h 43";   /* date et heure de la publication (mise à jour à chaque envoi) */
+var VERSION = "24/12/2026 à 14 h 49";   /* date et heure de la publication (mise à jour à chaque envoi) */
 /* =====================================================================
    RÉGLAGES
    Les rendez-vous sont dans la Google Sheet (onglet RDV).
@@ -3429,7 +3429,7 @@ function ouvrirAppareils() {
       var nom = el("input"); nom.type = "text"; nom.value = a.nom || ""; nom.placeholder = "Donner un nom (ex. iPad de Maman)";
       l.appendChild(nom);
       var lab0 = el("label", "droit droit-acces"); var cb0 = el("input"); cb0.type = "checkbox"; cb0.checked = a.autorise !== "non";
-      lab0.appendChild(cb0); lab0.appendChild(document.createTextNode("Autorisé à consulter l'agenda")); l.appendChild(lab0);
+      lab0.appendChild(cb0); lab0.appendChild(document.createTextNode("Autorisé à consulter LE SITE DE MARTHE")); l.appendChild(lab0);
       var lab = el("label", "droit"); var cb = el("input"); cb.type = "checkbox"; cb.checked = a.envoi_mail === "oui";
       lab.appendChild(cb); lab.appendChild(document.createTextNode("Envoyer un mail")); l.appendChild(lab);
       var cbD = {};
