@@ -959,6 +959,13 @@
     font-size: var(--fc, var(--ft, clamp(20px, min(3.4vw, 6vh), 56px))) !important; line-height: 1.1; white-space: nowrap; }
   #ac-photos { flex: 1 1 auto; min-height: 0; position: relative; border-radius: 26px; overflow: hidden; background: #FFF;
     box-shadow: 0 4px 14px rgba(13,59,102,0.22); }
+  #ac-photos { cursor: pointer; }
+  .plein-ecran.dg { background: #111; overflow: hidden; }
+  .plein-ecran.dg .couche { position: absolute; inset: 0; opacity: 0; transition: opacity 1.2s ease; }
+  .plein-ecran.dg .couche.vue { opacity: 1; }
+  .plein-ecran.dg .flou { position: absolute; inset: -40px; width: calc(100% + 80px); height: calc(100% + 80px); max-width: none; max-height: none; object-fit: cover; filter: blur(30px) brightness(0.6); }
+  .plein-ecran.dg .net { position: absolute; inset: 0; width: 100%; height: 100%; max-width: none; max-height: none; object-fit: contain; }
+  .plein-ecran.dg .b-fermer { z-index: 5; font-size: min(2.4vw, 3vh, 26px); }
   #ac-photos .couche { position: absolute; inset: 0; opacity: 0; transition: opacity 1.2s ease; }
   #ac-photos .couche.vue { opacity: 1; }
   #ac-photos .flou { position: absolute; inset: -20px; width: calc(100% + 40px); height: calc(100% + 40px); object-fit: cover; filter: blur(18px) brightness(0.85); }
@@ -1192,7 +1199,7 @@
 <div id="statut"></div>
 
 <script>
-var VERSION = "24/12/2026 à 10 h 17";   /* date et heure de la publication (mise à jour à chaque envoi) */
+var VERSION = "24/12/2026 à 10 h 18";   /* date et heure de la publication (mise à jour à chaque envoi) */
 /* =====================================================================
    RÉGLAGES
    Les rendez-vous sont dans la Google Sheet (onglet RDV).
@@ -2195,7 +2202,23 @@ function chargerDiapo(id) {
   });
 }
 function montrerDiapo(src) {
-  var z = $("ac-photos"), att = z.querySelector(".attente"); if (att) att.remove();
+  diapo.courante = src;
+  poserDiapo($("ac-photos"), src);
+  var g = document.querySelector(".plein-ecran.dg"); if (g) poserDiapo(g, src);
+}
+/* fenêtre en grand : clic sur le diaporama ; il continue de défiler, FERMER comme partout */
+function ouvrirDiapoGrand() {
+  if (!diapo.courante) return;
+  fermerTout();
+  var g = el("div", "plein-ecran dg");
+  g.appendChild(boutonFermer(fermerTout));
+  document.body.appendChild(g);
+  poserDiapo(g, diapo.courante);
+  relancer();
+}
+$("ac-photos").addEventListener("click", ouvrirDiapoGrand);
+function poserDiapo(z, src) {
+  var att = z.querySelector(".attente"); if (att) att.remove();
   var c = el("div", "couche"), f = el("img", "flou"), n = el("img", "net");
   f.src = src; n.src = src; f.alt = ""; n.alt = "";
   c.appendChild(f); c.appendChild(n); z.appendChild(c);
@@ -3624,7 +3647,8 @@ function relancer() {
 }
 function armer() {
   var chatOuvert = $("fen-chat").classList.contains("ouverte");
-  var delai = (edition ? 10 * 60 : chatOuvert ? 20 * 60 : decalage !== 0 ? 60 : 3 * 60) * 1000;
+  var diapoGrand = !!document.querySelector(".plein-ecran.dg");
+  var delai = (edition ? 10 * 60 : chatOuvert ? 20 * 60 : diapoGrand ? 30 * 60 : decalage !== 0 ? 60 : 3 * 60) * 1000;
   clearTimeout(minuterie);
   minuterie = setTimeout(function () {
     /* la discussion ne se ferme qu'après 20 min sans activité (ni frappe ni message reçu) */
