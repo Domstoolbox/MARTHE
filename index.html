@@ -1212,7 +1212,7 @@
 <div id="statut"></div>
 
 <script>
-var VERSION = "24/12/2026 à 10 h 46";   /* date et heure de la publication (mise à jour à chaque envoi) */
+var VERSION = "24/12/2026 à 12 h 22";   /* date et heure de la publication (mise à jour à chaque envoi) */
 /* =====================================================================
    RÉGLAGES
    Les rendez-vous sont dans la Google Sheet (onglet RDV).
@@ -2071,7 +2071,10 @@ function majModeTel() {
   document.body.classList.toggle("mode-tel", actif);
   document.body.classList.toggle("mode-accueil", accueil);
   if (typeof majNeigeAccueil === "function") majNeigeAccueil();
-  setTimeout(function () { if (typeof ajusterTuilesAccueil === "function") ajusterTuilesAccueil(); }, 30);
+  setTimeout(function () {
+    if (typeof ajusterTuilesAccueil === "function") ajusterTuilesAccueil();
+    ajusterTextes();   /* les cartes cachées n'avaient pas de largeur : on réajuste les noms une fois visibles */
+  }, 30);
   $("b-agenda").hidden = !(actif || accueil);
   $("b-agenda-fermer").hidden = !((actif || accueil) && document.body.classList.contains("agenda-ouvert"));
   if (!actif && !accueil) document.body.classList.remove("agenda-ouvert");
@@ -2302,6 +2305,7 @@ function ajusterAccueil() {
   t.style.fontSize = (t.classList.contains("vide") ? Math.min(bas, 26) : bas) + "px";
 }
 window.addEventListener("resize", function () { setTimeout(majAccueil, 50); });
+window.addEventListener("resize", function () { setTimeout(ajusterTextes, 80); });   /* fenêtre du PC redimensionnée */
 function ouvrirAgendaTel() {
   document.body.classList.add("agenda-ouvert"); majModeTel();
   window.scrollTo(0, 0); relancer(); setTimeout(majRappel, 50);
