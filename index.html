@@ -1091,6 +1091,20 @@
   .app-ligne.attente { border-left: 10px solid #C62828; }
   .app-attente { color: #C62828; font-weight: 900; font-size: 14px; letter-spacing: 0.04em; margin-bottom: 6px; }
   .droit-acces { font-weight: 900; }
+  /* mise en page selon les droits de l'appareil */
+  #ac-msg[hidden], #ac-photos[hidden] { display: none !important; }
+  body.mode-accueil.sans-cote:not(.agenda-ouvert) .boutons-haut { grid-column: 1 / 4 !important; }
+  body.mode-accueil.sans-tuiles:not(.agenda-ouvert) .boutons-haut { display: none !important; }
+  body.mode-accueil.sans-tuiles:not(.agenda-ouvert) #ac-cote { grid-column: 1 / 4 !important; }
+  body.mode-accueil.sans-cote #ac-cote { display: none !important; }
+  @media (orientation: portrait) {
+    body.mode-accueil.sans-cote:not(.agenda-ouvert) .boutons-haut, body.mode-accueil.sans-tuiles:not(.agenda-ouvert) #ac-cote { grid-column: 1 / 3 !important; }
+  }
+  body.mode-tel.rien-tel #accueil { display: flex !important; justify-content: center; align-items: center; order: 5; flex: 0 0 100%; width: 100%;
+    height: auto; margin-top: 8vh; }
+  body.mode-tel.rien-tel #ac-ephem { max-width: none !important; width: min(72vw, 340px); height: calc(min(72vw, 340px) * 1.25); aspect-ratio: auto; flex: none; }
+  body.mode-tel.rien-tel #ac-ephem .ep-jour { font-size: min(34vw, 22vh); }
+  body.mode-tel.rien-tel #ac-ephem .ep-mois { font-size: min(7vw, 4.5vh); } body.mode-tel.rien-tel #ac-ephem .ep-nom { font-size: min(8vw, 5vh); }
   #signature { display: none; position: fixed; left: 0; right: 0; bottom: 6px; text-align: center; font-size: 11px; color: #9a948a; pointer-events: none; }
   body.mode-tel:not(.agenda-ouvert) #signature { display: block; }
   body.mode-tel #b-chansons { font-size: 22px !important; white-space: normal; background: #43A047; width: min(88vw, 440px); min-height: 74px; flex: none !important; border-radius: 20px; }
@@ -1253,7 +1267,7 @@
 <div id="statut"></div>
 
 <script>
-var VERSION = "24/12/2026 à 14 h 27";   /* date et heure de la publication (mise à jour à chaque envoi) */
+var VERSION = "24/12/2026 à 14 h 43";   /* date et heure de la publication (mise à jour à chaque envoi) */
 /* =====================================================================
    RÉGLAGES
    Les rendez-vous sont dans la Google Sheet (onglet RDV).
@@ -1678,6 +1692,39 @@ function infoAppareil() {
 var ouverture = true;
 /* droit d'envoyer des mails, accordé à distance depuis ⚙️ → 📱 Appareils */
 var droitMail = lire("marthe_droit_mail") === "oui";
+/* ===================== Droits de cet appareil (⚙️ Appareils) =====================
+   lire : LIRE MES MAILS · annuaire : ANNUAIRE / TÉLÉPHONER · photos : diaporama · agenda : AGENDA, rendez-vous, médicaments · chansons : EN CHANSONS ! */
+var DROITS = { lire: true, annuaire: true, photos: true, agenda: true, chansons: true };
+try { var drm = JSON.parse(lire("marthe_droits") || "null"); if (drm) DROITS = drm; } catch (e) {}
+function appliquerDroits() {
+  $("b-mails").hidden = !DROITS.lire;
+  $("b-tel").hidden = !DROITS.annuaire;
+  $("b-chansons").hidden = !DROITS.chansons;
+  $("ac-photos").hidden = !DROITS.photos;
+  if (!DROITS.agenda) document.body.classList.remove("agenda-ouvert");
+  if (!DROITS.lire && $("fen-mails") && $("fen-mails").classList.contains("ouverte")) fermerTout();
+  majModeTel();
+}
+/* accueil iPad / PC et téléphone : la mise en page suit les tuiles présentes (jamais d'écran bancal) */
+function misePageDroits() {
+  var b = document.body.classList, vis = function (e) { return e && !e.hidden; };
+  if (b.contains("mode-accueil")) {
+    var tuiles = [$("b-message"), $("b-mails"), $("b-tel"), $("b-agenda")].filter(vis);
+    var chansons = vis($("b-chansons")), photos = vis($("ac-photos")), cote = chansons || photos;
+    b.toggle("sans-tuiles", !tuiles.length); b.toggle("sans-cote", !cote);
+    var bh = document.querySelector(".boutons-haut"), n = tuiles.length;
+    tuiles.forEach(function (t) { t.style.gridColumn = ""; });
+    var cols = !cote && n === 3 ? 3 : n >= 2 ? 2 : 1, lignes = Math.ceil(n / cols) || 1;
+    bh.style.gridTemplateColumns = "repeat(" + cols + ", minmax(0, 1fr))";
+    bh.style.gridTemplateRows = "repeat(" + lignes + ", minmax(0, 1fr))";
+    if (n === 3 && cols === 2) tuiles[2].style.gridColumn = "1 / 3";   /* la 3e tuile prend toute la largeur */
+    $("ac-cote").style.gridTemplateRows = chansons && photos ? "" : "minmax(0, 1fr)";
+  } else { b.remove("sans-tuiles"); b.remove("sans-cote"); }
+  if (b.contains("mode-tel")) {
+    var t2 = [$("b-message"), $("b-mails"), $("b-tel"), $("b-agenda"), $("b-relire"), $("b-chansons")].filter(vis);
+    b.toggle("rien-tel", !t2.length);   /* aucune tuile : une grande page d'éphéméride au milieu */
+  } else b.remove("rien-tel");
+}
 function majDroitMail() {
   $("b-message").hidden = !droitMail;
   var r = document.querySelectorAll(".b-repondre");
@@ -1734,6 +1781,8 @@ function recevoirEtat(j) {
     MEDICAMENTS = j.medicaments; stocker("marthe_medicaments", JSON.stringify(MEDICAMENTS)); majSansMedicament();
     if ($("fen-jour").classList.contains("ouverte") && vueMemo && vueMemo.nom === "jour") ouvrirJour(vueMemo.arg);
   }
+  if (j.droits) { DROITS = { lire: !!j.droits.lire, annuaire: !!j.droits.annuaire, photos: !!j.droits.photos, agenda: !!j.droits.agenda, chansons: !!j.droits.chansons };
+                  stocker("marthe_droits", JSON.stringify(DROITS)); appliquerDroits(); }
   if (j.chansons) { CHANSONS = j.chansons; stocker("marthe_chansons", JSON.stringify(CHANSONS)); }
   if ("mainRdv" in j) { stocker("marthe_main_rdv", j.mainRdv ? "oui" : "non"); majBoutonMainRdv(); }
   if (j.journees) { journees = j.journees; appliquerAttente(); stocker("marthe_journees", JSON.stringify(journees)); }
@@ -2164,9 +2213,10 @@ function majModeTel() {
     if (typeof ajusterTuilesAccueil === "function") ajusterTuilesAccueil();
     ajusterTextes();   /* les cartes cachées n'avaient pas de largeur : on réajuste les noms une fois visibles */
   }, 30);
-  $("b-agenda").hidden = !(actif || accueil);
+  $("b-agenda").hidden = !(actif || accueil) || !DROITS.agenda;
   $("b-agenda-fermer").hidden = !((actif || accueil) && document.body.classList.contains("agenda-ouvert"));
   if (!actif && !accueil) document.body.classList.remove("agenda-ouvert");
+  misePageDroits();
   majAccueil();
 }
 /* écran des tuiles seules (téléphone, ou accueil iPad) : l'agenda n'est pas affiché */
@@ -2177,7 +2227,8 @@ function tuilesSeules() {
 /* accueil iPad : éphéméride + message du jour (taille du texte ajustée à la zone) */
 function majAccueil() {
   var a = $("accueil"); if (!a || typeof MOIS === "undefined" || !MOIS) return;
-  var actif = document.body.classList.contains("mode-accueil");
+  var rienTel = document.body.classList.contains("rien-tel");
+  var actif = document.body.classList.contains("mode-accueil") || rienTel;
   a.hidden = !actif;
   if (!actif) return;
   var auj = maintenant();
@@ -2185,6 +2236,17 @@ function majAccueil() {
   $("ac-jour").textContent = auj.getDate();
   $("ac-nom").textContent = JOURS[auj.getDay()].toLowerCase();
   var t = $("ac-texte"), texte = annonce && annonce.texte ? String(annonce.texte) : "";
+  /* sans le droit « Agenda » : la carte ne montre que le message du jour (rien s'il n'y en a pas) */
+  $("ac-msg").hidden = rienTel || (!DROITS.agenda && !texte);
+  if (!DROITS.agenda && texte) {
+    $("ac-titre").textContent = "MESSAGE DU JOUR"; t.hidden = false; if ($("ac-rdvs")) $("ac-rdvs").remove();
+    var nv = String(texte), dejaLa = t.textContent;
+    $("ac-bas").hidden = !annonceAMontrer();
+    t.classList.remove("vide"); t.textContent = nv;
+    if (dejaLa !== nv) ajusterAccueil();
+    return;
+  }
+  if (rienTel || !DROITS.agenda) return;
   /* message lu (ou pas de message) : la carte montre les 4 prochains rendez-vous */
   if (!texte || !annonceAMontrer()) {
     $("ac-titre").textContent = "MES PROCHAINS RENDEZ\u2011VOUS";
@@ -2332,7 +2394,7 @@ window.addEventListener("resize", function () { setTimeout(ajusterTuilesAccueil,
 
 /* diaporama : photos du dossier « PHOTOS AGENDA » (Drive de Marthe), une toutes les 20 secondes, en fondu */
 var diapo = { ids: [], quand: 0, rang: 0, cache: {}, couche: 0, enCours: false };
-function diapoActif() { var b = document.body.classList; return b.contains("mode-accueil") && !b.contains("agenda-ouvert") && !document.hidden; }
+function diapoActif() { var b = document.body.classList; return DROITS.photos && b.contains("mode-accueil") && !b.contains("agenda-ouvert") && !document.hidden; }
 function chargerDiapo(id) {
   if (diapo.cache[id]) return Promise.resolve(diapo.cache[id]);
   return appelScript({ action: "diapo", id: id }).then(function (j) {
@@ -2380,8 +2442,9 @@ function poserDiapo(z, src) {
   f.src = src; n.src = src; f.alt = ""; n.alt = "";
   c.appendChild(f); c.appendChild(n); z.appendChild(c);
   n.onload = function () {
+    var vieilles = z.querySelectorAll(".couche");
+    for (var k = 0; k < vieilles.length - 1; k++) vieilles[k].classList.remove("vue");   /* l'ancienne s'efface pendant que la nouvelle apparaît */
     requestAnimationFrame(function () { c.classList.add("vue"); });
-    var vieilles = z.querySelectorAll(".couche"); 
     setTimeout(function () { for (var i = 0; i < vieilles.length - 1; i++) vieilles[i].remove(); }, 1400);
   };
 }
@@ -3069,7 +3132,7 @@ var erreurMails = "", mailsConnus = null;
 function jetonMail() { return lire("marthe_jeton_mail") || ""; }
 function majBoutonMails() {
   var b = $("b-mails"), p = $("pastille");
-  b.hidden = false;
+  b.hidden = !DROITS.lire;
   var n = mails.filter(function (m) { return m.nonLu; }).length;
   p.hidden = !n; p.textContent = n;
   /* carillon quand un mail non lu arrive pendant que l'agenda est ouvert (pas au premier chargement) */
@@ -3080,6 +3143,7 @@ function majBoutonMails() {
   equilibrerTuiles();
 }
 function chargerMails() {
+  if (!DROITS.lire) { mails = []; return Promise.resolve(); }
   return appelScript({ action: "mails", jeton: jetonMail() })
     .then(function (j) { if ("presence" in j) majPresence(j.presence); erreurMails = ""; mails = j.mails || []; stocker("marthe_mails", JSON.stringify(mails)); majBoutonMails(); })
     .catch(function (e) {
@@ -3367,7 +3431,14 @@ function ouvrirAppareils() {
       var lab0 = el("label", "droit droit-acces"); var cb0 = el("input"); cb0.type = "checkbox"; cb0.checked = a.autorise !== "non";
       lab0.appendChild(cb0); lab0.appendChild(document.createTextNode("Autorisé à consulter l'agenda")); l.appendChild(lab0);
       var lab = el("label", "droit"); var cb = el("input"); cb.type = "checkbox"; cb.checked = a.envoi_mail === "oui";
-      lab.appendChild(cb); lab.appendChild(document.createTextNode("Envoyer des mails")); l.appendChild(lab);
+      lab.appendChild(cb); lab.appendChild(document.createTextNode("Envoyer un mail")); l.appendChild(lab);
+      var cbD = {};
+      [["lire_mails", "Lire mes mails"], ["annuaire", "Annuaire téléphonique"], ["agenda", "Agenda (rendez-vous, médicaments)"],
+       ["photos", "Photos"], ["chansons", "En chansons !"]].forEach(function (d) {
+        var lb = el("label", "droit"), c = el("input"); c.type = "checkbox"; c.checked = a[d[0]] !== "non";
+        lb.appendChild(c); lb.appendChild(document.createTextNode(d[1])); l.appendChild(lb); cbD[d[0]] = c;
+        c.addEventListener("change", function () { sauver(); });
+      });
       var lab2 = el("label", "droit droit2"); var cb2 = el("input"); cb2.type = "checkbox"; cb2.checked = a.surveille === "oui";
       lab2.appendChild(cb2); lab2.appendChild(document.createTextNode("Point rouge quand il consulte l'agenda")); l.appendChild(lab2);
       if (moi) {
@@ -3386,7 +3457,8 @@ function ouvrirAppareils() {
       bh.addEventListener("click", function () { ouvrirHistorique(a); });
       var sup = el("button", "b-suppr", "Retirer de la liste"); l.appendChild(sup);
       function sauver() {
-        appelScript({ action: "enregistrerConnexion", code: codeSaisi, id: a.appareil, nom: nom.value.trim(), envoiMail: cb.checked, surveille: cb2.checked, autorise: cb0.checked })
+        appelScript({ action: "enregistrerConnexion", code: codeSaisi, id: a.appareil, nom: nom.value.trim(), envoiMail: cb.checked, surveille: cb2.checked, autorise: cb0.checked,
+          droits: { lire_mails: cbD.lire_mails.checked, annuaire: cbD.annuaire.checked, agenda: cbD.agenda.checked, photos: cbD.photos.checked, chansons: cbD.chansons.checked } })
           .then(function () {
             statut("Enregistré", "ok");
             l.classList.toggle("attente", !cb0.checked);
@@ -3961,6 +4033,7 @@ $("b-mainrdv").addEventListener("click", function () {
 });
 function majRappel() {
   var r = $("rappel");
+  if (!DROITS.agenda) { r.hidden = true; var bq = $("b-agenda").querySelector(".ag-bulle"); if (bq) bq.hidden = true; return; }
   if (EST_TELEPHONE) { r.hidden = true; return; }   /* sur téléphone : pas de main pour les médicaments ni les rendez-vous */
   var t = texteRappel();
   var tete = document.querySelector(".jour.auj .jour-tete");
@@ -4039,7 +4112,7 @@ $("version").textContent = "- By Dom pour Marthe - Version " + VERSION;
   function sig() { var g = $("signature"); if (g) g.textContent = "- By Domstoolbox pour Marthe - Version " + VERSION; }
   if (document.readyState === "loading") document.addEventListener("DOMContentLoaded", sig); else sig();
 })();
-majModeTel();
+appliquerDroits();
 afficher();
 majAnnonce();
 charger();
