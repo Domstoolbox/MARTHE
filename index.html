@@ -1277,7 +1277,7 @@
 <div id="statut"></div>
 
 <script>
-var VERSION = "24/12/2026 à 14 h 57";   /* date et heure de la publication (mise à jour à chaque envoi) */
+var VERSION = "24/12/2026 à 16 h 13";   /* date et heure de la publication (mise à jour à chaque envoi) */
 /* =====================================================================
    RÉGLAGES
    Les rendez-vous sont dans la Google Sheet (onglet RDV).
@@ -1814,7 +1814,13 @@ function viderAttente() {
     if (!a.length) return Promise.resolve();
     return appelScript(a[0]).then(function () { retirerPremier(); return suivant(); }, function (e) {
       if (horsLigne(e)) throw e;          /* toujours pas d'internet : on réessaiera plus tard */
-      retirerPremier(); return suivant(); /* refusé par le script (ex. jour passé) : on l'abandonne */
+      /* refusé par le script : on l'abandonne, mais un message écrit par Marthe retourne dans son brouillon (rien n'est perdu) */
+      var d = a[0];
+      if (d && d.texte && (d.action === "message" || d.action === "repondre")) {
+        var cle = "marthe_brouillon_" + (d.action === "repondre" ? "reponse_" + d.id : d.contact);
+        if (!lire(cle)) stocker(cle, d.texte);
+      }
+      retirerPremier(); return suivant();
     });
   })().then(function () { videEnCours = null; }, function () { videEnCours = null; });
   return videEnCours;
@@ -1829,6 +1835,8 @@ function appliquerAttente() {
   });
 }
 window.addEventListener("online", function () { charger(); });
+/* messages en attente : nouvel essai chaque minute tant qu'il en reste */
+setInterval(function () { if (attente().length && navigator.onLine !== false) viderAttente(); }, 60000);
 
 function charger() {
   chargerMails();
@@ -2587,8 +2595,12 @@ function ouvrirMessage(c, idReponse) {
     bEnv.textContent = ""; bEnv.appendChild(el("span", null, "ENVOI")); bEnv.appendChild(el("span", null, "EN COURS"));
     bEnv.classList.add("envoi");
     bAnn.style.visibility = "hidden";   /* pendant l'envoi, pas de bouton Annuler */
-    appelScript(idReponse ? { action: "repondre", id: idReponse, texte: texte, jeton: jetonMail() }
-                          : { action: "message", contact: c.id, texte: texte })
+    /* réseau qui ne répond pas au bout de 30 s : traité comme « pas d'internet » (le serveur ne l'enverra jamais deux fois) */
+    Promise.race([
+      appelScript(idReponse ? { action: "repondre", id: idReponse, texte: texte, jeton: jetonMail() }
+                            : { action: "message", contact: c.id, texte: texte }),
+      new Promise(function (_, non) { setTimeout(function () { non(new Error("network timeout")); }, 30000); })
+    ])
       .then(function () {
         stocker(cleBrouillon, null);   /* message parti : on efface le brouillon */
         zone.blur();
