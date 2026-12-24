@@ -1232,7 +1232,7 @@
 <div id="statut"></div>
 
 <script>
-var VERSION = "24/12/2026 à 14 h 03";   /* date et heure de la publication (mise à jour à chaque envoi) */
+var VERSION = "24/12/2026 à 14 h 13";   /* date et heure de la publication (mise à jour à chaque envoi) */
 /* =====================================================================
    RÉGLAGES
    Les rendez-vous sont dans la Google Sheet (onglet RDV).
@@ -2525,7 +2525,9 @@ function montrerMainEnvoyer(m, bEnv, texte) {
   }
   placer();
   var t = setInterval(placer, 200);   /* suit le bouton quand le clavier apparaît */
-  setTimeout(function () { clearInterval(t); if (r.parentNode) r.parentNode.removeChild(r); }, 12000);
+  function retirer() { clearInterval(t); if (r.parentNode) r.parentNode.removeChild(r); }
+  setTimeout(retirer, 12000);
+  bEnv.addEventListener("click", retirer);   /* elle a cliqué : la main n'a plus de raison d'être */
 }
 
 /* La fenêtre du message occupe exactement la partie visible de l'écran : quand le clavier de l'iPad
