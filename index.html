@@ -115,7 +115,7 @@
   .grille-tuiles { width: 100%; display: grid; grid-template-columns: repeat(auto-fit, minmax(min(30vw, 300px), 1fr)); gap: 2vh 2vw; }
   .tuile { background: var(--c); color: #FFF; border-radius: 26px; min-height: 18vh; padding: 2vh 1vw;
     font-size: min(6vw, 7vh, 64px); font-weight: 900; letter-spacing: 0.02em; box-shadow: 0 6px 16px rgba(0,0,0,0.2);
-    white-space: nowrap; overflow: hidden; }
+    white-space: nowrap; overflow: hidden; line-height: 1.1; }
   .tuile:active { transform: scale(0.97); filter: brightness(0.9); }
   .tuiles-boite .vide { font-size: 26px; color: #6B6458; padding: 4vh 0; }
   .message h2.titre-pour { font-size: min(8vw, 9vh, 96px); line-height: 1.05; white-space: nowrap; }
@@ -1286,7 +1286,7 @@
 <div id="statut"></div>
 
 <script>
-var VERSION = "24/12/2026 à 18 h 32";   /* date et heure de la publication (mise à jour à chaque envoi) */
+var VERSION = "25/12/2026 à 14 h 48";   /* date et heure de la publication (mise à jour à chaque envoi) */
 /* =====================================================================
    RÉGLAGES
    Les rendez-vous sont dans la Google Sheet (onglet RDV).
@@ -2606,7 +2606,11 @@ function ouvrirTuiles() {
   if (!liste.length) t.appendChild(el("div", "vide", "Aucune personne pour l'instant."));
   var g = el("div", "grille-tuiles");
   liste.forEach(function (c) {
-    var b = el("button", "tuile", c.prenom.toUpperCase());
+    /* prénom et nom : sur deux lignes (le prénom composé MARIE-HÉLÈNE reste entier) */
+    var nomT = c.prenom.toUpperCase().trim().replace(/\s+/g, " "), esp = nomT.indexOf(" ");
+    var b = el("button", "tuile");
+    if (esp > 0) { b.appendChild(document.createTextNode(nomT.slice(0, esp))); b.appendChild(el("br")); b.appendChild(document.createTextNode(nomT.slice(esp + 1))); }
+    else b.textContent = nomT;
     b.style.setProperty("--c", c.couleur || "#0D3B66");
     b.addEventListener("click", function () { fermerTout(); ouvrirMessage(c); });
     g.appendChild(b);
@@ -2618,13 +2622,14 @@ function ouvrirTuiles() {
   tenirSansDefiler(t);
   ajusterTuiles();
 }
+/* même taille de texte sur toutes les tuiles : la plus grande où chaque nom tient */
 function ajusterTuiles() {
-  var l = document.querySelectorAll(".tuile");
-  for (var i = 0; i < l.length; i++) {
-    var e = l[i]; e.style.fontSize = "";
-    var taille = parseFloat(getComputedStyle(e).fontSize);
-    while (e.scrollWidth > e.clientWidth && taille > 14) { taille -= 1; e.style.fontSize = taille + "px"; }
-  }
+  var l = Array.prototype.slice.call(document.querySelectorAll(".tuile"));
+  if (!l.length) return;
+  l.forEach(function (e) { e.style.fontSize = ""; });
+  var taille = parseFloat(getComputedStyle(l[0]).fontSize);
+  function deborde() { return l.some(function (e) { return e.scrollWidth > e.clientWidth || e.scrollHeight > e.clientHeight + 1; }); }
+  while (deborde() && taille > 14) { taille -= 1; l.forEach(function (e) { e.style.fontSize = taille + "px"; }); }
 }
 $("b-message").addEventListener("click", function () { ouvrirTuiles(); });
 
